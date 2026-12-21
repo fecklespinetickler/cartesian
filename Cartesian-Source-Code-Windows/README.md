@@ -1,6 +1,6 @@
 # Asymptote and Cartesian
 
-Two trainers for Pearson Edexcel, for Windows 11 and the web. **Asymptote** covers A-level (9MA0) and AS (8MA0) Mathematics. **Cartesian** covers A-level (9FM0) and AS (8FM0) Further Mathematics. This is version 1.5.1, Hypatia. Run `dist\Asymptote.exe` or `dist\Cartesian.exe`, or make the setup wizards with `release.ps1`.
+Two trainers for Pearson Edexcel, for Windows 11 and the web. **Asymptote** covers A-level (9MA0) and AS (8MA0) Mathematics. **Cartesian** covers A-level (9FM0) and AS (8FM0) Further Mathematics. This is version 1.5.2, Hypatia. Run `dist\Asymptote.exe` or `dist\Cartesian.exe`, or make the setup wizards with `release.ps1`.
 
 **This folder is Cartesian's source and builds only Cartesian.** The two apps share most of their code; the parts only Asymptote uses are in its own folder, so skip the steps below that are for Asymptote. The build scripts make Cartesian here without `-Cartesian`.
 

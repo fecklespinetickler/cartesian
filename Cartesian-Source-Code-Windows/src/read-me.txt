@@ -1,4 +1,4 @@
-ASYMPTOTE 1.5.1, HYPATIA
+ASYMPTOTE 1.5.2, HYPATIA
 Edexcel AS and A-level Maths
 
 WINDOWS

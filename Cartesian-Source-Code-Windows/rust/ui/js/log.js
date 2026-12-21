@@ -3,11 +3,15 @@
 // ---------------------------------------------------------------- update log
 const HYPATIA = 'Hypatia of Alexandria taught mathematics, astronomy and philosophy, and wrote commentaries so that her students could follow the hard books.';
 const LOG = ED.fm ? [
+  { v: '1.5.2', name: 'Hypatia', who: 'A small update to the Hypatia release.', when: 'December 2026', list: [
+    ['Fixed', ['The baseline test starts again. Before, it always stopped with an error.', 'Proof by induction is no longer part of the baseline, because written proofs cannot be marked automatically. It opens once you have passed the levels before it.']]] },
   { v: '1.5.1', name: 'Hypatia', who: 'A small update to the Hypatia release.', when: 'December 2026', list: [
     ['Fixed', ['F11 makes the window full screen and no longer turns on focus mode. Focus mode has its own button.', 'Updating keeps your course, colours and music setting.', 'The equation solver finds answers it used to miss, such as x + sin(x) = -3.', 'Very long sums inside sums stop with a message instead of freezing the calculator.', 'True or false ignores extra presses until the next statement is on screen.', 'You can change your leaderboard nickname twice in a row.', 'The Error clinic keeps to the course you are taking.', 'The calculator and notepad stay where each account put them.', 'Discord shows Cartesian under its own name.', 'The loading screen has its own look, in green, with axes.']]] },
   { v: '1.5.0', name: 'Hypatia', who: HYPATIA, when: 'December 2026', list: [
     ['The first Cartesian', ['Edexcel AS and A-level Further Maths, from the makers of Asymptote: Core Pure 1 and 2, and all eight option modules.', 'You choose the two option modules you study. Your course, baseline and mock exams follow.', 'A walkthrough for every section, with the idea, the method, a worked example and a first question to try.', '269 question types, with boxes for matrices, and complex numbers and hyperbolic functions typed as you write them.', 'Everything else works as it does in Asymptote: stars, mocks, minigames, the calculator, friends and the leaderboard.']]] },
 ] : [
+  { v: '1.5.2', name: 'Hypatia', who: 'A small update to the Hypatia release.', when: 'December 2026', list: [
+    ['Fixed', ['The baseline test in Cartesian works again. Nothing has changed in Asymptote.']]] },
   { v: '1.5.1', name: 'Hypatia', who: 'A small update to the Hypatia release.', when: 'December 2026', list: [
     ['Fixed', ['F11 makes the window full screen and no longer turns on focus mode. Focus mode has its own button.', 'Updating keeps your course, colours and music setting.', 'The equation solver finds answers it used to miss, such as x + sin(x) = -3.', 'Very long sums inside sums stop with a message instead of freezing the calculator.', 'True or false ignores extra presses until the next statement is on screen.', 'You can change your leaderboard nickname twice in a row.', 'The Error clinic keeps to the course you are taking.', 'The calculator and notepad stay where each account put them.']]] },
   { v: '1.5.0', name: 'Hypatia', who: HYPATIA, when: 'December 2026', list: [

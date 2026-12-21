@@ -16,9 +16,11 @@ pub fn pick_w<'a, T>(a: &'a [T], r: &mut Rng, w: impl Fn(&T) -> f64) -> &'a T { 
 
 impl App {
     // ------------------------------------------------------------ baseline
+    /// The levels the baseline asks about: those with a question the app can mark by itself. Written proofs are left out.
+    pub fn base_scope(&self) -> Vec<&'static Ch> { self.scope().into_iter().filter(|c| types_in(c.id).iter().any(|t| info(t.0).auto && t.0 != "dat-lds")).collect() }
     pub fn base_start(&mut self) {
         if !self.s.get("base").is_null() { return; } let mut r = Rng::new(new_seed());
-        let qs: Vec<J> = self.scope().iter().map(|c| {
+        let qs: Vec<J> = self.base_scope().iter().map(|c| {
             let ts: Vec<&T> = types_in(c.id).iter().filter(|t| info(t.0).auto && t.0 != "dat-lds").copied().collect(); let core: Vec<&T> = ts.iter().filter(|t| t.2 == 'c' && info(t.0).m <= 5.0).copied().collect(); let pool = if core.is_empty() { ts } else { core };
             obj! { "u" => c.id, "tpl" => r.pick(&pool).0, "seed" => new_seed(), "ans" => J::Arr(vec![]), "st" => "" }
         }).collect();

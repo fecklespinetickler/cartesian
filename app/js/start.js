@@ -17,7 +17,7 @@ ACT.mod = async id => {
 
 V.welcome = async () => { const w = await api('welcome'), on = w.started; return { cls: 'wide', h: `<div class="welcome"><div class="wcard"><h1>Find your starting point</h1>
   <fieldset><legend>Course</legend>${seg('wcourse', [['AS', `${ED.AS}, ${w.counts.AS} chapters`], ['A2', `${ED.A2}, ${w.counts.A2} chapters`]], shell.course, on)}</fieldset>${ED.fm ? `<fieldset><legend>Option modules</legend>${modules(w, on)}</fieldset>` : ''}
-  <p>The baseline test has one question on each chapter. A fully correct answer gives that chapter three stars and opens it. Skip anything you have not been taught. You can stop part-way and your place is saved.</p><p>Or start from the first level of each book. You can take the baseline later, in Settings.</p>
+  <p>The baseline test has one question on each chapter. A fully correct answer gives that chapter three stars and opens it. Skip anything you have not been taught. You can stop part-way and your place is saved.${w.out.length ? ` It leaves out ${esc(w.out.join(', '))}, because written proofs cannot be marked automatically. That opens once you have passed the levels before it.` : ''}</p><p>Or start from the first level of each book. You can take the baseline later, in Settings.</p>
   <div class="row">${btn('baseGo', on ? `Carry on (question ${w.i + 1} of ${w.n})` : 'Start the baseline test', '', 'go')}${btn('baseSkip', 'Skip the baseline')}${on ? btn('baseRestart', 'Start again', '', 'sub') : ''}${btn('nav', 'Back', 'title', 'sub')}</div></div></div>` }; };
 CHG.wcourse = async v => { await api('set', { k: 'course', v }); again(); };
 ACT.baseGo = async () => { await api('baseStart'); go('baseline'); }; ACT.baseSkip = async () => { await api('baseSkip'); go('course'); };

@@ -54,7 +54,7 @@ pub fn call(app: &mut App, name: &str, a: &J) -> Result<J, String> {
             } app.save(); ok()
         }
         // ---- baseline
-        "welcome" => { let b = app.s.get("base"); obj! { "started" => !b.is_null(), "i" => b.get("i").clone(), "n" => if b.is_null() { app.scope().len() } else { b.get("qs").arr().len() }, "counts" => { let m = app.mods(); let n = |lv: &str| CHAPTERS.iter().filter(|c| (lv == "A2" || c.yr() == "AS") && taken(c, &m)).count(); obj! { "AS" => n("AS"), "A2" => n("A2") } }, "options" => crate::course::options().iter().map(|b| obj! { "id" => b.id, "name" => b.name, "n" => CHAPTERS.iter().filter(|c| c.book().id == b.id).count() }).collect::<Vec<_>>() } }
+        "welcome" => { let b = app.s.get("base"); obj! { "started" => !b.is_null(), "i" => b.get("i").clone(), "n" => if b.is_null() { app.base_scope().len() } else { b.get("qs").arr().len() }, "out" => { let asked = app.base_scope(); app.scope().iter().filter(|c| !asked.iter().any(|x| x.id == c.id)).map(|c| c.name).collect::<Vec<_>>() }, "counts" => { let m = app.mods(); let n = |lv: &str| CHAPTERS.iter().filter(|c| (lv == "A2" || c.yr() == "AS") && taken(c, &m)).count(); obj! { "AS" => n("AS"), "A2" => n("A2") } }, "options" => crate::course::options().iter().map(|b| obj! { "id" => b.id, "name" => b.name, "n" => CHAPTERS.iter().filter(|c| c.book().id == b.id).count() }).collect::<Vec<_>>() } }
         "baseStart" => { app.base_start(); ok() }
         "baseSkip" => { app.base_skip(); ok() }
         "baseRestart" => { app.s.set("base", J::Null); app.save(); ok() }
