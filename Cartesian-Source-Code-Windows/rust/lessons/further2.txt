@@ -1,0 +1,293 @@
+# fs1-1
+! If you played a game a million times, how much would you win on average? That is an expected value.
+The expected value is the long-run average of a random variable. ~ $E(X)=\sum xP(X=x)$ ;; $E(X^2)=\sum x^2P(X=x)$ ;; Use probabilities adding to 1 for an unknown ~ It need not be a value $X$ can take.
+Variance measures how far the values spread around the mean. ~ $\operatorname{Var}(X)=E(X^2)-(E(X))^2$ ;; Standard deviation is its square root ~ Square the mean, and subtract it at the end. Variance can’t be negative.
+Changing every value of $X$ changes the mean and variance in a predictable way. ~ $E(aX+b)=aE(X)+b$ ;; $\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$ ;; For other functions, work from the table: $E(g(X))=\sum g(x)P(X=x)$ ~ Adding $b$ doesn’t change the variance, and $a$ is squared.
+Harder questions give you $E(X)$ or $\operatorname{Var}(X)$ and ask for the probabilities. ~ Write one equation from the total being 1 ;; Write another from $E(X)$ ;; Use the variance if you need a third ;; Solve ~ Check that every probability is between 0 and 1.
+
+# fs1-2
+! Calls per hour, flaws per metre, goals per match: events that happen at random follow the Poisson distribution.
+$X\sim\operatorname{Po}(\lambda)$ counts events when the average number is $\lambda$. ~ $P(X=x)=\frac{e^{-\lambda}\lambda^x}{x!}$ ;; $P(X\ge4)=1-P(X\le3)$ ;; Use your calculator for cumulative values ~ There is no upper limit on $X$, unlike the binomial.
+It fits if events happen singly, independently and at a constant average rate. ~ State the conditions in context ;; Change $\lambda$ for a different time or length ;; 3 an hour is 1.5 in 30 minutes ~ Rescale $\lambda$ before you find the probability, not the probability afterwards.
+Two independent Poisson variables add to another one. ~ $X+Y\sim\operatorname{Po}(\lambda+\mu)$ ;; Make sure both use the same interval ;; Then use the total as usual ~ They must be independent. Say so.
+In a Poisson distribution the mean and variance are equal. ~ $E(X)=\operatorname{Var}(X)=\lambda$ ;; Work out both from data ;; If they are close, a Poisson model is reasonable ~ The standard deviation is $\sqrt{\lambda}$, not $\lambda$.
+The binomial has simple formulas too. ~ $E(X)=np$ ;; $\operatorname{Var}(X)=np(1-p)$ ;; Given both, divide to find $1-p$ ~ The variance is always less than the mean for a binomial.
+When $n$ is large and $p$ is small, a binomial is almost a Poisson. ~ Use $\lambda=np$ ;; Say why: $n$ large, $p$ small ;; Find the probability with $\operatorname{Po}(np)$ ~ If $p$ is close to 1, count the failures instead.
+
+# fs1-3
+! How long until the first success? Until the fifth?
+The geometric distribution counts trials up to and including the first success. ~ $P(X=x)=p(1-p)^{x-1}$ ;; $P(X>x)=(1-p)^x$ ;; $P(X\le x)=1-(1-p)^x$ ~ The smallest value is 1, not 0.
+On average, an event with probability $\frac{1}{6}$ takes 6 tries. ~ $E(X)=\frac{1}{p}$ ;; $\operatorname{Var}(X)=\frac{1-p}{p^2}$ ~ Given the variance, you get a quadratic in $p$. Keep the root between 0 and 1.
+The negative binomial counts trials until the $r$th success. ~ The last trial must be a success ;; The other $r-1$ successes are anywhere before it ;; $P(X=x)=\binom{x-1}{r-1}p^r(1-p)^{x-r}$ ~ It is $\binom{x-1}{r-1}$, because the last trial is fixed.
+Waiting for $r$ successes is $r$ geometric waits added together. ~ $E(X)=\frac{r}{p}$ ;; $\operatorname{Var}(X)=\frac{r(1-p)}{p^2}$ ;; Solve the two together if $r$ and $p$ are unknown ~ $r$ must be a whole number. Use that to check.
+
+# fs1-4
+! The same idea as a binomial test, for Poisson and geometric distributions.
+Test whether an average rate has changed. ~ $H_0$: $\lambda=\ldots$, for the interval observed ;; Find the probability of a result at least this extreme ;; Compare with the level ;; Conclude in context ~ Scale $\lambda$ to the interval in the sample.
+The critical region is every result that would make you reject $H_0$. ~ Use cumulative probabilities from each end ;; Choose the first value under the level ;; The actual significance level is the total probability in the region ~ For a two-tailed test, use half in each tail (or the closest, if told).
+For a geometric variable, a small $p$ means a long wait. ~ $H_1$: $p<\ldots$ means large values of $X$ are evidence ;; $P(X\ge x)=(1-p)^{x-1}$ ;; $H_1$: $p>\ldots$ means small values are ~ The tails swap over: a lower $p$ gives a higher $X$.
+Use logs to find where a geometric tail drops below the level. ~ Upper tail: solve $(1-p)^{x-1}<\alpha$ ;; Round up to an integer ;; Lower tail: solve $1-(1-p)^x<\alpha$ ~ Dividing by a negative log reverses the inequality.
+
+# fs1-5
+! Average enough of anything and you get a normal distribution. It is the most useful fact in statistics.
+For a large sample, the sample mean is approximately normal, whatever the population looks like. ~ $\bar{X}\approx N\left(\mu,\,\frac{\sigma^2}{n}\right)$ ;; Find $\mu$ and $\sigma^2$ for one value ;; Divide the variance by $n$ ;; Use the normal as usual ~ If the population is already normal, it is exact and you don’t need the theorem.
+Find the mean and variance from the distribution’s formulas, then apply the theorem. ~ Poisson: both $\lambda$ ;; Binomial: $np$ and $np(1-p)$ ;; Geometric: $\frac{1}{p}$ and $\frac{1-p}{p^2}$ ;; For a total, use $n\mu$ and $n\sigma^2$ ~ Don’t mix up the $n$ in the binomial with the size of the sample.
+
+# fs1-6
+! Does the data really fit the model, or are the differences too big to be luck?
+Compare what you observed with what the model predicts. ~ $\chi^2=\sum\frac{(O-E)^2}{E}$ ;; A small value means a good fit ;; Expected frequency = probability × total ~ Divide by the expected frequency, not the observed one.
+The number of cells that can vary freely is called the degrees of freedom. ~ Cells − 1 ;; Subtract 1 more for each parameter you estimated ;; Look up the critical value for that number ~ Count the cells after combining, not before.
+The test has fixed steps. ~ $H_0$: the model fits. $H_1$: it doesn’t ;; Find the expected frequencies ;; Combine cells with $E<5$ ;; Work out $\chi^2$ and compare ~ Reject $H_0$ when $\chi^2$ is larger than the critical value.
+You can test any discrete model: uniform, binomial or Poisson. ~ Find the probability of each value ;; Make the last cell “or more” so the total is 1 ;; If you estimate $p$ or $\lambda$ from the data, lose a degree of freedom ~ If the question gives you $p$ or $\lambda$, you don’t lose one.
+A contingency table tests whether two things are linked. ~ $E=\frac{\text{row total}\times\text{column total}}{\text{grand total}}$ ;; Degrees of freedom: $(r-1)(c-1)$ ;; $H_0$: there is no association ~ Say “association” in context, not “correlation”.
+For a geometric model, estimate $p$ from the mean if it isn’t given. ~ $p=\frac{1}{\bar{x}}$ ;; $P(X=x)=p(1-p)^{x-1}$ ;; The last cell is “$\ge$”: $(1-p)^{x-1}$ ;; Then test as usual ~ Estimating $p$ costs one degree of freedom.
+
+# fs1-7
+! Pack a whole distribution into one function. Differentiating it gives the mean and variance.
+In a probability generating function, the coefficient of $t^x$ is $P(X=x)$. ~ $G_X(t)=E(t^X)=\sum P(X=x)t^x$ ;; $G_X(1)=1$, which finds unknown constants ;; Expand to read off a probability ~ $P(X=0)$ is the constant term, $G_X(0)$.
+The standard distributions have standard functions. ~ Binomial: $(1-p+pt)^n$ ;; Poisson: $e^{\lambda(t-1)}$ ;; Geometric: $\frac{pt}{1-(1-p)t}$ ;; Negative binomial: the geometric one to the power $r$ ~ Recognising the form tells you the distribution without expanding.
+Differentiate, then put $t=1$. ~ $E(X)=G'(1)$ ;; $\operatorname{Var}(X)=G''(1)+G'(1)-(G'(1))^2$ ~ $G''(1)$ is $E(X(X-1))$, not $E(X^2)$. That’s why $G'(1)$ is added.
+Adding independent variables multiplies their generating functions. ~ $G_{X+Y}(t)=G_X(t)\times G_Y(t)$ ;; For $aX+b$: $t^bG_X(t^a)$ ;; Recognise the answer to name the distribution ~ The variables must be independent.
+
+# fs1-8
+! Every test can go wrong in two ways. A good test keeps both unlikely.
+A Type I error is rejecting a true $H_0$. A Type II error is keeping a false one. ~ P(Type I) = the actual significance level ;; P(Type II): the probability of missing the critical region when the true value is something else ~ You need the true value of the parameter to find P(Type II).
+For a normal test, find the critical region first, then use the true mean. ~ Critical value: $\mu_0\pm z\frac{\sigma}{\sqrt{n}}$ ;; Type I: the level itself ;; Type II: the probability that $\bar{X}$ is outside the region, using the true $\mu$ ~ Use the new mean for Type II, but the same critical value.
+Size is P(Type I). Power is the chance of detecting a real change. ~ Power = 1 − P(Type II) ;; Power is the probability of landing in the critical region with the true parameter ;; A bigger sample gives more power ~ A high power is good; a high size is bad.
+The power function gives the power for every possible value of the parameter. ~ Write the probability of the critical region in terms of $p$ or $\lambda$ ;; Simplify ;; Use it to compare two tests ~ At the value in $H_0$, the power function gives the size of the test.
+
+# fs2-1
+! Find the best line through data, then look at what the line misses.
+The least squares line makes the total of the squared vertical gaps as small as possible. ~ $b=\frac{S_{xy}}{S_{xx}}$ ;; $a=\bar{y}-b\bar{x}$ ;; For coded data, substitute the codes and rearrange ;; $S_{xy}=\sum xy-\frac{\sum x\sum y}{n}$ ~ The line always passes through $(\bar{x},\,\bar{y})$: use that as a check.
+A residual is the actual value minus the predicted one. ~ Residual $=y-(a+bx)$ ;; They add up to 0 ;; $\operatorname{RSS}=S_{yy}-\frac{(S_{xy})^2}{S_{xx}}$ ;; A pattern in them means a line is not a good model ~ A large single residual may be an outlier. Check it before removing it.
+
+# fs2-2
+! Two ways to measure agreement: one for values and one for ranks.
+$r$ measures how close the data are to a straight line. ~ $r=\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}}$ ;; It lies between $-1$ and 1 ;; Linear coding doesn’t change it ~ If $|r|>1$, something has gone wrong in the sums.
+Spearman’s coefficient compares the order of the data instead of the values. ~ Rank both sets ;; $r_s=1-\frac{6\sum d^2}{n(n^2-1)}$ ;; For ties, give each the mean rank and use $r$ on the ranks ;; Use it when the link isn’t linear, or the data are ranks ~ Don’t forget “1 −” at the start.
+A test decides whether the correlation could be chance. ~ $H_0$: $\rho=0$ (or $\rho_s=0$) ;; Find the critical value for $n$ ;; Compare and conclude in context ~ For $r$, both variables should be normally distributed. Spearman’s doesn’t need that.
+
+# fs2-3
+! For measurements, probability is an area, and calculus finds it.
+A probability density function is a curve with total area 1. ~ $P(a<X<b)=\int_a^bf(x)\,dx$ ;; Use area 1 to find a constant ;; $f(x)\ge0$ everywhere ~ The height is not a probability. It can be more than 1.
+The cumulative function $F(x)$ gives the area up to $x$. ~ Integrate from the lowest value: $F(x)=\int f(t)\,dt$ ;; For several pieces, add the total so far ;; Differentiate $F$ to get back to $f$ ~ State $F(x)=0$ below the range and $F(x)=1$ above it.
+Sums become integrals. ~ $E(X)=\int xf(x)\,dx$ ;; $E(X^2)=\int x^2f(x)\,dx$ ;; $\operatorname{Var}(X)=E(X^2)-(E(X))^2$ ;; If $f$ is symmetrical, the mean is the middle ~ Don’t forget to subtract the square of the mean.
+The mode is the peak, and the median is where half the area lies on each side. ~ Mode: greatest value of $f$, with calculus or a sketch ;; Median: $F(m)=0.5$ ;; Percentiles: $F(x)=\frac{p}{100}$ ;; Skew: compare mean, median and mode ~ The mode may be at the end of the range, where the gradient isn’t 0.
+In a continuous uniform distribution, every interval of the same length is equally likely. ~ Height: $\frac{1}{b-a}$ ;; $E(X)=\frac{a+b}{2}$ ;; $\operatorname{Var}(X)=\frac{(b-a)^2}{12}$ ~ Probabilities are areas of rectangles. You don’t need to integrate.
+Rounding errors and waiting times are often uniform. ~ An error when rounding to the nearest cm is uniform from $-0.5$ to 0.5 ;; For a quantity such as the area of a square, use $E(X^2)$ ;; Answer in context ~ $E(X^2)$ is not $(E(X))^2$.
+
+# fs2-4
+! Will the parcel fit in the box? Combine normal variables to find out.
+Adding or subtracting independent normal variables gives another normal variable. ~ Means: $aE(X)\pm bE(Y)$ ;; Variances always add: $a^2\operatorname{Var}(X)+b^2\operatorname{Var}(Y)$ ;; For “$X$ is more than $Y$”, use $X-Y>0$ ~ Three separate apples have variance $3\sigma^2$. One apple’s mass times 3 has variance $9\sigma^2$.
+
+# fs2-5
+! From one sample, how close can you get to the truth about the whole population?
+An estimator is unbiased if it is right on average. ~ Show that its expected value is the parameter ;; $s^2=\frac{1}{n-1}\left(\sum x^2-n\bar{x}^2\right)$ is unbiased for $\sigma^2$ ;; Standard error: $\frac{\sigma}{\sqrt{n}}$ ~ Divide by $n-1$, not $n$, for $s^2$.
+A confidence interval gives a range that contains the true mean in, say, 95% of samples. ~ $\bar{x}\pm z\frac{\sigma}{\sqrt{n}}$ ;; $z=1.96$ for 95%, 1.645 for 90%, 2.576 for 99% ;; The width halves if $n$ is four times as big ~ It is the interval that varies, not $\mu$. Don’t say “$\mu$ has a 95% chance of being in it”.
+To compare two populations, look at the difference between sample means. ~ $H_0$: $\mu_x=\mu_y$ ;; $z=\frac{\bar{x}-\bar{y}}{\sqrt{\frac{\sigma_x^2}{n_x}+\frac{\sigma_y^2}{n_y}}}$ ;; Compare with the critical value ~ The variances add, even though the means are subtracted.
+For large samples you can use $s$ in place of $\sigma$. ~ The central limit theorem makes the means normal ;; Replace $\sigma^2$ by $s^2$ ;; Go on as before ;; State that you used both facts ~ For small samples from a normal population, use the $t$-distribution instead.
+
+# fs2-6
+! Is a process becoming less consistent? These tests look at spread.
+Sample variances from a normal population follow a $\chi^2$ distribution. ~ $\frac{(n-1)S^2}{\sigma^2}\sim\chi^2_{n-1}$ ;; Interval for $\sigma^2$: $\frac{(n-1)s^2}{\chi^2_{\text{upper}}}$ to $\frac{(n-1)s^2}{\chi^2_{\text{lower}}}$ ;; Square-root for $\sigma$ ~ The distribution isn’t symmetrical: look up both values. The larger gives the lower limit.
+To test a claim about variance, use the same statistic. ~ $H_0$: $\sigma^2=\ldots$ ;; Work out $\frac{(n-1)s^2}{\sigma^2}$ ;; Compare with the $\chi^2$ values for $n-1$ ~ If you are given the standard deviation, square it first.
+Dividing one sample variance by another gives the $F$-distribution. ~ It has two degrees of freedom, $\nu_1$ for the top and $\nu_2$ for the bottom ;; Read them from the table in that order ;; Lower values: $F_{\nu_1,\,\nu_2}(\text{lower})=\frac{1}{F_{\nu_2,\,\nu_1}(\text{upper})}$ ~ Swapping the degrees of freedom gives a different value.
+The $F$-test checks whether two populations are equally spread out. ~ $H_0$: $\sigma_1^2=\sigma_2^2$ ;; Put the larger variance on top ;; Compare with $F$ for those degrees of freedom ;; For a two-tailed test, use half the level ~ Both populations must be normal.
+
+# fs2-7
+! Small samples with unknown spread need a distribution with fatter tails.
+With a small sample and unknown $\sigma$, use $t$ in place of $z$. ~ $\frac{\bar{X}-\mu}{S/\sqrt{n}}\sim t_{n-1}$ ;; Interval: $\bar{x}\pm t\frac{s}{\sqrt{n}}$ ;; Use $n-1$ degrees of freedom ~ The population must be normal. Say so.
+The $t$-test for a mean follows the usual steps. ~ Find $\bar{x}$ and $s$ ;; $t=\frac{\bar{x}-\mu}{s/\sqrt{n}}$ ;; Compare with the critical value for $n-1$ ;; Conclude in context ~ Use $s$ with $n-1$, not the calculator’s $\sigma$.
+If the same people are measured twice, test the differences. ~ Find each difference, with signs ;; Treat them as one sample ;; $H_0$: the mean difference is 0 ;; Use a $t$-test with $n-1$ ~ The differences must be normal, not the two sets of data.
+For two separate small samples, pool their variances. ~ Assume the two variances are equal ;; $s_p^2=\frac{(n_x-1)s_x^2+(n_y-1)s_y^2}{n_x+n_y-2}$ ;; $t=\frac{\bar{x}-\bar{y}}{s_p\sqrt{\frac{1}{n_x}+\frac{1}{n_y}}}$ ;; Degrees of freedom: $n_x+n_y-2$ ~ Check equal variances with an $F$-test first if asked.
+
+# fm1-1
+! In a collision, forces are huge and brief. Momentum lets you ignore the details.
+Momentum is mass times velocity. An impulse changes it. ~ Choose a positive direction ;; Impulse $=mv-mu$ ;; Also force × time ~ A ball that bounces back has a negative velocity, so the change is larger than you expect.
+With no outside forces, total momentum stays the same. ~ Draw before and after, with arrows ;; $m_1u_1+m_2u_2=m_1v_1+m_2v_2$ ;; If they join, they share one velocity ;; For the impulse, use one particle ~ The impulses on the two particles are equal and opposite.
+In two dimensions, use vectors. ~ $\mathbf{I}=m\mathbf{v}-m\mathbf{u}$ ;; Work with components ;; Find the size with Pythagoras and angles with $\tan$ ~ Subtract the vectors first, and only then find the magnitude.
+
+# fm1-2
+! Energy is a way to solve motion problems without knowing about time.
+Work is done when a force moves something. ~ Work = force × distance, in joules ;; For a force at an angle, $Fs\cos\theta$ ;; Against gravity: $mgh$ ;; Against friction: $\mu Rs$ ~ Use the vertical height for gravity, not the distance along the slope.
+Kinetic energy comes from motion, potential energy from height. ~ KE $=\frac{1}{2}mv^2$ ;; GPE $=mgh$, from a level you choose ;; Work done by the resultant = change in KE ~ The change in KE is $\frac{1}{2}m(v^2-u^2)$, not $\frac{1}{2}m(v-u)^2$.
+If only gravity does work, the total of KE and GPE is constant. If not, work makes up the difference. ~ Add up the energy at the start and end ;; Start + work put in − work against resistance = end ;; Solve for what is missing ~ Don’t count gravity twice: use either GPE or the work done by the weight.
+Power is how fast work is done. ~ $P=Fv$, in watts ;; Driving force $F=\frac{P}{v}$ ;; Then $F=ma$ along the road, with resistance and slope ;; At the greatest speed, $a=0$ ~ 12 kW is 12 000 W. And $F$ is the engine’s force, not the resultant.
+
+# fm1-3
+! Stretch a spring and it pulls back. The further you stretch it, the harder it pulls.
+Hooke’s law: tension is proportional to the extension. ~ $T=\frac{\lambda x}{l}$, where $l$ is the natural length ;; Extension = length − natural length ;; In equilibrium, balance the forces ;; A spring can also push ~ $x$ is the extension, not the whole length.
+If it isn’t in equilibrium, use $F=ma$ at that instant. ~ Find the extension ;; Find the tension ;; Resultant force $=ma$ ~ The acceleration changes as it moves, so suvat does not work.
+A stretched string stores energy. ~ EPE $=\frac{\lambda x^2}{2l}$ ;; From extension $x_1$ to $x_2$: subtract ~ The 2 goes on the bottom, and $x$ is squared.
+Add elastic energy to the energy equation. ~ List KE, GPE and EPE at the start and end ;; Include work against friction ;; Greatest extension: KE is 0 ;; Greatest speed: the acceleration is 0 ~ The lowest point and the equilibrium position are different places.
+
+# fm1-4
+! How bouncy is a collision? One number between 0 and 1 tells you.
+Newton’s law of restitution compares how fast particles separate with how fast they approached. ~ $e=\frac{\text{speed of separation}}{\text{speed of approach}}$ ;; Write this equation, and conservation of momentum ;; Solve the two together ;; $0\le e\le1$ ~ Set a positive direction and be strict about signs.
+Against a fixed wall or floor, the speed is multiplied by $e$. ~ Rebound speed $=ev$ ;; After a drop from $h$, it rises to $e^2h$ ;; Repeated bounces make a geometric series ~ Momentum is not conserved for the ball alone: the wall pushes it.
+Unless $e=1$, a collision loses kinetic energy. ~ Find the total KE before ;; Find it after ;; Subtract ;; Or find the fraction lost ~ Work out each particle’s KE separately. Don’t square the total momentum.
+After one collision, will there be another? Compare velocities. ~ Solve the first collision ;; Use those velocities to start the next ;; They collide again if the one behind is faster ;; A wall may send one back ~ Draw a new diagram for each stage.
+
+# fm1-5
+! Snooker balls rarely hit head-on. Split the motion into two directions and only one changes.
+When a smooth sphere hits a wall at an angle, the speed along the wall doesn’t change. ~ Split the velocity along the wall and at right angles to it ;; Along: unchanged ;; At right angles: multiplied by $e$ and reversed ;; Combine them with Pythagoras and $\tan$ ~ The angle out is not equal to the angle in, unless $e=1$.
+For two walls, do one after the other. ~ Solve the first impact ;; Use those components for the second wall ;; At a right-angled corner, the parts swap roles ~ Draw each wall and mark the angles again. They are measured from different walls.
+For two spheres, everything happens along the line joining their centres. ~ Along the line of centres: momentum and restitution ;; At right angles to it: each sphere’s velocity is unchanged ;; Combine them at the end ~ Draw the line of centres first. All components depend on it.
+
+# fm2-1
+! To go round a circle you have to keep turning, and that needs a force towards the centre.
+Angular speed measures how fast the angle changes. ~ $v=r\omega$ ;; Period $\frac{2\pi}{\omega}$ ;; Revolutions per minute to rad s⁻¹: multiply by $\frac{2\pi}{60}$ ~ Use radians per second in every formula.
+Something moving in a circle is always accelerating towards the centre. ~ $a=r\omega^2=\frac{v^2}{r}$ ;; Find which force points to the centre ;; Put it equal to $mr\omega^2$ ~ There is no outward force on the object. The inward one provides the acceleration.
+For a conical pendulum or a banked track, resolve vertically and towards the centre. ~ Vertical: the forces balance ;; Towards the centre: $=\frac{mv^2}{r}$ ;; Divide the equations to remove $T$ or $R$ ~ $r$ is the radius of the horizontal circle, not the length of the string.
+In a vertical circle the speed changes, so use energy as well. ~ Energy: links speeds at two points ;; Towards the centre: tension or reaction, with a component of weight, $=\frac{mv^2}{r}$ ;; Complete circles on a string: $T\ge0$ at the top ;; On a rod: $v\ge0$ at the top ~ String and rod have different conditions at the top.
+A particle on the outside of a sphere leaves it when the reaction becomes 0. ~ Write the energy equation ;; Write the equation towards the centre ;; Put $R=0$ ;; After that it is a projectile ~ Use the direction of the tangent at that moment for the projectile’s launch angle.
+
+# fm2-2
+! Where would you put a finger to balance a shape? At its centre of mass.
+The centre of mass is the average position, weighted by mass. ~ $\bar{x}=\frac{\sum mx}{\sum m}$ ;; Measure every distance from the same point ~ Distances on the other side of the origin are negative.
+In a plane, do the same for each coordinate. ~ Find $\bar{x}$ and $\bar{y}$ separately ;; Or use vectors: $\bar{\mathbf{r}}=\frac{\sum m\mathbf{r}}{\sum m}$ ~ The total mass on the bottom is the same for both.
+For standard shapes, the centre is known. ~ Rectangle or circle: the middle ;; Triangle: the average of the corners, $\frac{2}{3}$ along each median ;; Sector: $\frac{2r\sin\alpha}{3\alpha}$ from the centre, where the angle is $2\alpha$ ~ In the sector formula, $\alpha$ is half the angle, in radians.
+Build a shape from simple pieces. ~ Split it up, with an area and centre for each ;; Use area in place of mass ;; For a hole, subtract ;; Make a table ~ For a hole, subtract in both the top and the bottom.
+A framework is made of wires, so length takes the place of area. ~ Each rod’s mass is at its middle ;; Use length as the weight ;; Arc: $\frac{r\sin\alpha}{\alpha}$ from the centre ~ The centre of a wire triangle is not the same as that of a solid one.
+A hanging shape settles with its centre of mass directly below the point of support. ~ Find the centre of mass ;; Draw the line from the support to it: that is vertical ;; Use $\tan$ for the angle ;; On a slope, it topples when the centre is past the lowest corner ~ Draw the vertical line on the shape in its original position. Don’t redraw it tilted.
+If pieces have different densities, use mass instead of area. ~ Mass = density × area ;; Put masses in the table ;; Add any extra particles ;; Carry on as usual ~ Folded parts count twice.
+
+# fm2-3
+! Calculus finds the balance point of curved shapes and solids.
+Slice the shape thinly, find each slice’s centre, and integrate. ~ Lamina: $\bar{x}=\frac{\int xy\,dx}{\int y\,dx}$ ;; $\bar{y}=\frac{\int\frac{1}{2}y^2\,dx}{\int y\,dx}$ ;; Use symmetry to save work ~ The $\frac{1}{2}$ is there because each strip balances halfway up.
+For a solid of revolution, the slices are discs. ~ $\bar{x}=\frac{\int\pi y^2x\,dx}{\int\pi y^2\,dx}$ ;; Cone: $\frac{1}{4}$ of the height from the base ;; Solid hemisphere: $\frac{3}{8}r$ from the flat face ;; Combine bodies with a table ~ A hollow cone or hemisphere has a different centre from a solid one.
+If the density varies, put it inside the integral. ~ Mass of a slice = density × volume ;; Integrate for total mass ;; Integrate $x$ × mass of slice ;; Divide ~ The density doesn’t cancel if it depends on $x$.
+A rigid body in equilibrium has no resultant force and no resultant moment. ~ Resolve in two directions ;; Take moments about a useful point ;; If three forces act, they all pass through one point ~ Put the weight at the centre of mass you found.
+On a slope that gets steeper, a body either slides or topples first. ~ Slides when $\tan\alpha>\mu$ ;; Topples when the weight falls outside the base ;; Compare the two angles: the smaller happens first ~ When it is about to topple, the reaction acts at the lowest edge.
+
+# fm2-4
+! Acceleration can depend on time, position or speed. Each needs its own form.
+If $a$ depends on $t$, integrate with respect to $t$. ~ $a=\frac{dv}{dt}$ ;; $v=\int a\,dt$, then $x=\int v\,dt$ ;; Find the constants from the conditions ~ The function may come in pieces. The end of one gives the start of the next.
+If $a$ depends on $x$, use a form with $x$ in it. ~ $a=v\frac{dv}{dx}=\frac{d}{dx}\left(\frac{1}{2}v^2\right)$ ;; $\frac{1}{2}v^2=\int a\,dx$ ;; Use the conditions, then square-root ~ Choose the sign of $v$ from the direction of motion.
+If $a$ depends on $v$, separate the variables. ~ For time: $\frac{dv}{dt}=a(v)$ ;; For distance: $v\frac{dv}{dx}=a(v)$ ;; Separate and integrate ;; Terminal speed: $a=0$ ~ Decide first whether the question is about time or distance.
+
+# fm2-5
+! Forces that change: gravity far from Earth, and springs that oscillate.
+Use $F=ma$, then choose the form of $a$ that suits the force. ~ Write the resultant force ;; $m\frac{dv}{dt}$ if it depends on time or you want time ;; $mv\frac{dv}{dx}$ if it depends on, or you want, distance ;; Integrate ~ A resisting force has a minus sign.
+Gravity weakens with the square of the distance. ~ $F=\frac{k}{x^2}$ ;; At the surface, $F=mg$, so $k=mgR^2$ ;; Use $v\frac{dv}{dx}$ to find speeds ;; $x$ is measured from the planet’s centre ~ Add the radius to the height.
+In simple harmonic motion, acceleration is $-\omega^2x$. ~ Show $\ddot{x}=-\omega^2x$ ;; $v^2=\omega^2(a^2-x^2)$ ;; $x=a\sin\omega t$ from the centre, $a\cos\omega t$ from an end ;; Period $\frac{2\pi}{\omega}$ ~ Measure $x$ from the centre of the motion.
+A particle on a horizontal spring oscillates about the natural length. ~ Displace it by $x$ ;; Find the resultant of the tensions ;; Show $\ddot{x}=-\omega^2x$ ;; Read off $\omega$ ~ With a string, the motion is only SHM while it is stretched. After that the speed is constant.
+Hanging vertically, the centre is the equilibrium position, not the natural length. ~ Find the equilibrium extension ;; Displace by $x$ from there ;; The weight cancels, leaving $-\omega^2x$ ;; If the string goes slack, use motion under gravity ~ Measure $x$ from equilibrium, or the weight won’t cancel.
+
+# d1-1
+! An algorithm is a list of instructions that always works. Follow it exactly and show every step.
+An algorithm finishes in a limited number of steps and needs no judgement. ~ Make a trace table with a column for each letter ;; Work line by line ;; Write down what is output ~ Do what it says, not what you think it means.
+A flow chart shows an algorithm with boxes. ~ Ovals: start and end ;; Rectangles: do something ;; Diamonds: a yes/no question ;; Keep a trace table ~ Check the direction of each arrow when you go round a loop.
+Bubble sort compares neighbours and swaps them if they are out of order. ~ Work from left to right ;; After each pass, the last value is in place ;; Stop when a pass has no swaps ~ Show the list at the end of each pass, and the final pass with no swaps.
+Quick sort picks a pivot and puts everything on the correct side of it. ~ Choose the middle item as pivot: the right-hand one of two ;; Smaller items go before it, larger after ;; Keep the order within each part ;; Repeat for each part ~ Don’t reorder the sublists yourself. Copy them in their original order.
+Bin packing fits items into as few bins as you can. ~ Lower bound: total ÷ bin size, rounded up ;; First-fit: put each item in the first bin with room ;; First-fit decreasing: sort first ;; Full-bin: look for combinations that fill a bin ~ First-fit always starts again from bin 1.
+The order says how the time grows as the problem grows. ~ Linear: doubling the size doubles the time ;; Quadratic: it takes four times as long ;; Multiply by $\left(\frac{\text{new}}{\text{old}}\right)^2$ ;; Bubble sort takes up to $\frac{1}{2}n(n-1)$ comparisons ~ It is an estimate for large problems.
+
+# d1-2
+! A graph is dots joined by lines. It can stand for roads, friendships or jobs.
+Vertices are places or things, edges are links, and a network has numbers on the edges. ~ Decide what the vertices stand for ;; Decide what the edges and weights stand for ;; Draw it neatly ~ The position of a vertex doesn’t matter. Only the links do.
+Graph theory has exact words. ~ Path: no vertex repeated. Cycle: a path that returns to the start ;; Degree: how many edges meet at a vertex ;; Connected: you can get from any vertex to any other ;; The degrees add up to twice the number of edges ~ There is always an even number of odd vertices.
+Some graphs have names. ~ Tree: connected, with no cycles, and $n-1$ edges ;; Complete graph $K_n$: every pair joined, $\frac{1}{2}n(n-1)$ edges ;; Bipartite: two sets, with edges only between them ;; A spanning tree includes every vertex ~ Isomorphic graphs may look different. Compare degrees and links.
+A matrix stores a graph as a table. ~ Adjacency matrix: the number of edges between each pair ;; Distance matrix: the weights ;; No link: a dash ~ An undirected graph has a symmetrical matrix. A loop counts as 2.
+A planar graph can be drawn with no edges crossing. ~ Find a Hamiltonian cycle and draw it as a polygon ;; List the other edges, inside ;; Choose one to keep inside; move those that cross it outside ;; Carry on until all are labelled, or two clash ~ Being drawn with crossings does not mean it isn’t planar.
+
+# d1-3
+! Join every town with the least cable. Find the shortest route. Each has an algorithm that can’t fail.
+Kruskal’s algorithm builds the cheapest network by taking the shortest edges first. ~ List the edges in order ;; Take the shortest ;; Add the next unless it makes a cycle ;; Stop at $n-1$ edges ~ Write down the edges you reject as well.
+Prim’s algorithm grows the network out from one vertex. ~ Start anywhere ;; Add the shortest edge from the tree to a new vertex ;; Repeat until all are joined ~ List the edges in the order you add them. Marks depend on it.
+Prim’s works straight from a table. ~ Label the first column 1 and cross out its row ;; Choose the smallest number in the labelled columns ;; Circle it, label that column next, cross out that row ;; Repeat ~ Look down all the labelled columns, not only the newest.
+Dijkstra’s algorithm finds the shortest path from one vertex. ~ Start with 0 ;; Give working values to neighbours: final value + edge ;; Make the smallest working value final ;; Trace back: the difference in final values equals the edge ~ Write every working value in order. Only replace it if the new one is smaller.
+Floyd’s algorithm finds the shortest route between every pair. ~ Two tables: distances and routes ;; At stage $k$, check each pair: is it shorter through $k$? ;; If so, change the distance and copy the route ;; Do it for every vertex ~ In the route table, copy the entry from column $k$, not simply $k$.
+
+# d1-4
+! A postman must walk every street and get home. What is the shortest way?
+You can cover every edge once and return if every vertex is even. ~ Eulerian: all vertices even ;; Semi-Eulerian: exactly two odd; start at one and end at the other ;; Otherwise some edges must be repeated ~ Count the degrees first. Everything follows from them.
+Odd vertices must be paired up, and the paths between them repeated. ~ List the odd vertices ;; List every way of pairing them ;; Find the shortest route for each pair ;; Add the smallest total to the total weight ~ Use the shortest path between a pair, which might not be the direct edge.
+With six odd vertices there are 15 pairings. Use any freedom in the question to cut them down. ~ Number of pairings for 4, 6, 8: 3, 15, 105 ;; If you can start and finish at different vertices, leave those two unpaired ;; Choose to repeat the smallest set ~ If start and finish may differ, leave out the pair that is farthest apart.
+
+# d1-5
+! Visit every town once and come home. No quick method gives the exact answer, so trap it between two bounds.
+The classical problem visits each vertex exactly once; the practical one allows repeats. ~ A tour visits all vertices and returns ;; Make a table of least distances ;; Then the two problems are the same ~ Complete the table with shortest routes, not just direct edges.
+Going twice round a minimum spanning tree visits everywhere, so it gives an upper bound. ~ Find the minimum spanning tree ;; Double its weight ;; Use shortcuts to reduce it ;; Choose the smallest upper bound ~ The shortcut must use edges in the network, or in the least-distance table.
+Take out one vertex: any tour must be at least a spanning tree plus two edges to that vertex. ~ Delete a vertex and its edges ;; Find the minimum spanning tree of the rest ;; Add the two shortest edges at the deleted vertex ;; Choose the largest lower bound ~ If it makes a tour, it is the best answer.
+The nearest neighbour algorithm always goes to the closest unvisited vertex. ~ Choose a start ;; Go to the nearest vertex not yet visited ;; At the end, return to the start ;; Try other starts and keep the smallest ~ Don’t forget the journey home. It is often the longest.
+
+# d1-6
+! Limited time, money and material: what is the best you can do? Draw it and look at the corners.
+A linear programming problem has variables, an objective and constraints. ~ Define $x$ and $y$: “the number of…” ;; Write what to maximise or minimise ;; Write each limit as an inequality ;; Include $x,\,y\ge0$ ~ “At least twice as many $x$ as $y$” is $x\ge2y$. Test it with numbers.
+Each inequality is a line with one side allowed. ~ Draw each line ;; Shade out the side you don’t want ;; What is left is the feasible region, $R$ ~ Label every line and the region.
+The best value is always at a corner of the feasible region. ~ Objective line: draw one and slide it parallel ;; The last point it touches is the best ;; Or test every vertex ;; Find exact coordinates with simultaneous equations ~ Don’t read coordinates off the graph if they aren’t exact.
+If the answer must be whole numbers, look at integer points near the best corner. ~ Find the best vertex ;; List nearby integer points ;; Check that each is feasible ;; Compare the objective ~ Rounding to the nearest integer may leave the region. Test each one.
+
+# d1-7
+! With more than two variables you can’t draw a picture. The simplex method walks from corner to corner using algebra.
+Slack variables turn inequalities into equations. ~ $2x+3y\le12$ becomes $2x+3y+s=12$ ;; Write the objective as $P-ax-by=0$ ;; Put it all into a tableau ~ The numbers in the objective row change sign.
+Each step swaps one variable in for another and improves $P$. ~ Most negative number in the bottom row: pivot column ;; Smallest positive value ÷ entry: pivot row ;; Divide the pivot row by the pivot ;; Clear the rest of the column ;; Stop when there are no negatives ~ Ignore zero and negative entries when you find the ratios.
+If variables must be whole numbers, check integer points round the answer. ~ Solve it as usual ;; Try integers near it ;; Check every constraint ;; Compare $P$ ~ The best integer answer might not be the closest one.
+With $\ge$ constraints, the origin isn’t allowed, so first find a corner that is. ~ Surplus variable: subtract it ;; Artificial variable: add it ;; Stage 1: maximise $I=-(a_1+a_2+\ldots)$ until it is 0 ;; Stage 2: drop them and use the real objective ~ If $I$ can’t reach 0, there is no feasible solution.
+The big-M method does it in one stage, by making artificial variables terribly expensive. ~ Subtract $M(a_1+a_2+\ldots)$ from the objective ;; Rewrite it without the artificial variables ;; Use simplex, treating $M$ as huge ~ Compare $M$ terms first. The numbers matter only if those are equal.
+
+# d1-8
+! Building a house: some jobs must wait for others. Which delays would delay everything?
+A precedence table lists what each job has to wait for. ~ Activities are arrows, events are circles ;; An activity starts when everything into its event is finished ;; Number the events ~ One start and one finish. Use as few dummies as you can.
+A dummy is a dotted arrow with no time. It shows a dependence that can’t be drawn otherwise. ~ Use it when activities share some but not all of their predecessors ;; Use it so that no two activities join the same pair of events ~ The arrow on a dummy matters. It shows which depends on which.
+Forward pass gives the earliest times; backward pass gives the latest. ~ Early: the largest of (early time + duration) coming in ;; Late: the smallest of (late time − duration) going out ;; The last event has both equal ~ Largest forwards, smallest backwards. Include dummies.
+Critical activities can’t be late at all. They form a path from start to finish. ~ Critical: late end − early start = duration ;; The critical path is the longest path ;; Its length is the shortest time for the project ~ Both ends being critical isn’t enough. Check the duration.
+Float is how long an activity can be delayed without delaying the project. ~ Total float = late end − early start − duration ;; Critical activities have 0 ~ Use the late time of the end event and the early time of the start event.
+A Gantt chart shows activities as bars along a time line. ~ Critical activities on the top line ;; Others start at their early time, with the float dotted ;; Read off what must be happening at a given time ~ “Must be happening” means in progress whether early or late.
+A resource histogram shows how many workers are needed at each moment. ~ Add up the workers for every activity going on ;; Start everything at its earliest ;; Move activities within their float to reduce peaks: levelling ~ You can’t move critical activities without delaying the project.
+A schedule gives jobs to workers. ~ Lower bound: total of durations ÷ project time, rounded up ;; Give a free worker the available job with the smallest late time ;; Keep the precedences ~ The lower bound may not be achievable. Show the schedule.
+
+# d2-1
+! Move goods from warehouses to shops as cheaply as possible.
+The north-west corner method gives a starting plan. ~ Fill the top left cell with as much as possible ;; Move right when the supply remains, down when the demand is met ;; Continue to the bottom right ~ It ignores costs, so it is rarely the best.
+The method needs supply equal to demand, and the right number of filled cells. ~ Unbalanced: add a dummy row or column with cost 0 ;; There should be $m+n-1$ filled cells ;; If fewer, it is degenerate: put a 0 in an empty cell ~ A cell with a 0 in it counts as filled.
+Improvement indices show which unused route would save money. ~ Shadow costs: $R_i+K_j=C_{ij}$ for used cells, with $R_1=0$ ;; Index: $I_{ij}=C_{ij}-R_i-K_j$ for empty cells ;; A negative index means a saving ~ Use used cells to find shadow costs and empty ones for indices.
+The stepping-stone method moves goods onto the better route. ~ Enter the cell with the most negative index as $+\theta$ ;; Go round a loop, alternating − and + ;; $\theta$ is the smallest amount in the − cells ;; Repeat until no index is negative ~ The corners of the loop must all be used cells, apart from the entering one.
+It can be written as a linear programme. ~ $x_{ij}$: the number sent from $i$ to $j$ ;; Minimise $\sum C_{ij}x_{ij}$ ;; One equation for each supply and demand ;; $x_{ij}\ge0$ ~ Define the variables in words, with units.
+
+# d2-2
+! Give one job to each person at the lowest total cost.
+The Hungarian algorithm makes zeros, then chooses one in each row and column. ~ Subtract the smallest number from each row, then each column ;; Cover all the zeros with the fewest lines ;; If fewer than $n$ lines: subtract the smallest uncovered number from uncovered cells, and add it where lines cross ;; Repeat, then allocate ~ Read the final costs from the original table.
+If people and jobs don’t match in number, add a dummy row or column. ~ Fill it with zeros ;; Use the algorithm ;; Whoever gets the dummy is left out ~ The table must be square before you start.
+To maximise, turn profits into losses. ~ Subtract every entry from the largest ;; Minimise as usual ;; Find the profit from the original table ~ Subtract from the largest in the whole table, not in each row.
+If someone can’t do a job, make it very expensive. ~ Put a large number in that cell, at least twice the largest ;; Go on as normal ~ If the solution uses that cell, there is no allowed allocation.
+Allocation as a linear programme uses variables that are 0 or 1. ~ $x_{ij}=1$ if person $i$ does job $j$, otherwise 0 ;; Minimise the total cost ;; Each row adds up to 1, each column adds up to 1 ~ For a maximum, use the profits as they are. You don’t need to subtract.
+
+# d2-3
+! How much water can go through a network of pipes? The answer is fixed by its narrowest cut.
+Each arc has a capacity and a flow. What goes into a vertex must come out. ~ Flow ≤ capacity ;; Flow in = flow out, except at the source and sink ;; Saturated: flow = capacity ~ The value of the flow is what leaves the source (or reaches the sink).
+A cut separates the source from the sink. ~ Add the capacities of the arcs crossing from the source side to the sink side ;; Don’t add arcs going the other way ~ Arcs crossing backwards count as 0, not as negative.
+Start with any sensible flow. ~ Choose paths from source to sink ;; Send as much as the smallest capacity allows ;; Write the flow in a circle on each arc ;; Check every vertex ~ Check conservation at every vertex before you go on.
+A flow-augmenting route finds room for more. ~ On each arc, write spare capacity forwards and the present flow backwards ;; Find a route from source to sink with room ;; Increase by the smallest amount on it ;; Change both numbers ;; Repeat ~ Going backwards along an arc means reducing its flow. It is allowed.
+The greatest flow equals the capacity of the smallest cut. ~ When there are no more augmenting routes, find a cut equal to the flow ;; It goes through saturated arcs ;; Say “by the maximum flow–minimum cut theorem” ~ Give the cut as two sets or list its arcs.
+
+# d2-4
+! Real pipes have minimum flows and several inlets.
+If an arc has a lower limit, the flow must be between the two. ~ For a cut: upper capacities forwards − lower capacities backwards ;; Use the vertices to find flows that are forced ;; Backward room = flow − lower limit ~ Arcs going back across the cut now do count: subtract the lower limit.
+With several sources or sinks, join them to one. ~ Add a supersource $S$ with arcs to each source ;; Add a supersink $T$ ;; Their capacities are at least the total out of (or into) each ~ Then use the normal method from $S$ to $T$.
+If a vertex can only handle so much, split it in two. ~ Replace it by an “in” vertex and an “out” vertex ;; Join them by an arc with the vertex’s capacity ;; Arcs in go to the first, arcs out leave the second ~ Redraw the network before you start.
+
+# d2-5
+! Work backwards from the end and each decision needs making only once.
+Dynamic programming splits a route into stages. ~ Start at the destination ;; For each state, find the best value from there to the end ;; Move back a stage and use those values ;; Trace the route forwards ~ Mark the best value for each state with a star. Only those go into the next stage.
+A minimax route makes its worst arc as small as possible. ~ At each step, take the larger of (arc, value ahead) ;; Choose the smallest of those ;; Maximin: take the smaller, then choose the largest ~ You are comparing, not adding.
+In a table, the stage, state and action replace the diagram. ~ Stage: which month or item ;; State: what you have, such as stock ;; Action: what you do ;; Destination: the state it leaves ;; Value: cost + best value of the destination ~ Define each in the context of the question.
+
+# d2-6
+! Two players, opposite aims. What is the best way to play if the other is just as clever?
+A pay-off matrix shows what A wins. Play safe means choosing the best of the worst. ~ A: find each row’s minimum and take the largest ;; B: find each column’s maximum and take the smallest ;; If they are equal, there is a stable solution, a saddle point ~ The matrix is written for A. B’s winnings are the negatives.
+If one option is always at least as good as another, the other can be crossed out. ~ A row dominates if every entry is ≥ the other ;; A column dominates if every entry is ≤ the other, since B wants it small ;; Repeat as you go ~ Rows: keep the larger. Columns: keep the smaller.
+With no stable solution, mix your choices with the right probabilities. ~ A plays row 1 with probability $p$ ;; Write the expected pay-off for each column ;; Draw the lines; take the highest point of the lowest boundary ;; Solve for $p$ and the value ~ Draw $p$ from 0 to 1 only.
+For larger games, use a linear programme. ~ Add a number to make every entry positive ;; Let $V$ be the value of the game ;; For A: maximise $V$ with $V\le$ each column’s expected pay-off ;; The probabilities add to 1 or less ~ Subtract the number you added from the final value.
+
+# d2-7
+! Each month’s debt depends on last month’s. Solve the pattern once and jump to any month.
+A recurrence relation gives each term from earlier ones. ~ Read what happens in each step ;; Write $u_n$ in terms of $u_{n-1}$ ;; Give the first term ~ Decide whether the change comes before or after the interest.
+First order: $u_n=au_{n-1}+g(n)$. ~ Complementary function: $ca^n$ ;; Particular solution: the same type as $g(n)$ ;; Add, and use the first term for $c$ ~ If your trial is already in the complementary function, multiply it by $n$.
+Second order: $u_n+au_{n-1}+bu_{n-2}=g(n)$. ~ Auxiliary equation: $m^2+am+b=0$ ;; Two roots: $A\alpha^n+B\beta^n$ ;; Equal: $(A+Bn)\alpha^n$ ;; Add a particular solution ;; Use two conditions ~ Find $A$ and $B$ last, from the whole solution.
+
+# d2-8
+! Should you launch now or wait? Draw the choices, and the chances, and work back.
+A decision tree shows choices as squares and chance as circles. ~ Draw from left to right ;; Put pay-offs at the ends ;; Circle: the expected value ;; Square: choose the best and cross out the others ~ Take costs off each pay-off once, and be consistent about where.
+A sure £1000 may be worth more to you than a risky £1100. Utility measures that. ~ Turn each pay-off into a utility with the function given ;; Work back through the tree with utilities ;; Choose the largest expected utility ~ The answer can differ from the one using money. Say which you used.

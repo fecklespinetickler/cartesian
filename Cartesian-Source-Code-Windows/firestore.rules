@@ -1,0 +1,142 @@
+// Online saves and friends for Asymptote accounts.
+// Paste all of this into Firebase > Firestore Database > Rules, then choose Publish.
+//
+// saves/     each person reaches their own save, and their own Gemini key, and nobody else's.
+// people/    what friends see of someone: never an email address. Read by friends, party members, and whoever they have asked.
+// links/     a friendship. It starts as a request, and only the person asked can accept it.
+// parties/   up to six people who share a quest and a chat.
+// board/     the weekly leaderboard, for people who choose to be on it: a nickname, a drawn picture and their XP. Anyone signed in can read it.
+// codes/     short codes that find a person or a party. They can be looked up one at a time, never listed.
+// reports/   can be written, and read only here in the Firebase console.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function on() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function now() { return request.time; }
+    function pair(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+    function linkOf(a, b) { return /databases/$(database)/documents/links/$(pair(a, b)); }
+    function friends(a, b) { return exists(linkOf(a, b)) && get(linkOf(a, b)).data.ok == true; }
+    function text(v, n) { return v is string && v.size() <= n; }
+    function count(v) { return v is number && v >= 0 && v < 1000000; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    match /saves/{uid}/{document=**} {
+      allow read, write: if on() && me() == uid;
+    }
+
+    match /people/{uid} {
+      function asked() { return exists(linkOf(uid, me())) && (get(linkOf(uid, me())).data.ok == true || get(linkOf(uid, me())).data.from == uid); }
+      function together() { return resource.data.party is string && resource.data.party != '' && exists(/databases/$(database)/documents/parties/$(resource.data.party)) && me() in get(/databases/$(database)/documents/parties/$(resource.data.party)).data.who && uid in get(/databases/$(database)/documents/parties/$(resource.data.party)).data.who; }
+      function card(d) {
+        return d.keys().hasOnly(['name', 'pfp', 'title', 'rank', 'sym', 'level', 'streak', 'done', 'full', 'wk', 'doing', 'party', 'at', 'fm'])
+          && d.keys().hasAll(['name', 'pfp', 'level', 'wk', 'party', 'at'])
+          && text(d.name, 24) && text(d.pfp, 24000) && text(d.get('title', ''), 60) && text(d.get('rank', ''), 24) && text(d.get('sym', ''), 4)
+          && count(d.level) && count(d.get('streak', 0)) && count(d.get('done', 0)) && count(d.get('full', 0))
+          && d.get('fm', {}) is map && d.get('fm', {}).size() <= 10 && d.wk is map && d.wk.size() <= 10 && text(d.get('doing', ''), 80) && text(d.party, 40) && d.at == now();
+      }
+      allow get: if on() && (me() == uid || asked() || together());
+      allow create, update: if on() && me() == uid && card(request.resource.data);
+      allow delete: if on() && me() == uid;
+
+      match /blocked/{who} {
+        allow read, delete: if on() && me() == uid;
+        allow create, update: if on() && me() == uid && request.resource.data.keys().hasOnly(['name', 'at']) && text(request.resource.data.name, 24);
+      }
+
+      // a boost or a few kind words. Each friend has one of each here, which the next one replaces
+      match /inbox/{id} {
+        function gift(d) {
+          return d.keys().hasOnly(['by', 'k', 'n', 'name', 'at']) && d.by == me() && d.k in ['boost', 'cheer'] && id == d.k + '-' + me()
+            && d.n is int && d.n >= 0 && d.n < 100 && text(d.name, 24) && d.at == now() && me() != uid && friends(uid, me());
+        }
+        allow get, delete: if on() && (me() == uid || (resource != null && resource.data.by == me()));
+        allow list: if on() && me() == uid;
+        allow create: if on() && gift(request.resource.data);
+        allow update: if on() && gift(request.resource.data) && now() > resource.data.at + (resource.data.k == 'boost' ? duration.value(20, 'h') : duration.value(1, 'm'));
+      }
+    }
+
+    // one leaderboard a week for each app, named like asymptote-2921. People write only their own row, and only this week's
+    match /board/{week}/rows/{uid} {
+      function thisWeek() { return int((now().toMillis() / 86400000 + 3) / 7); }
+      function named() { return week.matches('(asymptote|cartesian)-[0-9]{4}') && int(week.split('-')[1]) >= thisWeek() - 1 && int(week.split('-')[1]) <= thisWeek() + 1; }
+      function row(d) {
+        return d.keys().hasOnly(['name', 'pfp', 'sym', 'level', 'streak', 'xp', 'at']) && d.keys().hasAll(['name', 'pfp', 'level', 'xp', 'at'])
+          && text(d.name, 24) && d.name.size() > 0 && text(d.pfp, 600) && text(d.get('sym', ''), 4) && count(d.level) && count(d.get('streak', 0)) && d.xp is int && d.xp >= 0 && d.xp <= 60000 && d.at == now();
+      }
+      allow get: if on();
+      allow list: if on() && request.query.limit <= 50;
+      allow create: if on() && me() == uid && named() && row(request.resource.data);
+      allow update: if on() && me() == uid && named() && row(request.resource.data) && now() > resource.data.at + duration.value(10, 's');
+      allow delete: if on() && me() == uid;
+    }
+
+    match /codes/{code} {
+      function ours(d) {
+        return code.size() == 8 && d.keys().hasOnly(['uid', 'k', 'name', 'party', 'at']) && d.uid == me() && text(d.name, 30) && d.at == now()
+          && (d.k == 'friend' || (d.k == 'party' && getAfter(/databases/$(database)/documents/parties/$(d.party)).data.host == me()));
+      }
+      allow get: if on();
+      allow create: if on() && ours(request.resource.data);
+      allow update: if on() && resource.data.uid == me() && ours(request.resource.data);
+      allow delete: if on() && resource.data.uid == me();
+    }
+
+    // messages, the same in a friendship and a party
+    function message(d) { return d.keys().hasOnly(['by', 't', 'k', 'at']) && d.by == me() && d.k in ['say', 'party'] && text(d.t, 300) && d.t.size() > 0 && d.at == now(); }
+    function marked(d) { return d.last == now() && d.lastBy == me(); }
+
+    match /links/{id} {
+      function other(d) { return d.who[0] == me() ? d.who[1] : d.who[0]; }
+      allow get: if on() && (resource == null || me() in resource.data.who);
+      allow list: if on() && me() in resource.data.who;
+      allow create: if on() && request.resource.data.keys().hasOnly(['who', 'from', 'to', 'ok', 'at', 'last', 'lastBy'])
+        && request.resource.data.who is list && request.resource.data.who.size() == 2 && request.resource.data.who[0] < request.resource.data.who[1]
+        && id == request.resource.data.who[0] + '_' + request.resource.data.who[1] && me() in request.resource.data.who
+        && request.resource.data.from == me() && request.resource.data.ok == false && request.resource.data.at == now() && marked(request.resource.data) && text(request.resource.data.to, 24)
+        && !exists(/databases/$(database)/documents/people/$(other(request.resource.data))/blocked/$(me()));
+      allow update: if on() && me() in resource.data.who && (
+        (resource.data.ok == false && me() != resource.data.from && request.resource.data.ok == true && changed().hasOnly(['ok']))
+        || (resource.data.ok == true && changed().hasOnly(['last', 'lastBy']) && marked(request.resource.data) && (resource.data.lastBy != me() || now() > resource.data.last + duration.value(700, 'ms'))));
+      allow delete: if on() && me() in resource.data.who;
+
+      match /chat/{m} {
+        function link() { return /databases/$(database)/documents/links/$(id); }
+        allow read, delete: if on() && me() in get(link()).data.who;
+        allow create: if on() && me() in get(link()).data.who && get(link()).data.ok == true && message(request.resource.data) && marked(getAfter(link()).data);
+      }
+    }
+
+    match /parties/{id} {
+      function cur() { return resource.data; }
+      function next() { return request.resource.data; }
+      allow get: if on() && (resource == null || me() in cur().who);
+      allow list: if on() && me() in cur().who;
+      allow create: if on() && next().keys().hasOnly(['name', 'host', 'who', 'out', 'code', 'at', 'last', 'lastBy']) && text(next().name, 30) && next().name.size() > 0
+        && next().host == me() && next().who == [me()] && next().out == [] && text(next().code, 8) && next().at == now() && marked(next());
+      allow update: if on() && (
+        // join, unless the host has taken you out before
+        (!(me() in cur().who) && !(me() in cur().out) && cur().who.size() < 6 && changed().hasOnly(['who']) && next().who == cur().who.concat([me()]))
+        // leave, handing over first if you are the host
+        || (me() in cur().who && next().who == cur().who.removeAll([me()]) && changed().hasOnly(['who', 'host']) && next().host in next().who && (next().host == cur().host || cur().host == me()))
+        // the host renames it or takes someone out
+        || (me() == cur().host && me() in next().who && changed().hasOnly(['who', 'out', 'name', 'code']) && text(next().code, 8) && cur().who.hasAll(next().who) && next().who.size() <= cur().who.size() && next().out is list && next().out.size() <= 60 && next().out.hasAll(cur().out) && text(next().name, 30) && next().name.size() > 0)
+        // a message was sent
+        || (me() in cur().who && changed().hasOnly(['last', 'lastBy']) && marked(next()) && (cur().lastBy != me() || now() > cur().last + duration.value(700, 'ms'))));
+      allow delete: if on() && me() == cur().host && cur().who.size() == 1;
+
+      match /chat/{m} {
+        function party() { return /databases/$(database)/documents/parties/$(id); }
+        allow read: if on() && me() in get(party()).data.who;
+        allow create: if on() && me() in get(party()).data.who && message(request.resource.data) && marked(getAfter(party()).data);
+        allow delete: if on() && me() in get(party()).data.who && (resource.data.by == me() || get(party()).data.host == me());
+      }
+    }
+
+    match /reports/{id} {
+      allow create: if on() && request.resource.data.keys().hasOnly(['by', 'about', 'why', 'said', 'at']) && request.resource.data.by == me()
+        && text(request.resource.data.about, 128) && text(request.resource.data.why, 300) && text(request.resource.data.said, 2000) && request.resource.data.at == now();
+    }
+  }
+}

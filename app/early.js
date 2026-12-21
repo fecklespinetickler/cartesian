@@ -1,0 +1,1 @@
+if(location.protocol!=='file:')window.EARLY=fetch('app/engine.wasm?7ebde67b20');try{var l=localStorage.getItem('cartesian-look')||'system';document.documentElement.dataset.mode=l==='dark'||(l==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){}

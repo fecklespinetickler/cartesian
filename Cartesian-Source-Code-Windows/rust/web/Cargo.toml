@@ -1,0 +1,16 @@
+# The same logic as the Windows app, compiled to WebAssembly for the web version.
+[package]
+name = "web"
+version = "2.0.0"
+edition = "2021"
+
+[features]
+default = ["fm"]
+fm = []
+[lib]
+path = "../src/web.rs"
+crate-type = ["cdylib"]
+test = false
+
+[dependencies]
+macros = { path = "../macros" }

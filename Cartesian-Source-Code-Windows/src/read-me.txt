@@ -1,0 +1,40 @@
+ASYMPTOTE 1.5.1, HYPATIA
+Edexcel AS and A-level Maths
+
+WINDOWS
+Open Windows\Asymptote-Setup.msi and choose Install, or Options to set a few things first.
+It needs no administrator password, and it updates an older version without touching your progress.
+Windows may warn that the publisher is unknown, because the app is not signed. Choose More info, then Run anyway.
+To use it without installing, open Windows\Asymptote.exe instead.
+
+MAC, CHROMEBOOK OR ANYTHING ELSE
+Open Web\index.html in a browser. Keep the app and music folders beside it.
+
+PHONES AND TABLETS
+Put everything in the Web folder on a website, then open its address on the phone.
+Updating a website? Upload index.html, sw.js, manifest.webmanifest and the whole app folder. The music has not changed. Add it to the home screen to keep it close.
+
+YOUR PROGRESS
+It is saved on the computer, after every change. Settings > Your progress can also save it to a file,
+and that file opens in both versions.
+
+ACCOUNTS
+An account keeps your progress online, so it opens on any computer or phone. Sign in with an email and password,
+or with Google. The Windows version works without an account too, and then saves on that computer only.
+You can delete your account, and everything it kept online, from your profile.
+
+FRIENDS
+Friends need an account, and are off until you turn them on. Give someone your code, or type in theirs.
+Friends see your name, picture, level, streak and progress. They never see your email, answers or marks.
+You can remove, block or report anyone.
+
+LEADERBOARD
+Your own past weeks are always there. The board of friends uses the friends you have added. The weekly board for
+everyone is only for people who choose to join. It shows a nickname you type, never your name, email or photo.
+
+MARKING WITH GEMINI
+Options in the setup wizard, or Settings > Marking with Gemini, has a box for your own key. With an account, the key is kept
+there and works wherever you sign in. Never put a key in a file that you give to others.
+
+SOUND
+The Windows version plays music as it opens. Browsers hold sound back until the first tap or key press.

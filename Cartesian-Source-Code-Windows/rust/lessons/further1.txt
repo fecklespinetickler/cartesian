@@ -1,0 +1,235 @@
+# cp1-1
+! Some equations have no real solutions. Invent one new number, $\mathrm{i}$, and every polynomial equation can be solved.
+$\mathrm{i}$ is a number whose square is $-1$. A complex number $a+b\mathrm{i}$ has a real part $a$ and an imaginary part $b$. ~ $\sqrt{-9}=3\mathrm{i}$ ;; Add and subtract the real parts and the imaginary parts separately ;; Two complex numbers are equal only if both parts match ~ The imaginary part of $3-2\mathrm{i}$ is $-2$, not $-2\mathrm{i}$.
+Multiply as you would expand brackets, then replace $\mathrm{i}^2$ by $-1$. ~ Expand all four terms ;; Replace $\mathrm{i}^2$ by $-1$ ;; Collect real and imaginary parts ;; For powers, use $\mathrm{i}^4=1$ ~ $-2\mathrm{i}^2$ is $+2$. Most sign slips happen here.
+The conjugate $z^*$ changes the sign of the imaginary part. A number times its conjugate is always real. ~ $(a+b\mathrm{i})(a-b\mathrm{i})=a^2+b^2$ ;; To divide, multiply top and bottom by the conjugate of the bottom ;; Split the answer into two parts ~ It is $a^2+b^2$, with a plus, because $\mathrm{i}^2=-1$.
+A quadratic with a negative discriminant has two complex roots. With real coefficients, they are conjugates. ~ Use the formula, with $\sqrt{-k}=\mathrm{i}\sqrt{k}$ ;; Or complete the square ;; To build the quadratic: $z^2-(\text{sum})z+(\text{product})=0$ ~ Conjugate pairs need real coefficients. Check before you use this.
+A cubic with real coefficients has either three real roots, or one real root and a conjugate pair. ~ If $p+q\mathrm{i}$ is a root, so is $p-q\mathrm{i}$ ;; They give the factor $z^2-2pz+(p^2+q^2)$ ;; Divide by it, or compare coefficients, to find the rest ~ A quartic has four roots, counting repeats. Make sure you have them all.
+
+# cp1-2
+! Put complex numbers on a plane and algebra becomes geometry: multiplying turns and stretches.
+On an Argand diagram, $x+\mathrm{i}y$ is the point $(x,\,y)$. Adding complex numbers works like adding vectors. ~ Real part across, imaginary part up ;; The conjugate is the reflection in the real axis ;; $z-w$ is the vector from $w$ to $z$ ~ Label the axes Re and Im.
+The modulus is the distance from the origin. The argument is the angle from the positive real axis. ~ $|z|=\sqrt{x^2+y^2}$ ;; Sketch the point to see its quadrant ;; Find the acute angle with $\tan$ and adjust ;; Keep $-\pi<\arg z\le\pi$ ~ $\tan^{-1}\frac{y}{x}$ alone is wrong in the second and third quadrants.
+$z=r(\cos\theta+\mathrm{i}\sin\theta)$ describes a number by its size and angle. ~ Multiply: multiply the moduli, add the arguments ;; Divide: divide the moduli, subtract the arguments ;; Bring the argument back into range ~ There must be a plus in the middle. Rewrite $\cos\theta-\mathrm{i}\sin\theta$ as $\cos(-\theta)+\mathrm{i}\sin(-\theta)$.
+$|z-z_1|$ is the distance from $z$ to $z_1$, so equations in $z$ describe shapes. ~ $|z-z_1|=r$: a circle, centre $z_1$ ;; $|z-z_1|=|z-z_2|$: a perpendicular bisector ;; $\arg(z-z_1)=\theta$: a half-line from $z_1$ ;; For the Cartesian form, put $z=x+\mathrm{i}y$ ~ $|z+2-\mathrm{i}|$ is the distance from $-2+\mathrm{i}$. Both signs change.
+An inequality gives a region, with the locus as its boundary. ~ Draw the boundary ;; Decide inside or outside, or which side ;; Test a point ;; Shade where all the conditions hold ~ The start of a half-line is not included: its argument is undefined.
+
+# cp1-3
+! Adding the first thousand squares takes seconds once you know three formulas.
+$\sum_{r=1}^nr=\frac{1}{2}n(n+1)$, and adding a constant $n$ times gives $n$ times it. ~ Split the sum into separate parts ;; Take constants outside ;; $\sum_{r=1}^n1=n$ ;; If it starts at $k$, subtract the sum up to $k-1$ ~ $\sum_{r=1}^n3$ is $3n$, not 3.
+There are formulas for squares and cubes too. ~ $\sum r^2=\frac{1}{6}n(n+1)(2n+1)$ ;; $\sum r^3=\frac{1}{4}n^2(n+1)^2$ ;; Expand the general term first ;; Take out common factors such as $n(n+1)$ early ~ Don’t multiply everything out. Factorise as you go, and the answer falls out.
+
+# cp1-4
+! You can find out a lot about an equation’s roots without ever solving it.
+For $ax^2+bx+c=0$, the coefficients already contain the sum and product of the roots. ~ $\alpha+\beta=-\frac{b}{a}$ ;; $\alpha\beta=\frac{c}{a}$ ;; Divide by $a$ first if it helps ~ The sum has the minus sign; the product does not.
+A cubic has three such facts, with alternating signs. ~ $\sum\alpha=-\frac{b}{a}$ ;; $\sum\alpha\beta=\frac{c}{a}$ ;; $\alpha\beta\gamma=-\frac{d}{a}$ ~ If a power is missing, its coefficient is 0. Don’t shift the others along.
+A quartic has four, and the pattern of signs continues. ~ $\sum\alpha=-\frac{b}{a}$, $\sum\alpha\beta=\frac{c}{a}$ ;; $\sum\alpha\beta\gamma=-\frac{d}{a}$ ;; $\alpha\beta\gamma\delta=\frac{e}{a}$ ~ $\sum\alpha\beta$ has six terms for a quartic, not four.
+Symmetrical expressions in the roots can be rebuilt from the sums and products you know. ~ $\alpha^2+\beta^2=(\alpha+\beta)^2-2\alpha\beta$ ;; $\sum\alpha^2=\left(\sum\alpha\right)^2-2\sum\alpha\beta$ ;; $\frac{1}{\alpha}+\frac{1}{\beta}=\frac{\alpha+\beta}{\alpha\beta}$ ;; For cubes, use the equation itself: $\alpha^3=\ldots$ ~ A negative $\sum\alpha^2$ is fine. It shows that some roots are complex.
+To find the equation whose roots are, say, $2\alpha+1$, substitute. ~ Let $w=2x+1$ ;; Make $x$ the subject: $x=\frac{w-1}{2}$ ;; Substitute it into the original equation ;; Multiply up and tidy ~ Use the inverse. Substituting $2x+1$ for $x$ gives the wrong equation.
+
+# cp1-5
+! Spin a curve round an axis and it sweeps out a solid. Integration adds up its thin circular slices.
+Each slice at $x$ is a disc with radius $y$, so its area is $\pi y^2$. ~ $V=\pi\int_a^by^2\,dx$ ;; Square $y$ first, and expand it ;; Integrate and put in the limits ;; Multiply by $\pi$ ~ Square the whole of $y$: $(x+2)^2=x^2+4x+4$.
+Round the $y$-axis, the slices are horizontal with radius $x$. ~ $V=\pi\int_c^dx^2\,dy$ ;; Make $x^2$ the subject ;; Use limits that are $y$-values ~ If the question gives $x$-limits, change them to $y$-limits.
+For a solid with a hole, subtract. For one built of parts, add. ~ Find where the curves meet ;; Work out each volume separately ;; Subtract the inner one from the outer ;; Use cylinder and cone formulas where you can ~ $\pi\int(y_1^2-y_2^2)\,dx$ is not the same as $\pi\int(y_1-y_2)^2\,dx$.
+Vases, bowls and machine parts can be modelled by rotating a curve. ~ Find any constants from measurements given ;; Work out the volume ;; Convert the units: 1 cm³ = 1 ml ;; Comment on the model, such as the thickness of the glass ~ Check whether a length in the question is a radius or a diameter.
+
+# cp1-6
+! A matrix is a grid of numbers that acts as a single object. It can move shapes and solve several equations at once.
+Add or subtract matrices by matching positions. Multiply by a number by multiplying every entry. ~ Size is rows × columns ;; Only matrices of the same size can be added ;; The identity $\mathbf{I}$ has 1s on the diagonal ~ A 2 × 3 matrix has 2 rows and 3 columns, not the other way round.
+To multiply, take each row of the first with each column of the second. ~ The columns of the first must match the rows of the second ;; Multiply matching entries and add ;; The answer has the outer sizes ~ $\mathbf{AB}$ and $\mathbf{BA}$ are usually different. Keep the order.
+The determinant is a single number that tells you whether a matrix can be undone. ~ 2 × 2: $ad-bc$ ;; 3 × 3: go along the first row with signs +, −, + and the 2 × 2 determinants left over ;; If it is 0, the matrix is singular ~ The middle term of a 3 × 3 determinant has a minus sign.
+The inverse undoes the matrix: $\mathbf{M}\mathbf{M}^{-1}=\mathbf{I}$. ~ Swap $a$ and $d$ ;; Change the signs of $b$ and $c$ ;; Divide by the determinant ;; To undo a product, reverse the order: $(\mathbf{AB})^{-1}=\mathbf{B}^{-1}\mathbf{A}^{-1}$ ~ Multiply on the same side throughout: from $\mathbf{AX}=\mathbf{B}$, $\mathbf{X}=\mathbf{A}^{-1}\mathbf{B}$.
+For a 3 × 3 matrix, the inverse takes four steps. ~ Find the determinant ;; Replace each entry by its minor ;; Change signs in a chessboard pattern, starting with + ;; Transpose, then divide by the determinant ~ Don’t forget to transpose: rows become columns. Check with $\mathbf{M}\mathbf{M}^{-1}=\mathbf{I}$.
+Three equations in three unknowns are one matrix equation. ~ Write $\mathbf{M}\mathbf{x}=\mathbf{c}$ ;; If $\det\mathbf{M}\ne0$, there is one solution: $\mathbf{x}=\mathbf{M}^{-1}\mathbf{c}$ ;; If it is 0, eliminate to see whether they are consistent ;; The planes then form a sheaf, a prism or are parallel ~ A zero determinant does not mean there is no solution. There may be infinitely many.
+
+# cp1-7
+! A matrix moves every point of the plane at once. Its columns show where the corners of the unit square go.
+A linear transformation keeps the origin fixed and keeps straight lines straight. ~ The first column is the image of $(1,\,0)$ ;; The second column is the image of $(0,\,1)$ ;; Multiply the matrix by a point to move it ;; For an invariant point, the image is the point itself ~ Anything that moves the origin, such as a translation, is not linear.
+Reflections and rotations keep size and shape. ~ Rotation through $\theta$ anticlockwise: columns $(\cos\theta,\,\sin\theta)$ and $(-\sin\theta,\,\cos\theta)$ ;; Follow $(1,\,0)$ and $(0,\,1)$ to recognise one ;; Determinant 1 for a rotation, $-1$ for a reflection ~ Describe a rotation fully: angle, direction and centre.
+Enlargements change size equally in all directions; stretches in one direction only. ~ Enlargement factor $k$: $k$ on the diagonal, 0 elsewhere ;; Stretch: different numbers on the diagonal ;; The determinant is the area scale factor ~ A negative determinant also reverses the orientation. Use its size for area.
+Doing one transformation after another is multiplying their matrices. ~ $\mathbf{P}$ first, then $\mathbf{Q}$: $\mathbf{QP}$ ;; Work from right to left ;; Multiply, then identify the result ~ The first transformation is written on the right, next to the point.
+In three dimensions, the three columns are the images of the three unit vectors. ~ Reflection in $z=0$ changes the sign of $z$ ;; For a rotation about an axis, that axis stays fixed ;; The other two coordinates rotate as in two dimensions ~ For the $y$-axis, the signs of the two $\sin$ entries are the other way round.
+The inverse matrix takes every point back where it came from. ~ Find $\mathbf{M}^{-1}$ ;; Multiply the image by it ;; Or set up equations from $\mathbf{M}\mathbf{x}=\mathbf{x}'$ ~ A singular matrix squashes the plane flat, so it can’t be undone.
+
+# cp1-8
+! Knock over the first domino, and show that each knocks over the next. Then they all fall.
+Induction proves a statement for every positive integer in four steps. ~ Basis: check $n=1$ ;; Assumption: suppose it is true for $n=k$ ;; Inductive step: show it is then true for $n=k+1$ ;; Conclusion: write the closing sentence in full ;; For sums, add the next term to the assumed sum ~ Write down your target for $k+1$ first, so you know what you are aiming for.
+For divisibility, show that the expression for $k+1$ is built from multiples. ~ Check the first case ;; Assume $f(k)$ is divisible ;; Look at $f(k+1)-f(k)$, or write $f(k+1)$ in terms of $f(k)$ ;; Show every part is divisible ~ $3^{2k+2}=9\times3^{2k}$. Deal with powers using the index laws.
+For matrix powers, $\mathbf{M}^{k+1}=\mathbf{M}^k\mathbf{M}$. ~ Check $n=1$ ;; Assume the formula for $\mathbf{M}^k$ ;; Multiply by $\mathbf{M}$ ;; Rearrange each entry into the form with $k+1$ ~ Write entries as expressions in $(k+1)$, not just simplified. That is the proof.
+
+# cp1-9
+! Lines and planes in space, described by a point and a direction. Almost everything comes from the scalar product.
+A line needs a point on it and a direction along it. ~ Vector form: $\mathbf{r}=\mathbf{a}+\lambda\mathbf{b}$ ;; Through two points: the direction is $\mathbf{b}-\mathbf{a}$ ;; Cartesian form: $\frac{x-a_1}{b_1}=\frac{y-a_2}{b_2}=\frac{z-a_3}{b_3}$ ~ If a direction component is 0, write that coordinate separately, such as $y=3$.
+A plane needs a point and two directions in it, or a point and a normal. ~ $\mathbf{r}=\mathbf{a}+\lambda\mathbf{b}+\mu\mathbf{c}$ ;; $\mathbf{r}.\mathbf{n}=\mathbf{a}.\mathbf{n}$ ;; Cartesian: $n_1x+n_2y+n_3z=d$, where the coefficients are the normal ~ The normal is at right angles to the plane, not lying in it.
+The scalar product multiplies matching components and adds. It measures how far two vectors point the same way. ~ $\mathbf{a}.\mathbf{b}=a_1b_1+a_2b_2+a_3b_3$ ;; $\mathbf{a}.\mathbf{b}=|\mathbf{a}||\mathbf{b}|\cos\theta$ ;; It is 0 when the vectors are perpendicular ~ The answer is a number, not a vector.
+Angles between lines use directions; angles with planes use normals. ~ Two lines: the angle between the directions ;; Two planes: the angle between the normals ;; A line and a plane: $\sin\theta=\frac{|\mathbf{b}.\mathbf{n}|}{|\mathbf{b}||\mathbf{n}|}$ ~ For a line and a plane it is $\sin$, because the normal is 90° away from the plane.
+Lines in space can meet, be parallel, or miss each other completely. ~ Use different letters for the two parameters ;; Equate components and solve two equations ;; Check the third: if it fails and they aren’t parallel, they are skew ;; A line and a plane: substitute the line into the plane ~ Don’t use $\lambda$ for both lines.
+The shortest distance is always along a perpendicular. ~ Point to line: take a general point on the line and make the join perpendicular to the direction ;; Point to plane: $\frac{|n_1\alpha+n_2\beta+n_3\gamma-d|}{\sqrt{n_1^2+n_2^2+n_3^2}}$ ;; Reflection: go the same distance again ~ For a reflection, the foot of the perpendicular is the midpoint, not the image.
+
+# cp2-1
+! One short formula, $e^{\mathrm{i}\theta}=\cos\theta+\mathrm{i}\sin\theta$, connects powers, trigonometry and geometry.
+$e^{\mathrm{i}\theta}$ is the point on the unit circle at angle $\theta$, so $z=re^{\mathrm{i}\theta}$. ~ $r$ is the modulus, $\theta$ the argument ;; To change form, find $r$ and $\theta$ ;; $\theta$ and $\theta+2\pi$ give the same number ~ $r$ must be positive. A minus sign in front adds $\pi$ to the angle.
+With exponentials, multiplying just adds the powers. ~ $r_1e^{\mathrm{i}\alpha}\times r_2e^{\mathrm{i}\beta}=r_1r_2e^{\mathrm{i}(\alpha+\beta)}$ ;; Dividing subtracts the angles ;; Change back to $a+b\mathrm{i}$ if asked ~ Bring the argument back between $-\pi$ and $\pi$.
+De Moivre’s theorem: raising to a power multiplies the angle. ~ $(r(\cos\theta+\mathrm{i}\sin\theta))^n=r^n(\cos n\theta+\mathrm{i}\sin n\theta)$ ;; Write the number in modulus–argument form first ;; Then apply the theorem ~ Raise $r$ to the power too.
+Expand $(\cos\theta+\mathrm{i}\sin\theta)^n$ in two ways and compare to get trig identities. ~ For $\cos n\theta$ in powers, use the binomial expansion and take the real part ;; For powers of $\cos\theta$, use $z+\frac{1}{z}=2\cos\theta$ ;; $z^n+\frac{1}{z^n}=2\cos n\theta$ ;; $z-\frac{1}{z}=2\mathrm{i}\sin\theta$ ~ Keep the $\mathrm{i}$ when you raise $2\mathrm{i}\sin\theta$ to a power.
+A sum of cosines is the real part of a geometric series. ~ Let $C$ be the cosine sum and $S$ the sine sum ;; $C+\mathrm{i}S$ is a geometric series in $e^{\mathrm{i}\theta}$ ;; Sum it ;; Take the real or imaginary part ~ Take out a half-angle factor to turn $1-e^{\mathrm{i}\theta}$ into a sine.
+Every non-zero number has exactly $n$ different $n$th roots, equally spaced round a circle. ~ Write $z^n=re^{\mathrm{i}(\theta+2k\pi)}$ ;; Take the root: $r^{\frac{1}{n}}e^{\mathrm{i}\frac{\theta+2k\pi}{n}}$ ;; Use $k=0,\,1,\,\ldots,\,n-1$ ~ Add $2k\pi$ before dividing by $n$. Otherwise you find only one root.
+The $n$th roots are the corners of a regular polygon. Multiply by a root of unity to move to the next corner. ~ Find one corner ;; Multiply by $e^{\frac{2\pi\mathrm{i}}{n}}$ to rotate ;; If the centre isn’t 0, subtract it first and add it back ~ Check the centre of the polygon before you rotate.
+
+# cp2-2
+! Some series collapse until almost nothing is left. Others build $e^x$ and $\sin x$ from simple powers.
+If each term is a difference, most of the sum cancels. ~ Use partial fractions to write the term as $f(r)-f(r+1)$ ;; Write out the first few and last few terms ;; Cancel ;; Add what is left ~ With a gap of 2, two terms survive at each end.
+Differentiating again and again often shows a pattern. ~ Differentiate, simplifying each time ;; Look for a link between $y$ and its derivatives ;; Evaluate at 0 when you need a series ~ Products make terms multiply. Tidy up before the next derivative.
+A Maclaurin series is a polynomial that matches a function and all its derivatives at 0. ~ $f(x)=f(0)+f'(0)x+\frac{f''(0)}{2!}x^2+\ldots$ ;; Find each derivative at 0 ;; Divide by the factorial ~ Don’t forget the factorials: the $x^3$ term is divided by 6.
+Use the standard series as building blocks for more complicated functions. ~ Replace $x$ in the series for $e^x$, $\sin x$, $\cos x$ or $\ln(1+x)$ ;; Multiply series, keeping only the powers you need ;; Use log laws to split first ;; Say where it is valid ~ For $\ln(1+2x)$, it is valid for $-\frac{1}{2}<x\le\frac{1}{2}$.
+
+# cp2-3
+! Areas that go on forever can still be finite. This chapter stretches integration to its limits.
+An integral is improper if a limit is infinite, or the function is undefined somewhere in it. ~ Replace the awkward limit by $t$ ;; Integrate as usual ;; Let $t$ tend to the limit ;; If it settles to a number, the integral converges ~ If the problem point is inside the interval, split the integral there.
+The mean value of a function is the height of the rectangle with the same area. ~ $\frac{1}{b-a}\int_a^bf(x)\,dx$ ;; Adding $k$ to $f$ adds $k$ to the mean ;; Multiplying by $k$ multiplies the mean ~ Don’t forget to divide by the width.
+The derivatives of inverse trig functions come from implicit differentiation. ~ $\arcsin x\to\frac{1}{\sqrt{1-x^2}}$ ;; $\arccos x\to-\frac{1}{\sqrt{1-x^2}}$ ;; $\arctan x\to\frac{1}{1+x^2}$ ;; Use the chain rule for anything more complicated ~ For $\arctan3x$ the result is $\frac{3}{1+9x^2}$. Square the 3 as well.
+Read backwards, those derivatives integrate certain fractions and roots. ~ $\int\frac{1}{\sqrt{a^2-x^2}}\,dx=\arcsin\frac{x}{a}+c$ ;; $\int\frac{1}{a^2+x^2}\,dx=\frac{1}{a}\arctan\frac{x}{a}+c$ ;; Take out a factor, or complete the square, to match ~ There is $\frac{1}{a}$ in front of $\arctan$ but not $\arcsin$.
+With a quadratic factor such as $x^2+4$ on the bottom, the numerator can be $Bx+C$. ~ Write $\frac{A}{x-a}+\frac{Bx+C}{x^2+k}$ ;; Find the constants ;; Split the last part: one piece gives $\ln$, the other $\arctan$ ~ A constant alone over the quadratic factor is not general enough.
+
+# cp2-4
+! The volume formula again, now with the full set of functions and integration methods.
+With harder functions, the work is in finding $\int y^2\,dx$. ~ Square $y$ ;; Use identities such as $\cos^2x=\frac{1}{2}(1+\cos2x)$ ;; Use parts or substitution if needed ;; Multiply by $\pi$ ~ Work in radians.
+Round the $y$-axis, write $x^2$ in terms of $y$. ~ Rearrange the curve ;; $V=\pi\int x^2\,dy$ ;; Use $y$-limits ~ If $y=\ln x$ then $x^2=e^{2y}$. Use the laws of logs and indices.
+With parametric curves, change the variable to $t$. ~ $V=\pi\int y^2\frac{dx}{dt}\,dt$ round the $x$-axis ;; $V=\pi\int x^2\frac{dy}{dt}\,dt$ round the $y$-axis ;; Change the limits to $t$ ~ If the limits run the “wrong” way, the sign looks after itself. Keep the order that matches $x$.
+Model an object by a curve, then use its volume to answer a practical question. ~ Use the measurements to find constants ;; Integrate ;; Convert units ;; Comment on whether the result is realistic ~ Subtract a solid core or add a base if the description includes one.
+
+# cp2-5
+! Describe a point by how far away it is and in which direction. Spirals and petals become simple equations.
+In polar coordinates, $(r,\,\theta)$ is a distance from the pole and an angle from the initial line. ~ $x=r\cos\theta$, $y=r\sin\theta$ ;; $r^2=x^2+y^2$ ;; To change an equation, multiply by $r$ if it helps ~ Check the quadrant when you find $\theta$ from $x$ and $y$.
+To sketch, see how $r$ changes as $\theta$ goes round. ~ $r=a$: a circle. $\theta=\alpha$: a half-line ;; $r=a(1+\cos\theta)$: a cardioid ;; $r=a\cos2\theta$: petals ;; Use symmetry and a table ~ Draw only where $r\ge0$.
+The area swept out is made of thin sectors. ~ $\frac{1}{2}\int r^2\,d\theta$ ;; Square $r$ and use double-angle formulae ;; Find the limits from $r=0$ or where curves meet ;; For an area between curves, split it at the crossing ~ Don’t forget the $\frac{1}{2}$, and square the whole of $r$.
+A tangent is parallel to the initial line when $y$ has a stationary value. ~ Parallel: $\frac{dy}{d\theta}=0$, with $y=r\sin\theta$ ;; Perpendicular: $\frac{dx}{d\theta}=0$, with $x=r\cos\theta$ ;; Solve for $\theta$, then find $r$ ~ Don’t set $\frac{dr}{d\theta}=0$. That finds the greatest distance from the pole.
+
+# cp2-6
+! Hang a chain between two posts and it makes a $\cosh$ curve. These functions behave like trig, but come from $e^x$.
+Hyperbolic functions are built from $e^x$ and $e^{-x}$. ~ $\sinh x=\frac{e^x-e^{-x}}{2}$ ;; $\cosh x=\frac{e^x+e^{-x}}{2}$ ;; $\tanh x=\frac{\sinh x}{\cosh x}$ ;; $\cosh x\ge1$, and $\tanh x$ lies between $-1$ and 1 ~ They are not periodic. Don’t look for extra solutions by adding $2\pi$.
+Each inverse can be written as a logarithm. ~ $\operatorname{arsinh}x=\ln(x+\sqrt{x^2+1})$ ;; $\operatorname{arcosh}x=\ln(x+\sqrt{x^2-1})$, $x\ge1$ ;; $\operatorname{artanh}x=\frac{1}{2}\ln\frac{1+x}{1-x}$ ;; To prove one, write $x$ with exponentials and solve a quadratic in $e^y$ ~ $\cosh x=k$ has two solutions, $\pm\operatorname{arcosh}k$.
+The identities are like the trig ones, with some signs changed. ~ $\cosh^2x-\sinh^2x=1$ ;; $\sinh2x=2\sinh x\cosh x$ ;; $\cosh2x=\cosh^2x+\sinh^2x$ ;; Solve equations with identities, or by using exponentials ~ Osborn’s rule: change the sign wherever there is a product of two sines.
+Differentiating them is like trig, but with fewer minus signs. ~ $\sinh x\to\cosh x$ ;; $\cosh x\to\sinh x$ ;; $\tanh x\to\operatorname{sech}^2x$ ;; $\operatorname{arsinh}x\to\frac{1}{\sqrt{x^2+1}}$, $\operatorname{arcosh}x\to\frac{1}{\sqrt{x^2-1}}$ ~ $\cosh x$ differentiates to $+\sinh x$. There is no minus.
+Inverse hyperbolic functions integrate roots with a plus, or with $x^2$ first. ~ $\int\frac{1}{\sqrt{x^2+a^2}}\,dx=\operatorname{arsinh}\frac{x}{a}+c$ ;; $\int\frac{1}{\sqrt{x^2-a^2}}\,dx=\operatorname{arcosh}\frac{x}{a}+c$ ;; Complete the square to match ;; For $\sinh^2x$, use a double-angle formula ~ Compare with $\arcsin$: $\sqrt{a^2-x^2}$ is trig, the other two are hyperbolic.
+
+# cp2-7
+! Equations about rates of change describe nearly everything that moves. Here is how to solve the two main kinds.
+$\frac{dy}{dx}+P(x)y=Q(x)$ can’t be separated, but multiplying by the right function fixes that. ~ Put it in this form, with 1 in front of $\frac{dy}{dx}$ ;; Integrating factor: $e^{\int P\,dx}$ ;; The left side becomes $\frac{d}{dx}(\text{factor}\times y)$ ;; Integrate both sides ~ Add $c$ when you integrate, before dividing by the integrating factor.
+For $a\frac{d^2y}{dx^2}+b\frac{dy}{dx}+cy=0$, try $y=e^{mx}$. It gives a quadratic for $m$. ~ Solve $am^2+bm+c=0$ ;; Two real roots: $Ae^{\alpha x}+Be^{\beta x}$ ;; Repeated root: $(A+Bx)e^{\alpha x}$ ;; Complex $p\pm q\mathrm{i}$: $e^{px}(A\cos qx+B\sin qx)$ ~ A second-order equation needs two constants.
+If the right side isn’t 0, add a particular integral to the complementary function. ~ Solve with 0 on the right first ;; Try the same type of function as the right side ;; Substitute to find its constants ;; Add the two parts ~ If your trial is already in the complementary function, multiply it by $x$.
+Two conditions fix the two constants. ~ Find the general solution first ;; Substitute the value of $y$ ;; Differentiate and substitute the value of $\frac{dy}{dx}$ ;; Solve for $A$ and $B$ ~ Use the whole solution, including the particular integral, when you apply the conditions.
+
+# cp2-8
+! Springs, pendulums, tanks and populations all obey these equations.
+To model a mixture or a moving object, write down what makes the quantity change. ~ Rate of change = rate in − rate out ;; For a tank, the concentration is amount ÷ volume ;; The volume may change with time ;; Solve with an integrating factor ~ If more flows in than out, the volume in the denominator is not constant.
+In simple harmonic motion, the acceleration always points to the centre and is proportional to the distance from it. ~ $\frac{d^2x}{dt^2}=-\omega^2x$ ;; Solution: $x=A\cos\omega t+B\sin\omega t$ ;; Period: $\frac{2\pi}{\omega}$ ;; $v^2=\omega^2(a^2-x^2)$ ~ The speed is greatest in the middle, where the acceleration is 0.
+Resistance makes the oscillations die away; a driving force keeps them going. ~ $\frac{d^2x}{dt^2}+k\frac{dx}{dt}+\omega^2x=f(t)$ ;; Two real roots: heavy damping, with no oscillation ;; Equal roots: critical ;; Complex roots: light damping ;; With a driving force, add a particular integral ~ In the long run, only the particular integral is left.
+When two quantities affect each other, combine the equations into one. ~ Make $y$ the subject of the first equation ;; Differentiate it ;; Substitute both into the second equation ;; Solve for $x$, then use it to find $y$ ~ Find $y$ from the first equation, not by starting again with new constants.
+
+# fp1-1
+! The vector product makes a new vector at right angles to two others, and its length is an area.
+$\mathbf{a}\times\mathbf{b}$ is perpendicular to both $\mathbf{a}$ and $\mathbf{b}$. ~ Work it out as a 3 × 3 determinant with $\mathbf{i}$, $\mathbf{j}$, $\mathbf{k}$ on top ;; $|\mathbf{a}\times\mathbf{b}|=|\mathbf{a}||\mathbf{b}|\sin\theta$ ;; It is $\mathbf{0}$ for parallel vectors ~ Order matters: $\mathbf{b}\times\mathbf{a}=-\mathbf{a}\times\mathbf{b}$.
+The length of the vector product is the area of a parallelogram. ~ Find two vectors from the same corner ;; Parallelogram: $|\mathbf{a}\times\mathbf{b}|$ ;; Triangle: half of that ~ Both vectors must start from the same point.
+$\mathbf{a}.(\mathbf{b}\times\mathbf{c})$ is a number: the volume of the box with those edges. ~ Work out one 3 × 3 determinant ;; Parallelepiped: its size ;; Tetrahedron: $\frac{1}{6}$ of its size ;; If it is 0, the three vectors lie in one plane ~ Volume is positive. Take the modulus.
+A line can be written with a vector product: $(\mathbf{r}-\mathbf{a})\times\mathbf{b}=\mathbf{0}$. ~ It says that $\mathbf{r}-\mathbf{a}$ is parallel to $\mathbf{b}$ ;; Direction cosines are the components of the unit direction vector ;; Their squares add up to 1 ~ $\mathbf{r}\times\mathbf{b}=\mathbf{c}$ is also a line. Find one point on it to rewrite it.
+Planes, distances and angles are quicker with a vector product. ~ Normal to a plane: the product of two directions in it ;; Line where two planes meet: direction $\mathbf{n}_1\times\mathbf{n}_2$ ;; Distance between skew lines: $\frac{|(\mathbf{a}-\mathbf{c}).(\mathbf{b}\times\mathbf{d})|}{|\mathbf{b}\times\mathbf{d}|}$ ~ Simplify the normal by dividing by a common factor. Its length doesn’t matter.
+
+# fp1-2
+! Slice a cone and you get parabolas and hyperbolas. Their parametric equations make the geometry manageable.
+A parameter describes every point of a conic with one letter. ~ Eliminate $t$ to get the Cartesian equation ;; Parabola: $(at^2,\,2at)$ ;; Rectangular hyperbola: $\left(ct,\,\frac{c}{t}\right)$ ~ Different points have different parameters. Use $p$ and $q$ for two of them.
+Every point on a parabola is equally far from the focus and the directrix. ~ $y^2=4ax$ ;; Focus $(a,\,0)$, directrix $x=-a$ ;; Distance to the focus = $x+a$ ~ In $y^2=12x$, $4a=12$, so $a=3$, not 12.
+$xy=c^2$ is a hyperbola whose asymptotes are the axes. ~ General point: $\left(ct,\,\frac{c}{t}\right)$ ;; Gradient at $t$: $-\frac{1}{t^2}$ ;; For a chord, use two parameters ~ In $xy=16$, $c=4$.
+Find the gradient with calculus, then use the equation of a line. ~ Parabola at $t$: gradient $\frac{1}{t}$ ;; Tangent: $ty=x+at^2$ ;; Normal: use the negative reciprocal ;; Where a normal meets the curve again, one root is already known ~ Use the sum of the roots instead of solving the quadratic.
+A locus is the path of a point as the parameter changes. ~ Find the coordinates of the point in terms of $t$ (or $p$ and $q$) ;; Eliminate the parameter ;; Give a Cartesian equation ~ Use any condition linking $p$ and $q$, such as $pq=-1$.
+
+# fp1-3
+! Planets move in ellipses. Eccentricity is one number that tells you which conic you have.
+An ellipse is a circle stretched in one direction. ~ $\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$ ;; Points: $(a\cos\theta,\,b\sin\theta)$ ;; It crosses the axes at $\pm a$ and $\pm b$ ~ The number under $x^2$ is $a^2$. Take the square root.
+A hyperbola has two branches and two sloping asymptotes. ~ $\frac{x^2}{a^2}-\frac{y^2}{b^2}=1$ ;; Asymptotes: $y=\pm\frac{b}{a}x$ ;; Points: $(a\sec\theta,\,b\tan\theta)$ or $(\pm a\cosh t,\,b\sinh t)$ ~ It never crosses the $y$-axis.
+The distance to a focus divided by the distance to a directrix is $e$. ~ Ellipse: $b^2=a^2(1-e^2)$, with $0<e<1$ ;; Hyperbola: $b^2=a^2(e^2-1)$, with $e>1$ ;; Foci $(\pm ae,\,0)$, directrices $x=\pm\frac{a}{e}$ ;; Parabola: $e=1$ ~ If $b>a$ in an ellipse, the foci are on the $y$-axis and the letters swap.
+Use implicit or parametric differentiation to find gradients on an ellipse. ~ Gradient at $\theta$: $-\frac{b\cos\theta}{a\sin\theta}$ ;; Write the line and simplify with $\cos^2\theta+\sin^2\theta=1$ ;; $y=mx+c$ is a tangent if $a^2m^2+b^2=c^2$ ~ For the normal, turn the gradient over and change its sign.
+The same steps work for a hyperbola, with one sign changed. ~ Gradient at $\theta$: $\frac{b\sec\theta}{a\tan\theta}$ ;; Simplify with $\sec^2\theta-\tan^2\theta=1$ ;; $y=mx+c$ is a tangent if $a^2m^2-b^2=c^2$ ~ Not every gradient has a tangent: $|m|$ must be more than $\frac{b}{a}$.
+Midpoints and intersections trace out new curves. ~ Write the coordinates of the point with $\theta$ ;; Make $\cos\theta$ and $\sin\theta$ the subjects ;; Use the identity to eliminate $\theta$ ~ Say if any points are left out, such as where the tangent would be vertical.
+
+# fp1-4
+! Inequalities with $x$ on the bottom, or inside a modulus, need care with signs.
+You can’t multiply by an expression that might be negative. Multiply by its square instead. ~ Multiply both sides by $(\text{denominator})^2$ ;; Bring everything to one side and factorise, without expanding ;; Find the critical values ;; Sketch to choose the regions ~ Leave out values that make a denominator 0, even with $\le$.
+A sketch shows straight away where one graph is above another. ~ Sketch both graphs, with asymptotes ;; Find where they meet ;; Read off the $x$-values ~ The inequality can also change at a vertical asymptote, not only where the graphs cross.
+With a modulus, find the critical points for each case. ~ Sketch both sides ;; Solve $f(x)=g(x)$ and $f(x)=-g(x)$ ;; Keep the solutions that match the sketch ;; Choose the regions ~ Test each solution in the original. Some come from a branch that isn’t there.
+
+# fp1-5
+! One substitution, $t=\tan\frac{\theta}{2}$, turns every trig function into a simple fraction.
+With $t=\tan\frac{\theta}{2}$, all the trig functions are fractions in $t$. ~ $\sin\theta=\frac{2t}{1+t^2}$ ;; $\cos\theta=\frac{1-t^2}{1+t^2}$ ;; $\tan\theta=\frac{2t}{1-t^2}$ ~ The $t$ is the tangent of half the angle.
+To prove an identity, replace everything with $t$ and simplify. ~ Substitute into one side ;; Multiply top and bottom by $1+t^2$ ;; Factorise and cancel ;; Change back if needed ~ Watch for perfect squares: $1+t^2+2t=(1+t)^2$.
+An equation such as $a\sin\theta+b\cos\theta=c$ becomes a quadratic in $t$. ~ Substitute and multiply by $1+t^2$ ;; Solve the quadratic ;; Solve $\tan\frac{\theta}{2}=t$ over half the interval ;; Double the angles ~ $\theta=\pi$ has no value of $t$. Test it separately.
+Models with waves can use $t$ to find when something happens. ~ Write the model in $t$ ;; Form and solve the equation ;; Turn $t$ back into a time ;; Interpret it ~ The letter $t$ may clash with time. Use another letter for one of them.
+
+# fp1-6
+! Maclaurin series work near 0. Taylor series work near any point you choose.
+A Taylor series matches a function at $x=a$ in the same way. ~ $f(x)=f(a)+f'(a)(x-a)+\frac{f''(a)}{2!}(x-a)^2+\ldots$ ;; Find the derivatives at $a$ ;; Use it to estimate values close to $a$ ~ Leave it in powers of $(x-a)$. Don’t expand.
+Limits that look like $\frac{0}{0}$ can be found from the first terms of a series. ~ Replace each function by its series ;; Cancel the lowest power of $x$ ;; Let $x\to0$ ~ Keep enough terms. If everything cancels, you stopped too soon.
+If you can’t solve a differential equation, you can still find its series. ~ Use the conditions for $y$ and $\frac{dy}{dx}$ ;; Find $\frac{d^2y}{dx^2}$ from the equation ;; Differentiate the equation for higher ones ;; Put the values into Taylor’s series ~ Use the product rule, and implicit differentiation, when you differentiate the equation.
+
+# fp1-7
+! Three tools: differentiating products many times, finding hard limits, and integrating awkward trig.
+Leibnitz’s theorem gives the $n$th derivative of a product, with binomial coefficients. ~ $\frac{d^n}{dx^n}(uv)=\sum\binom{n}{r}u^{(r)}v^{(n-r)}$ ;; Let $u$ be the polynomial: its derivatives soon vanish ;; Write out the few terms that remain ~ For $x^2e^{3x}$, only three terms survive.
+If a limit has the form $\frac{0}{0}$ or $\frac{\infty}{\infty}$, differentiate the top and bottom separately. ~ Check the form first ;; Differentiate the top, differentiate the bottom ;; Try the limit again, and repeat if needed ;; For $0\times\infty$, rewrite as a fraction ~ This is not the quotient rule.
+The Weierstrass substitution $t=\tan\frac{x}{2}$ turns an integral of trig into one of fractions. ~ $dx=\frac{2}{1+t^2}\,dt$ ;; Replace $\sin x$ and $\cos x$ ;; Change the limits ;; Integrate with partial fractions or $\arctan$ ~ Don’t forget to replace $dx$.
+
+# fp1-8
+! When an equation can’t be solved, step along it. Computers do exactly this.
+Euler’s method follows the gradient in small steps. ~ $y_1=y_0+h\left(\frac{dy}{dx}\right)_0$ ;; Work out the gradient at each new point ;; The midpoint formula is better: $y_1=y_{-1}+2h\left(\frac{dy}{dx}\right)_0$ ;; Keep a table ~ The midpoint method needs two starting values. Get the second with Euler’s method.
+A second-order equation needs a formula for the second derivative too. ~ $\left(\frac{d^2y}{dx^2}\right)_0\approx\frac{y_1-2y_0+y_{-1}}{h^2}$ ;; $\left(\frac{dy}{dx}\right)_0\approx\frac{y_1-y_{-1}}{2h}$ ;; Combine them with the conditions to find $y_1$ ;; Then step along ~ Divide by $h^2$, not by $h$, for the second derivative.
+Simpson’s rule fits parabolas to the curve instead of straight lines. ~ Use an even number of strips ;; $\frac{h}{3}(\text{ends}+4\times\text{odd}+2\times\text{even})$ ;; $h$ is the width of a strip ~ It is $\frac{h}{3}$, not $\frac{h}{2}$, and 4s come first.
+
+# fp1-9
+! A substitution can turn an equation you can’t solve into one you can.
+The question gives a substitution. Use it to replace both $y$ and $\frac{dy}{dx}$. ~ For $y=vx$, $\frac{dy}{dx}=v+x\frac{dv}{dx}$ ;; Replace everything in the equation ;; Separate or use an integrating factor ;; Change back to $y$ ~ Use the product rule: $v$ depends on $x$.
+Second-order equations can be reduced in the same way. ~ Differentiate the substitution twice ;; For $x=e^u$, $x\frac{dy}{dx}=\frac{dy}{du}$ ;; Then $x^2\frac{d^2y}{dx^2}=\frac{d^2y}{du^2}-\frac{dy}{du}$ ;; Solve the new equation and change back ~ The $-\frac{dy}{du}$ in the second derivative is easy to miss.
+In a model, solve and then say what it means. ~ Use the substitution given ;; Solve ;; Apply the starting conditions ;; Look at long-term behaviour ~ Apply the conditions after changing back, or change the conditions too.
+
+# fp2-1
+! The mathematics behind secure messages: remainders, primes and counting.
+Dividing one integer by another gives a quotient and a remainder: $a=bq+r$ with $0\le r<b$. ~ Find $q$, the number of whole times $b$ goes in ;; $r$ is what is left ;; For a negative $a$, choose $q$ so that $r$ is still positive ~ The remainder is never negative.
+The Euclidean algorithm finds the highest common factor without factorising. ~ Divide the larger by the smaller ;; Replace the pair by the smaller number and the remainder ;; Repeat until the remainder is 0 ;; Work backwards to write it as $ax+by$ ~ The answer is the last remainder that is not 0.
+$a\equiv b\pmod n$ means $a$ and $b$ leave the same remainder when divided by $n$. ~ Add, subtract and multiply as usual ;; Reduce at every step to keep numbers small ;; For big powers, find a small power that is $\pm1$ ~ You can’t always divide. Only cancel numbers with no factor in common with $n$.
+Divisibility tests come from the remainders of powers of 10. ~ By 3 or 9: add the digits ;; By 11: alternate + and − from the right ;; By 4 or 25: look at the last two digits ;; Combine tests for 6, 12 or 15 ~ For 12, test 3 and 4, not 2 and 6.
+To solve $ax\equiv b\pmod n$, find what undoes multiplying by $a$. ~ Find the highest common factor of $a$ and $n$ ;; If it doesn’t divide $b$, there is no solution ;; If it is 1, multiply by the inverse of $a$ ;; Find the inverse with the Euclidean algorithm ~ If the highest common factor is $d$ and it divides $b$, there are $d$ solutions.
+Fermat’s little theorem makes huge powers easy when the modulus is prime. ~ $a^{p-1}\equiv1\pmod p$ if $p$ doesn’t divide $a$ ;; Divide the power by $p-1$ ;; Only the remainder matters ~ Reduce the power by $p-1$, not by $p$.
+Combinatorics counts arrangements and choices without listing them. ~ In order: multiply the number of choices at each stage ;; $^nP_r=\frac{n!}{(n-r)!}$, $^nC_r=\frac{n!}{r!(n-r)!}$ ;; With repeats, divide by the factorials of the repeats ;; For “together”, treat them as one item ~ Ask first: does the order matter?
+
+# fp2-2
+! Symmetries, clock arithmetic and matrices look different but follow the same four rules. That shared pattern is a group.
+A group is a set with an operation that obeys four axioms. ~ Closure: the result stays in the set ;; Associative: brackets don’t matter ;; Identity: an element that changes nothing ;; Inverses: every element can be undone ~ Check that each inverse is in the set, not just that one exists somewhere.
+A Cayley table shows every combination in a finite group. ~ The identity’s row and column copy the headings ;; Each element appears once in every row and column ;; Find inverses by looking for the identity ;; If the table is symmetrical, the group is Abelian ~ A table can have each element once per row and still not be a group. Associativity must hold.
+The order of an element is how many times you combine it to get back to the identity. ~ Order of a group: how many elements it has ;; A subgroup is a group inside the group ;; Lagrange: the order of a subgroup divides the order of the group ;; A cyclic group is generated by one element ~ Lagrange rules sizes out. It doesn’t promise that a subgroup of each size exists.
+Two groups are isomorphic if they are the same pattern with different names. ~ Match identity with identity ;; Match elements of the same order ;; Show that the tables then agree ;; To prove they are not, compare the orders of elements ~ Having the same number of elements is not enough.
+
+# fp2-3
+! More complicated loci, and functions that take one complex plane to another.
+$|z-a|=k|z-b|$ is a circle when $k\ne1$. ~ Put $z=x+\mathrm{i}y$ ;; Square both sides ;; Complete the square for the centre and radius ~ Square $k$ too.
+$\arg\left(\frac{z-a}{z-b}\right)=\theta$ is an arc of a circle through $a$ and $b$. ~ It is the angle $ab$ makes at $z$ ;; Use circle theorems to find the centre ;; $\theta=\frac{\pi}{2}$: a semicircle ;; $\theta<\frac{\pi}{2}$: a major arc ~ It is one arc, not a whole circle. Work out which side.
+Regions combine these loci with inequalities. ~ Draw each boundary ;; Test a point ;; Shade where both hold ~ Use a dashed line for $<$ and $>$.
+With arcs and circles, regions can have curved corners, and you may need their area. ~ Find where the boundaries cross ;; Split the region into sectors and triangles ;; Add or subtract ~ Use radians for sector areas.
+A transformation sends each point $z$ to a point $w$, so a curve becomes a new curve. ~ Make $z$ the subject in terms of $w$ ;; Use the equation that $z$ obeys ;; Simplify for $w$ ;; Put $w=u+\mathrm{i}v$ if you need a Cartesian equation ~ Substitute for $z$, not for $w$. Rearrange first.
+
+# fp2-4
+! Each term depends on the ones before. Solving the recurrence jumps straight to the hundredth term.
+To form a recurrence, ask how step $n$ is made from earlier steps. ~ Define $u_n$ in words ;; Say what happens between one stage and the next ;; Give the first term or terms ~ Decide whether counting starts at 0 or 1.
+$u_n=au_{n-1}+b$ has a solution made of a power and a constant. ~ Complementary function: $ca^n$ ;; Particular solution: try a constant, or something like the extra term ;; Add them ;; Use the first term to find $c$ ~ If $a=1$, try $\lambda n$ instead of a constant.
+$u_n=au_{n-1}+bu_{n-2}$ has an auxiliary equation, like a second-order differential equation. ~ Solve $r^2-ar-b=0$ ;; Two roots: $A\alpha^n+B\beta^n$ ;; Equal roots: $(A+Bn)\alpha^n$ ;; Use two terms to find $A$ and $B$ ~ For a non-zero right side, add a particular solution before using the conditions.
+Induction proves that a formula fits the recurrence. ~ Check the first term (two terms for second order) ;; Assume it for $k$ (and $k-1$) ;; Use the recurrence to get $k+1$ ;; Conclude ~ For a second-order recurrence, check two cases and assume two.
+
+# fp2-5
+! Most vectors are turned by a matrix. A few special ones are only stretched, and they tell you everything about it.
+An eigenvector keeps its direction. Its eigenvalue is how much it is stretched. ~ Solve $\det(\mathbf{M}-\lambda\mathbf{I})=0$ for $\lambda$ ;; For each $\lambda$, solve $(\mathbf{M}-\lambda\mathbf{I})\mathbf{x}=\mathbf{0}$ ;; Any multiple of an eigenvector is also one ;; Divide by the length to normalise ~ The zero vector is never an eigenvector.
+Using eigenvectors as columns turns a matrix into a diagonal one. ~ $\mathbf{P}$: eigenvectors as columns ;; $\mathbf{D}=\mathbf{P}^{-1}\mathbf{MP}$ has the eigenvalues on the diagonal ;; For a symmetric matrix, use unit eigenvectors, and then $\mathbf{P}^{-1}=\mathbf{P}^T$ ;; $\mathbf{M}^n=\mathbf{PD}^n\mathbf{P}^{-1}$ ~ Keep the same order of eigenvalues in $\mathbf{D}$ as eigenvectors in $\mathbf{P}$.
+Every matrix satisfies its own characteristic equation. ~ Find the characteristic equation in $\lambda$ ;; Replace $\lambda$ by $\mathbf{M}$, and the constant by that multiple of $\mathbf{I}$ ;; Rearrange for $\mathbf{M}^3$ or $\mathbf{M}^{-1}$ ~ Don’t forget the $\mathbf{I}$ with the constant term.
+
+# fp2-6
+! Integrate a whole family of functions at once, and measure lengths and surfaces.
+A reduction formula links $I_n$ to a smaller case, so you can work down step by step. ~ Split off one factor ;; Integrate by parts ;; Use an identity to get $I_n$ back ;; Rearrange for $I_n$ in terms of $I_{n-1}$ or $I_{n-2}$ ~ Find $I_0$ or $I_1$ directly to start the chain.
+The length of a curve adds up tiny straight pieces. ~ $\int\sqrt{1+\left(\frac{dy}{dx}\right)^2}\,dx$ ;; Parametric: $\int\sqrt{\left(\frac{dx}{dt}\right)^2+\left(\frac{dy}{dt}\right)^2}\,dt$ ;; Polar: $\int\sqrt{r^2+\left(\frac{dr}{d\theta}\right)^2}\,d\theta$ ;; Look for a perfect square ~ You can’t take the root of each part separately.
+Spinning a curve makes a surface: each small piece sweeps out a thin ring. ~ Round the $x$-axis: $2\pi\int y\,ds$ ;; Round the $y$-axis: $2\pi\int x\,ds$ ;; $ds$ is the arc length piece ~ It is $2\pi y$ (a circumference), not $\pi y^2$.

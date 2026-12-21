@@ -1,0 +1,184 @@
+//! The game around the maths: combos, daily quests, ranks, achievements and the backgrounds they unlock.
+use crate::course::*;
+use crate::json::J;
+use crate::maths::Rng;
+use crate::state::*;
+
+// ---------------------------------------------------------------- ranks: the number sets, in order
+pub const RANKS: [(f64, &str, &str); 5] = [(1.0, "ℕ", "Natural"), (5.0, "ℤ", "Integer"), (10.0, "ℚ", "Rational"), (18.0, "ℝ", "Real"), (28.0, "ℂ", "Complex")];
+pub fn rank(level: f64) -> &'static (f64, &'static str, &'static str) { RANKS.iter().rev().find(|r| level >= r.0).unwrap_or(&RANKS[0]) }
+
+// ---------------------------------------------------------------- achievements
+pub struct Ach { pub id: &'static str, pub name: &'static str, pub about: &'static str, pub group: &'static str, pub goal: f64, pub xp: f64, pub at: fn(&App) -> f64, pub secret: bool }
+const fn a(group: &'static str, id: &'static str, name: &'static str, about: &'static str, goal: f64, xp: f64, at: fn(&App) -> f64) -> Ach { Ach { id, name, about, group, goal, xp, at, secret: false } }
+const fn hidden(x: Ach) -> Ach { Ach { secret: true, ..x } }
+fn yes(b: bool) -> f64 { b as u8 as f64 }
+fn done(x: &App) -> f64 { CHAPTERS.iter().filter(|c| x.stars(c.id) > 0.0).count() as f64 }
+fn three(x: &App) -> f64 { CHAPTERS.iter().filter(|c| x.stars(c.id) >= 3.0 && x.rec(c.id).get("by").is_null()).count() as f64 }
+fn whole(x: &App) -> f64 { CHAPTERS.iter().filter(|c| x.full(c.id)).count() as f64 }
+fn book(x: &App, b: &str) -> f64 { CHAPTERS.iter().filter(|c| c.book().id == b && x.stars(c.id) > 0.0).count() as f64 }
+#[cfg(any(test, feature = "fm"))]
+fn size(b: &str) -> f64 { CHAPTERS.iter().filter(|c| c.book().id == b).count() as f64 }
+/// Option modules with every level beaten.
+#[cfg(feature = "fm")]
+fn modules(x: &App) -> f64 { options().iter().filter(|b| book(x, b.id) >= size(b.id)).count() as f64 }
+fn level_of(x: &App) -> f64 { xp_level(x.s.get("xp").n()) }
+fn best(x: &App, k: &str) -> f64 { x.s.get("best").get(k).n() }
+
+pub const ACHS: &[Ach] = &[
+    a("Questions", "base", "Plotted", "Finish the baseline test", 1.0, 30.0, |x| yes(x.s.get("base").get("done").b() && !x.s.get("base").get("skipped").b())),
+    a("Questions", "q10", "First terms", "Get 10 questions fully right", 10.0, 40.0, |x| x.stat("full")),
+    a("Questions", "q100", "Century", "Get 100 questions fully right", 100.0, 150.0, |x| x.stat("full")),
+    a("Questions", "q500", "Towards infinity", "Get 500 questions fully right", 500.0, 500.0, |x| x.stat("full")),
+    a("Learning", "ln1", "First principles", "Learn a topic from its walkthrough", 1.0, 30.0, |x| x.stat("learnt")),
+    a("Learning", "ln10", "Show that", "Learn 10 topics", 10.0, 100.0, |x| x.stat("learnt")),
+    a("Learning", "ln50", "Library of Alexandria", "Learn 50 topics", 50.0, 300.0, |x| x.stat("learnt")),
+    a("Learning", "lnc", "Chapter and verse", "Learn every topic in a chapter", 1.0, 80.0, crate::lessons::chapters_learned),
+    a("Questions", "wk25", "Show your working", "Write or draw working on 25 questions", 25.0, 100.0, |x| x.stat("wk")),
+    a("Questions", "perf5", "Clean sheet", "Finish 5 practice sets with every mark", 5.0, 120.0, |x| x.stat("perfect")),
+    a("Combos", "c5", "On a roll", "Get 5 in a row fully right", 5.0, 40.0, |x| x.stat("bestCombo")),
+    a("Combos", "c10", "Strictly increasing", "Get 10 in a row fully right", 10.0, 100.0, |x| x.stat("bestCombo")),
+    a("Combos", "c25", "Continuous", "Get 25 in a row fully right", 25.0, 300.0, |x| x.stat("bestCombo")),
+    a("Chapters", "ch1", "First approach", "Beat a level’s challenge", 1.0, 50.0, done),
+    a("Chapters", "ch10", "Into double figures", "Beat 10 levels", 10.0, 200.0, done),
+    a("Chapters", "ch25", "Past the midpoint", "Beat 25 levels", 25.0, 400.0, done),
+    #[cfg(not(feature = "fm"))]
+    a("Chapters", "ch45", "As close as it gets", "Beat all 45 levels", 45.0, 1000.0, done),
+    #[cfg(feature = "fm")]
+    a("Chapters", "ch45", "As close as it gets", "Beat every level of your course", 1.0, 1000.0, |x| yes(x.scope().iter().all(|c| x.stars(c.id) > 0.0))),
+    a("Chapters", "s3", "Nothing dropped", "Get every mark in a level’s challenge", 1.0, 80.0, three),
+    a("Chapters", "s30", "Constellation", "Get every mark in 10 levels’ challenges", 10.0, 300.0, three),
+    #[cfg(feature = "fm")]
+    a("Books", "bp1", "Cartesian product", "Beat every level of Core Pure Mathematics 1", 9.0, 300.0, |x| book(x, "cp1")),
+    #[cfg(feature = "fm")]
+    a("Books", "bp2", "Core strength", "Beat every level of Core Pure Mathematics 2", 8.0, 400.0, |x| book(x, "cp2")),
+    #[cfg(feature = "fm")]
+    a("Books", "bs1", "Optional extra", "Beat every level of an option module", 1.0, 300.0, |x| modules(x)),
+    #[cfg(feature = "fm")]
+    a("Books", "bs2", "Both options", "Beat every level of two option modules", 2.0, 400.0, |x| modules(x)),
+    #[cfg(not(feature = "fm"))]
+    a("Books", "bp1", "Pure, Year 1", "Beat every level of Pure Mathematics Year 1", 14.0, 300.0, |x| book(x, "p1")),
+    #[cfg(not(feature = "fm"))]
+    a("Books", "bs1", "Applied, Year 1", "Beat every level of Statistics and Mechanics Year 1", 11.0, 300.0, |x| book(x, "s1")),
+    #[cfg(not(feature = "fm"))]
+    a("Books", "bp2", "Pure, Year 2", "Beat every level of Pure Mathematics Year 2", 12.0, 400.0, |x| book(x, "p2")),
+    #[cfg(not(feature = "fm"))]
+    a("Books", "bs2", "Applied, Year 2", "Beat every level of Statistics and Mechanics Year 2", 8.0, 400.0, |x| book(x, "s2")),
+    a("Completed", "cp1", "Limit reached", "Complete a level: full mastery, all three stars", 1.0, 80.0, whole),
+    a("Completed", "cp5", "Decidable", "Complete 5 levels", 5.0, 200.0, whole),
+    a("Completed", "cp20", "Convergent series", "Complete 20 levels", 20.0, 500.0, whole),
+    #[cfg(not(feature = "fm"))]
+    a("Completed", "cp45", "Q.E.D.", "Complete all 45 levels", 45.0, 1500.0, whole),
+    #[cfg(feature = "fm")]
+    a("Completed", "cp45", "Q.E.D.", "Complete every level of your course", 1.0, 1500.0, |x| yes(x.scope().iter().all(|c| x.full(c.id)))),
+    a("Friends", "fr1", "Common factor", "Add a friend", 1.0, 50.0, |x| x.stat("friends")),
+    a("Friends", "kind5", "Positive feedback", "Send 5 boosts or cheers", 5.0, 80.0, |x| x.stat("kind")),
+    a("Friends", "duo1", "Simultaneous equations", "Finish a friend quest", 1.0, 120.0, |x| x.stat("duo")),
+    a("Friends", "pty1", "Union of sets", "Finish a party quest", 1.0, 150.0, |x| x.stat("party")),
+    a("Habit", "d3", "Three points make a line", "Study 3 days in a row", 3.0, 50.0, |x| x.streak()),
+    a("Habit", "d7", "Period of seven", "Study 7 days in a row", 7.0, 150.0, |x| x.streak()),
+    a("Habit", "d30", "Periodic function", "Study 30 days in a row", 30.0, 600.0, |x| x.streak()),
+    a("Habit", "day3", "Full set", "Finish all three daily quests", 1.0, 50.0, |x| x.stat("days3")),
+    a("Habit", "qst30", "Quest after quest", "Finish 30 daily quests", 30.0, 250.0, |x| x.stat("quests")),
+    a("Mocks", "m1", "You may begin", "Finish and mark a mock", 1.0, 100.0, |x| x.stat("mocks")),
+    a("Mocks", "m10", "Regular sitting", "Finish and mark 10 mocks", 10.0, 300.0, |x| x.stat("mocks")),
+    a("Mocks", "strict", "No pause button", "Finish a mock under strict conditions", 1.0, 120.0, |x| x.stat("strict")),
+    a("Mocks", "gA", "Top of the curve", "Get grade A or A* on a full Edexcel-length paper", 1.0, 300.0, |x| x.stat("gradeA")),
+    a("Mocks", "hard", "Steep gradient", "Get grade B or better on a harder full paper", 1.0, 300.0, |x| x.stat("hardB")),
+    a("Modes", "sp10", "Quick thinking", "Get 10 right in one Sprint", 10.0, 100.0, |x| best(x, "sprint")),
+    a("Modes", "ga10", "Last one standing", "Clear 10 questions in one Gauntlet", 10.0, 150.0, |x| best(x, "gauntlet")),
+    a("Minigames", "ar1", "Press start", "Finish a minigame", 1.0, 30.0, |x| x.stat("arc")),
+    a("Minigames", "ar25", "Extra credit", "Finish 25 minigames", 25.0, 150.0, |x| x.stat("arc")),
+    a("Minigames", "ar7", "Full rotation", "Score in every minigame", 7.0, 150.0, crate::arcade::played),
+    a("Minigames", "arh", "High score", "Score 900 or more in a minigame", 900.0, 150.0, crate::arcade::sharp),
+    a("Modes", "cl", "All clear", "Get every mark in an Error clinic", 1.0, 100.0, |x| x.stat("clinic")),
+    a("Ranks", "l5", "Integer", "Reach level 5", 5.0, 50.0, level_of),
+    a("Ranks", "l10", "Rational", "Reach level 10", 10.0, 100.0, level_of),
+    a("Ranks", "l18", "Real", "Reach level 18", 18.0, 200.0, level_of),
+    a("Ranks", "l28", "Complex", "Reach level 28", 28.0, 400.0, level_of),
+    hidden(a("Secret", "x42", "The answer", "Answer a question with 42", 1.0, 42.0, |x| x.stat("a42"))),
+    hidden(a("Secret", "fn", "A function of your own", "Put your own function in the background", 1.0, 30.0, |x| x.stat("curve"))),
+    hidden(a("Secret", "foc", "Local maximum", "Finish a practice set in focus mode", 1.0, 40.0, |x| x.stat("focus"))),
+];
+
+// ---------------------------------------------------------------- backgrounds: id, name, what unlocks it
+pub const BGS: [(&str, &str, &str); 10] = [("curves", "Asymptotes", ""), ("symbols", "Symbols", ""), ("field", "Vector field", ""), ("waves", "Circle and waves", ""), ("custom", "Your own function", ""), ("plain", "Graph paper", ""), ("bell", "Normal curve", "m1"), ("spiro", "Spirograph", "s3"), ("primes", "Prime spiral", "ch10"), ("off", "None", "")];
+/// What an achievement unlocks, in words.
+fn gift(id: &str) -> Option<String> { let v: Vec<String> = BGS.iter().filter(|b| b.2 == id).map(|b| format!("the {} background", b.1)).chain(PFPS.iter().filter(|p| p.2 == id).map(|p| format!("the {} picture", p.1))).collect(); if v.is_empty() { None } else { Some(list(&v)) } }
+
+// ---------------------------------------------------------------- profile pictures: id, name, what unlocks it. ui/me.js draws them
+pub const PFPS: [(&str, &str, &str); 22] = [("limit", "Limit", ""), ("pi", "Slice of pi", ""), ("root", "Square root", ""), ("sigma", "Sum", ""), ("orbit", "Orbit", ""), ("wave", "Sine wave", ""), ("tri", "Right angle", ""), ("cube", "Cube", ""), ("owl", "Night owl", ""), ("robot", "Calculator", ""),
+    ("bell", "Bell curve", "m1"), ("venn", "Venn", "ch1"), ("rose", "Rose", "c10"), ("golden", "Golden spiral", "ch10"), ("star", "Star polygon", "s3"), ("flame", "On fire", "d7"), ("mobius", "Möbius strip", "c25"), ("gauss", "Gauss", "q100"), ("crown", "Crown", "gA"), ("infinity", "Infinity", "ch45"), ("turing", "Turing machine", "cp5"), ("duo", "Intersection", "duo1")];
+/// Numbers a made picture can have: gradient, size and turn of the symbol, its typeface, thickness of the pattern and frame.
+const MADE: [(&str, f64, f64, f64); 7] = [("g", 0.0, 3.0, 0.0), ("z", 40.0, 180.0, 100.0), ("r", -180.0, 180.0, 0.0), ("t", 0.0, 3.0, 0.0), ("w", 1.0, 9.0, 3.0), ("f", 0.0, 5.0, 0.0), ("d", 10.0, 100.0, 100.0)];
+/// The student's own mouse pointer. Nothing, or "off", is the ordinary one.
+pub fn pointer(v: &J) -> Result<J, String> {
+    let k = v.get("k").s(); if v.is_null() || k.is_empty() || k == "off" { return Ok(J::Null); } let bad = || Err("That pointer could not be used.".to_string()); if !["arrow", "vector", "ring", "cross", "pencil", "star", "hand", "own"].contains(&k) || !colour(v.get("c").s()) || !colour(v.get("o").s()) { return bad(); }
+    let s: String = v.get("s").s().chars().filter(|c| !c.is_control()).take(2).collect(); let t = v.get("t").s(); if !["", "dots", "line", "maths"].contains(&t) { return bad(); } Ok(obj! { "k" => k, "c" => v.get("c").s(), "o" => v.get("o").s(), "z" => v.get("z").n().clamp(16.0, 64.0).round(), "t" => t, "s" => if s.trim().is_empty() { "π".to_string() } else { s } })
+}
+fn colour(s: &str) -> bool { s.len() == 7 && s.starts_with('#') && s[1..].bytes().all(|b| b.is_ascii_hexdigit()) }
+/// Check a chosen, made or uploaded picture, and keep only the parts that belong in one.
+fn portrait(a: &App, v: &J) -> Result<J, String> {
+    let bad = || Err("That picture could not be used.".to_string()); let c = |k: &str| v.get(k).s().to_string();
+    match v.get("k").s() {
+        "set" => { let id = v.get("id").s(); if !a.pfp_open(id) { return Err("That picture is still locked.".into()); } Ok(obj! { "k" => "set", "id" => id }) }
+        "made" => {
+            let s = c("s"); let n = s.chars().count(); if n == 0 || n > 3 || s.chars().any(char::is_control) || !["a", "b", "c"].iter().all(|k| colour(&c(k))) || !(0.0..=15.0).contains(&v.get("p").n()) { return bad(); } let mut o = obj! { "k" => "made", "s" => s, "a" => c("a"), "b" => c("b"), "c" => c("c"), "p" => v.get("p").n().floor() };
+            // what the maker of 1.5.0 added. Each is left out when it is at its usual setting
+            for k in ["a2", "o", "fc"] { let x = c(k); if !x.is_empty() { if !colour(&x) { return bad(); } o.set(k, x); } } for (k, lo, hi, usual) in MADE { let Some(x) = v.get(k).num() else { continue }; if !(lo..=hi).contains(&x) { return bad(); } let x = x.round(); if x != usual { o.set(k, x); } } Ok(o)
+        }
+        "pic" => { let d = v.get("d").s(); let Some(b) = ["data:image/webp;base64,", "data:image/jpeg;base64,", "data:image/png;base64,"].iter().find_map(|p| d.strip_prefix(p)) else { return bad() }; if d.len() > 120_000 || b.len() < 40 || !b.bytes().all(|b| b.is_ascii_alphanumeric() || b"+/=".contains(&b)) { return bad(); } Ok(obj! { "k" => "pic", "d" => d }) }
+        "" => Ok(J::Null), _ => bad(),
+    }
+}
+
+// ---------------------------------------------------------------- daily quests: what is counted, how many, wording
+type Quest = (&'static str, f64, String);
+const QUEST_XP: f64 = 40.0;
+
+impl App {
+    pub fn stat(&self, k: &str) -> f64 { self.s.get("stat").get(k).n() }
+    /// Add to a running total, and to today's count for the quests.
+    pub fn count(&mut self, k: &str, n: f64) { let v = self.stat(k); self.s.entry("stat").set(k, v + n); let d = self.day().entry("k"); let v = d.get(k).n(); d.set(k, v + n); self.count_week(k, n); self.dirty = true; }
+    pub fn peak(&mut self, k: &str, n: f64) { if n > self.stat(k) { self.s.entry("stat").set(k, n); } let d = self.day().entry("k"); if n > d.get(k).n() { d.set(k, n); } self.dirty = true; }
+    /// Today's counts, started afresh each day.
+    pub fn day(&mut self) -> &mut J { let t = today() as f64; if self.s.get("day").get("d").n() != t { let q: Vec<J> = self.quests().into_iter().map(|(k, n, x)| obj! { "k" => k, "n" => n, "x" => x }).collect(); self.s.set("day", obj! { "d" => t, "q" => q, "k" => J::Obj(vec![]), "done" => J::Arr(vec![]) }); } self.s.entry("day") }
+    /// The combo once the question on screen is banked. A hint neither breaks nor adds to it.
+    pub fn combo_after(&self, full: bool, hint: bool) -> f64 { let c = self.stat("combo"); if !full { 0.0 } else if hint { c } else { c + 1.0 } }
+    /// Three quests, the same all day, matched to the course being studied.
+    fn quests(&self) -> Vec<Quest> {
+        let mut r = Rng::new(today() as u32 * 7919 + 17); let open = |s: &str| self.scope().iter().any(|c| c.s == s && self.status(c) != "locked");
+        let mut v: Vec<Quest> = vec![]; let n = r.pick(&[5.0, 6.0, 8.0]); v.push(("full", n, format!("Get {n} questions fully right")));
+        let mut more: Vec<Quest> = vec![]; let n = r.pick(&[120.0, 160.0, 200.0]); more.push(("xp", n, format!("Earn {n} XP"))); let n = r.pick(&[3.0, 4.0, 5.0]); more.push(("bestCombo", n, format!("Reach a combo of {n}"))); more.push(("sets", 2.0, "Finish 2 practice sets".into())); more.push(("wk", 3.0, "Show working on 3 questions".into())); if self.scope().iter().any(|c| self.learned_in(c) + 2 <= c.secs.len()) { more.push(("learnt", 2.0, "Learn 2 topics".into())); } more.push(("arc", 2.0, "Finish 2 minigames".into()));
+        for (s, w) in STRANDS.iter().map(|(s, n)| (*s, n.to_lowercase())) { if open(s) { more.push((s, 4.0, format!("Earn marks on 4 {w} questions"))); } } v.extend(r.shuffle(more).into_iter().take(2)); v
+    }
+    pub fn quests_view(&mut self) -> J { let d = self.day(); J::Arr(d.get("q").arr().iter().map(|q| { let (has, n) = (d.get("k").get(q.get("k").s()).n(), q.get("n").n()); obj! { "text" => q.get("x").clone(), "at" => has.min(n), "of" => n, "done" => has >= n } }).collect()) }
+    pub fn earned(&self, id: &str) -> bool { !self.s.get("ach").get(id).is_null() }
+    pub fn pfp_open(&self, id: &str) -> bool { PFPS.iter().any(|p| p.0 == id && (p.2.is_empty() || self.earned(p.2))) }
+    pub fn set_pfp(&mut self, v: &J) -> Result<(), String> { let p = portrait(self, v)?; self.s.set("pfp", p); Ok(()) }
+    pub fn pfps_view(&self) -> J { J::Arr(PFPS.iter().map(|p| obj! { "id" => p.0, "name" => p.1, "own" => self.pfp_open(p.0), "from" => ACHS.iter().find(|x| x.id == p.2).map_or(String::new(), |x| x.about.to_string()) }).collect()) }
+    pub fn bg_open(&self, id: &str) -> bool { BGS.iter().any(|b| b.0 == id && (b.2.is_empty() || self.earned(b.2))) }
+    /// Give out whatever has just been earned. XP from one prize can earn the next, so repeat until quiet.
+    pub fn prizes(&mut self, quiet: bool) -> usize {
+        let mut n = 0;
+        loop {
+            let mut xp = self.finish_levels(quiet); if quiet { xp = 0.0; }
+            if !quiet {
+                let qs = self.day().get("q").arr().to_vec(); let mut fresh = 0; for (i, q) in qs.iter().enumerate() { let text = q.get("x").s(); let d = self.day(); if d.get("k").get(q.get("k").s()).n() >= q.get("n").n() && !d.get("done").arr().iter().any(|x| x.n() == i as f64) { d.entry("done").arr_mut().push(J::from(i)); fresh += 1; self.toasts.push(obj! { "kind" => "quest", "msg" => format!("Quest done: {text}"), "sub" => format!("+{QUEST_XP} XP") }); xp += QUEST_XP; } }
+                for _ in 0..fresh { self.count("quests", 1.0); } if fresh > 0 && self.day().get("done").arr().len() == qs.len() { self.count("days3", 1.0); xp += 60.0; self.toasts.push(obj! { "kind" => "quest", "msg" => "All three quests done", "sub" => "+60 XP. New ones tomorrow." }); }
+            }
+            for x in ACHS { if !self.earned(x.id) && (x.at)(self) >= x.goal { self.s.entry("ach").set(x.id, crate::maths::now_ms()); n += 1; xp += x.xp; self.dirty = true; if !quiet { self.toasts.push(obj! { "kind" => "ach", "msg" => x.name, "sub" => format!("{}. +{} XP{}", x.about, x.xp, gift(x.id).map_or(String::new(), |g| format!(". You unlocked {g}"))) }); } } }
+            if xp == 0.0 { return n; } if quiet { let v = self.s.get("xp").n(); self.s.set("xp", v + xp); } else { self.add_xp(xp); }
+        }
+    }
+    pub fn ach_view(&self) -> J {
+        let mut g: Vec<(&str, Vec<J>)> = vec![];
+        for x in ACHS { let own = self.earned(x.id); let hide = x.secret && !own; let o = obj! { "id" => x.id, "name" => if hide { "?" } else { x.name }, "about" => if hide { "Secret. Keep exploring." } else { x.about }, "own" => own, "when" => self.s.get("ach").get(x.id).clone(), "at" => if hide { 0.0 } else { (x.at)(self).min(x.goal) }, "of" => x.goal, "xp" => x.xp, "gift" => if hide { String::new() } else { gift(x.id).unwrap_or_default() } }; match g.iter_mut().find(|e| e.0 == x.group) { Some(e) => e.1.push(o), None => g.push((x.group, vec![o])) } }
+        obj! { "got" => ACHS.iter().filter(|x| self.earned(x.id)).count(), "n" => ACHS.len(), "groups" => g.into_iter().map(|(n, v)| obj! { "name" => n, "list" => v }).collect::<Vec<_>>() }
+    }
+    /// What the title screen shows.
+    pub fn home_view(&mut self) -> J { let quests = self.quests_view(); let n = self.next_chapter(); let sc = self.scope(); let (l, t) = (level_of(self), self.s.get("xp").n()); let r = rank(l); let nr = RANKS.iter().find(|r| r.0 > l); obj! { "learnt" => sc.iter().map(|c| self.learned_in(c)).sum::<usize>(), "topics" => sc.iter().map(|c| c.secs.len()).sum::<usize>(), "next" => obj! { "id" => n.id, "name" => n.title(), "label" => n.label() }, "done" => sc.iter().filter(|c| self.stars(c.id) > 0.0).count(), "n" => sc.len(), "full" => sc.iter().filter(|c| self.full(c.id)).count(), "boost" => self.boosted(), "boostBy" => self.s.get("boost").get("by").s(), "quests" => quests, "ach" => ACHS.iter().filter(|x| self.earned(x.id)).count(), "achs" => ACHS.len(), "xp" => t, "rank" => r.2, "sym" => r.1, "nextRank" => nr.map(|r| format!("{} at level {}", r.2, r.0)) } }
+}
+#[cfg(test)]
+pub fn check_goals() { let books: &[(&str, &str)] = if crate::edition::FM { &[("bp1", "cp1"), ("bp2", "cp2")] } else { &[("bp1", "p1"), ("bs1", "s1"), ("bp2", "p2"), ("bs2", "s2")] }; for (id, b) in books { assert_eq!(ACHS.iter().find(|x| x.id == *id).unwrap().goal, size(b)); } if !crate::edition::FM { for id in ["ch45", "cp45"] { assert_eq!(ACHS.iter().find(|x| x.id == id).unwrap().goal, CHAPTERS.len() as f64); } } for b in BGS.iter().chain(&PFPS) { assert!(b.2.is_empty() || ACHS.iter().any(|x| x.id == b.2), "{}", b.0); } let ids: std::collections::HashSet<_> = ACHS.iter().map(|x| x.id).collect(); assert_eq!(ids.len(), ACHS.len()); }
+
