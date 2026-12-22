@@ -6,7 +6,7 @@ const FINALE = 'The end of the course: every topic explained, every symbol typea
 const LOG = ED.fm ? [
   { v: '1.6.2', name: 'FINALE.', who: 'A small update to the FINALE. release.', when: 'December 2026', list: [
     ['Learning', ['Every walkthrough now goes much further: a longer explanation, an example worked line by line with the reason beside each line, the usual slips, and what the exam asks.', '99 new question types, which makes 368.']],
-    ['Typing maths', ['The keypad now has more than 1,300 symbols, with pages of their own for set theory and logic. Type a symbol’s name to find it.']],
+    ['Typing maths', ['The keypad now has more than 1,300 symbols, with pages of their own for set theory and logic. Type a symbol’s name to find it.', 'On a phone, the whole keypad now scrolls and fits, and swiping across it no longer types.']],
     ['Graphs', ['Tracing now stays on the curve wherever you drag.', 'A new button marks every turning point, intercept and intersection.']],
     ['Look and sound', ['The app icon takes the colours of your theme.', 'Night mode has gentle rain, with its own volume.']],
     ['One account', ['Asymptote and Cartesian now share your name, picture and friends. XP, levels and stars stay separate.']]] },
@@ -30,7 +30,7 @@ const LOG = ED.fm ? [
 ] : [
   { v: '1.6.2', name: 'FINALE.', who: 'A small update to the FINALE. release.', when: 'December 2026', list: [
     ['Learning', ['Every walkthrough now goes much further: a longer explanation, an example worked line by line with the reason beside each line, the usual slips, and what the exam asks.', '109 new question types, which makes 524.']],
-    ['Typing maths', ['The keypad now has more than 1,300 symbols, with pages of their own for set theory and logic. Type a symbol’s name to find it.']],
+    ['Typing maths', ['The keypad now has more than 1,300 symbols, with pages of their own for set theory and logic. Type a symbol’s name to find it.', 'On a phone, the whole keypad now scrolls and fits, and swiping across it no longer types.']],
     ['Graphs', ['Tracing now stays on the curve wherever you drag.', 'A new button marks every turning point, intercept and intersection.']],
     ['Look and sound', ['The app icon takes the colours of your theme.', 'Night mode has gentle rain, with its own volume.']],
     ['One account', ['Asymptote and Cartesian now share your name, picture and friends. XP, levels and stars stay separate.']]] },
