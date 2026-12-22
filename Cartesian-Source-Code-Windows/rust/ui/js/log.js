@@ -4,6 +4,12 @@
 const HYPATIA = 'Hypatia of Alexandria taught mathematics, astronomy and philosophy, and wrote commentaries so that her students could follow the hard books.';
 const FINALE = 'The end of the course: every topic explained, every symbol typeable, and two difficulties nobody asked for.';
 const LOG = ED.fm ? [
+  { v: '1.6.2', name: 'FINALE.', who: 'A small update to the FINALE. release.', when: 'December 2026', list: [
+    ['Learning', ['Every walkthrough now goes much further: a longer explanation, an example worked line by line with the reason beside each line, the usual slips, and what the exam asks.', '99 new question types, which makes 368.']],
+    ['Typing maths', ['The keypad now has more than 1,300 symbols, with pages of their own for set theory and logic. Type a symbol’s name to find it.']],
+    ['Graphs', ['Tracing now stays on the curve wherever you drag.', 'A new button marks every turning point, intercept and intersection.']],
+    ['Look and sound', ['The app icon takes the colours of your theme.', 'Night mode has gentle rain, with its own volume.']],
+    ['One account', ['Asymptote and Cartesian now share your name, picture and friends. XP, levels and stars stay separate.']]] },
   { v: '1.6.1', name: 'FINALE.', who: 'A small update to the FINALE. release.', when: 'December 2026', list: [
     ['Fixed', ['Cards no longer shrink and flicker under the mouse pointer.', 'Buttons and tiles that rise no longer flicker at their bottom edge.', 'Your friend code fills its card again.', 'Your copy of one past paper no longer stays on screen when you sit another.', 'In Prime rain, numbers no longer fall off the side of a small screen.']],
     ['Discord', ['Your status now shows the lesson, level, paper or minigame you are on, how far in you are, a countdown for timed papers, your XP level and streak, and a picture for each.']]] },
@@ -22,6 +28,12 @@ const LOG = ED.fm ? [
   { v: '1.5.0', name: 'Hypatia', who: HYPATIA, when: 'December 2026', list: [
     ['The first Cartesian', ['Edexcel AS and A-level Further Maths, from the makers of Asymptote: Core Pure 1 and 2, and all eight option modules.', 'You choose the two option modules you study. Your course, baseline and mock exams follow.', 'A walkthrough for every section, with the idea, the method, a worked example and a first question to try.', '269 question types, with boxes for matrices, and complex numbers and hyperbolic functions typed as you write them.', 'Everything else works as it does in Asymptote: stars, mocks, minigames, the calculator, friends and the leaderboard.']]] },
 ] : [
+  { v: '1.6.2', name: 'FINALE.', who: 'A small update to the FINALE. release.', when: 'December 2026', list: [
+    ['Learning', ['Every walkthrough now goes much further: a longer explanation, an example worked line by line with the reason beside each line, the usual slips, and what the exam asks.', '109 new question types, which makes 524.']],
+    ['Typing maths', ['The keypad now has more than 1,300 symbols, with pages of their own for set theory and logic. Type a symbol’s name to find it.']],
+    ['Graphs', ['Tracing now stays on the curve wherever you drag.', 'A new button marks every turning point, intercept and intersection.']],
+    ['Look and sound', ['The app icon takes the colours of your theme.', 'Night mode has gentle rain, with its own volume.']],
+    ['One account', ['Asymptote and Cartesian now share your name, picture and friends. XP, levels and stars stay separate.']]] },
   { v: '1.6.1', name: 'FINALE.', who: 'A small update to the FINALE. release.', when: 'December 2026', list: [
     ['Fixed', ['Cards no longer shrink and flicker under the mouse pointer.', 'Buttons and tiles that rise no longer flicker at their bottom edge.', 'Your friend code fills its card again.', 'Your copy of one past paper no longer stays on screen when you sit another.', 'In Prime rain, numbers no longer fall off the side of a small screen.']],
     ['Discord', ['Your status now shows the lesson, level, paper or minigame you are on, how far in you are, a countdown for timed papers, your XP level and streak, and a picture for each.']]] },

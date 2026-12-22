@@ -1,4 +1,4 @@
-ASYMPTOTE 1.6.1, FINALE.
+ASYMPTOTE 1.6.2, FINALE.
 Edexcel AS and A-level Maths
 
 WINDOWS

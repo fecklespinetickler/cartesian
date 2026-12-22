@@ -1,7 +1,7 @@
 //! Loopback-only server between the window and the logic, and the save files. It accepts connections
 //! from this computer only, and commands only with the key made at each start.
 use crate::api;
-use crate::edition::{ICON, ID, NAME};
+use crate::edition::{ICON, ID, NAME, OTHER};
 use crate::json::J;
 use crate::state::{day_key, today, App};
 use crate::store::{self, Save};
@@ -18,7 +18,7 @@ struct Last { at: f64, trouble: bool }
 pub struct Server { pub app: Mutex<App>, pub token: String, pub port: u16, pub data: PathBuf, /** screens from disk instead of from inside the program */ pub web: Option<PathBuf>, /** where each track is in this program */ ost: Vec<(u64, u64)>, saving: Mutex<()>, last: Mutex<Last>, /** the save folder in use: the guest's is `data` itself, and each account has one inside it */ home: Mutex<PathBuf>, /** a Google sign-in waiting for its answer: the state it must carry, then the code */ oauth: Mutex<(String, String)> }
 /// The screens, built into the program: each style sheet and script in ui/css and ui/js by its name.
 macro_rules! files { (css $($c:literal)* ; js $($j:literal)*) => { &[$((concat!("/css/", $c, ".css"), "text/css", include_bytes!(concat!("../ui/css/", $c, ".css")) as &[u8]),)* $((concat!("/js/", $j, ".js"), "text/javascript", include_bytes!(concat!("../ui/js/", $j, ".js")) as &[u8]),)* ("/", "text/html", include_bytes!("../ui/index.html")), ("/math.ttf", "font/ttf", include_bytes!("../ui/math.ttf")), ("/icon.svg", "image/svg+xml", ICON.as_bytes())] } }
-pub const FILES: &[(&str, &str, &[u8])] = files!(css "font" "themes" "base" "frame" "questions" "rewards" "calculator" "notepad" "motion" "map" "profile" "friends" "learn" "arcade" "night" "finale" "small" ; js "edition" "sound" "music" "night" "scene" "motion" "symbols" "board" "graph" "notes" "shapes" "me" "accounts" "cloud" "core" "panels" "calc" "cursor" "questions" "start" "learn" "course" "practice" "arcade" "games" "mocks" "papers" "progress" "settings" "profile" "log" "friends" "leaders" "open");
+pub const FILES: &[(&str, &str, &[u8])] = files!(css "font" "themes" "base" "frame" "questions" "rewards" "calculator" "notepad" "motion" "map" "profile" "friends" "learn" "arcade" "night" "finale" "small" ; js "edition" "sound" "music" "night" "scene" "motion" "names" "symbols" "board" "graph" "notes" "shapes" "me" "accounts" "cloud" "core" "panels" "calc" "cursor" "questions" "start" "learn" "course" "practice" "arcade" "games" "mocks" "papers" "progress" "settings" "profile" "log" "friends" "leaders" "open");
 /// The only things kept in secrets.dat, which Windows locks to this user: who is signed in, and the Gemini key.
 const SECRETS: [&str; 2] = ["session", "gemini"];
 const BACK: &str = "<!DOCTYPE html><meta charset=\"utf-8\"><title>NAME</title><body style=\"font:20px/1.6 system-ui;display:grid;place-items:center;height:90vh;margin:0;background:#111723;color:#eef2fa\"><p>You can close this tab and go back to NAME.</p>";
@@ -130,7 +130,7 @@ impl Server {
             "folder" => { crate::win::open(&self.dir().to_string_lossy()); wrap(J::Bool(true)) }
             // what must not sit in a plain file: the sign-in and the Gemini key
             "secret" => {
-                let k = a.get("k").s(); if !SECRETS.contains(&k) { return Some(obj! { "error" => "Unknown secret" }); } if !a.members().iter().any(|m| m.0 == "v") { return wrap(secrets(&self.data).get(k).clone()); }
+                let k = a.get("k").s(); if k == "other" { return wrap(secrets(&self.data.with_file_name(OTHER)).get("session").clone()); } if !SECRETS.contains(&k) { return Some(obj! { "error" => "Unknown secret" }); } if !a.members().iter().any(|m| m.0 == "v") { return wrap(secrets(&self.data).get(k).clone()); }
                 if keep_secret(&self.data, k, a.get("v")) { wrap(J::Bool(true)) } else { Some(obj! { "error" => "That could not be stored safely on this computer." }) }
             }
             // what Discord shows. An empty id shows nothing

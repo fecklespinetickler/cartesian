@@ -49,13 +49,14 @@ addEventListener('pointerdown', e => { const b = e.target.closest?.('button,.sw,
 addEventListener('keydown', e => { if (!shell.clack || e.ctrlKey || e.metaKey || e.altKey || !e.target.matches?.('input:not([type=radio],[type=checkbox],[type=range]),textarea,[contenteditable=true]')) return; const k = e.key; if (k === 'Backspace' || k === 'Delete') sfx('back'); else if (k === ' ' || k === 'Enter') sfx('space'); else if (k.length === 1) sfx('key'); }, true);
 
 const Air = {
-  now: '', src: null, g: null, made: {},
-  want() { const b = document.body.classList; if (b.contains('exam') && !Dark.hades) return ''; if (Dark.hades) return shell.sound ? 'hades' : ''; return Dark.on && shell.crick && !b.contains('focus') ? 'night' : ''; },
-  level(k) { return k === 'hades' ? sfxGain(shell.vol) * .42 : ((shell.cvol ?? 50) / 100) ** 1.5 * .8; },
+  on: {}, made: {},
+  /** Which loops should be playing now. Crickets and rain can play together. */
+  want() { const b = document.body.classList; if (Dark.hades) return shell.sound ? ['hades'] : []; return Dark.on && !b.contains('exam') && !b.contains('focus') ? ['night', 'rain'].filter(k => shell[k === 'rain' ? 'rain' : 'crick']) : []; },
+  level(k) { return k === 'hades' ? sfxGain(shell.vol) * .42 : k === 'rain' ? ((shell.rvol ?? 40) / 100) ** 1.5 * 1.1 : ((shell.cvol ?? 50) / 100) ** 1.5 * .8; },
   tune() {
-    if (!audio) return; const w = this.want(); if (w === this.now) { if (this.g && w) this.g.gain.setTargetAtTime(this.level(w), audio.currentTime, .2); return; } this.now = w; const old = this.src, og = this.g; this.src = this.g = null; clearTimeout(this.owl);
-    if (old) { og.gain.setTargetAtTime(0, audio.currentTime, .5); setTimeout(() => { old.stop(); og.disconnect(); }, 3000); } if (!w) return;
-    const s = this.src = audio.createBufferSource(), g = this.g = audio.createGain(); s.buffer = this.made[w] ??= this[w](audio); s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(this.level(w), audio.currentTime + .1, w === 'night' ? 1.4 : .9); s.connect(g).connect(limit); s.start(); if (w === 'night') this.hoot();
+    if (!audio) return; const want = this.want();
+    for (const k in this.on) { const { s, g } = this.on[k]; if (want.includes(k)) { g.gain.setTargetAtTime(this.level(k), audio.currentTime, .2); continue; } delete this.on[k]; if (k === 'night') clearTimeout(this.owl); g.gain.setTargetAtTime(0, audio.currentTime, .5); setTimeout(() => { s.stop(); g.disconnect(); }, 3000); }
+    for (const k of want) { if (this.on[k]) continue; const s = audio.createBufferSource(), g = audio.createGain(); this.on[k] = { s, g }; s.buffer = this.made[k] ??= this[k](audio); s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(this.level(k), audio.currentTime + .1, k === 'hades' ? .9 : 1.4); s.connect(g).connect(limit); s.start(); if (k === 'night') this.hoot(); }
   },
   /** Write into a loop, going round the end so that there is no seam. */
   loop(c, secs, fill) { const n = Math.floor(c.sampleRate * secs), b = c.createBuffer(2, n, c.sampleRate), L = b.getChannelData(0), R = b.getChannelData(1); fill((i, v, pan) => { i = ((i % n) + n) % n; L[i] += v * Math.cos((pan + 1) * Math.PI / 4); R[i] += v * Math.sin((pan + 1) * Math.PI / 4); }, n, c.sampleRate); return b; },
@@ -66,8 +67,18 @@ const Air = {
       for (const pan of [-.8, .8]) { let y = 0; for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * .018; if (pass) put(i, y * .06 * (1 + .6 * Math.sin(TAU2 * 2 * i / n + pan)), pan); } }
     });
   },
+  /** Steady rain a little way off: a soft wash that swells and thins, a low hush under it, and drops landing near by on leaves, wood and puddles. */
+  rain(c) {
+    return this.loop(c, 24, (put, n, r) => {
+      for (const pan of [-.85, 0, .85]) { let lo = 0, a = 0, b = 0, hum = 0; const turn = pan * 2.1; for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; a += (w - a) * .32; b += (a - b) * .32; lo += (b - lo) * .045; hum += (w - hum) * .007; if (pass) put(i, ((b - lo) * .15 * (1 + .22 * Math.sin(TAU2 * i / n + turn) + .13 * Math.sin(TAU2 * 3 * i / n + turn * 2)) + hum * .34), pan); } }
+      for (let k = 0; k < 24 * 26; k++) { // a drop is a very short note that rises as its bubble closes, or a dull tick on a leaf
+        const s = Math.floor(Math.random() * n), pan = Math.random() * 1.9 - .95, near = Math.random() ** 3, wet = Math.random() < .3, f = wet ? 620 + Math.random() * 900 : 1500 + Math.random() * 2300, len = Math.floor((wet ? .045 : .012) * r), v = (wet ? .05 : .034) * (.15 + near); let ph = 0;
+        for (let i = 0; i < len; i++) { const x = i / len; ph += TAU2 * f * (wet ? 1 + .35 * x : 1 - .3 * x) / r; put(s + i, v * Math.min(1, i / 24) * (1 - x) ** 3 * Math.sin(ph), pan); }
+      }
+    });
+  },
   /** Now and then, an owl a long way off. */
-  hoot() { this.owl = setTimeout(() => { if (this.now !== 'night' || !audio) return; const t = audio.currentTime + .05, f = audio.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; f.connect(this.g); for (const [at, hz, len, v] of [[0, 392, .28, .05], [.46, 370, .16, .04], [.68, 370, .16, .04], [1, 349, .62, .055]]) { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.setValueAtTime(hz * .96, t + at); o.frequency.linearRampToValueAtTime(hz, t + at + .08); o.frequency.linearRampToValueAtTime(hz * .95, t + at + len); g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(v, t + at + .07); g.gain.linearRampToValueAtTime(0, t + at + len); o.connect(g).connect(f); o.start(t + at); o.stop(t + at + len + .02); } this.hoot(); }, 38000 + Math.random() * 70000); },
+  hoot() { this.owl = setTimeout(() => { if (!this.on.night || !audio) return; const t = audio.currentTime + .05, f = audio.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; f.connect(this.on.night.g); for (const [at, hz, len, v] of [[0, 392, .28, .05], [.46, 370, .16, .04], [.68, 370, .16, .04], [1, 349, .62, .055]]) { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.setValueAtTime(hz * .96, t + at); o.frequency.linearRampToValueAtTime(hz, t + at + .08); o.frequency.linearRampToValueAtTime(hz * .95, t + at + len); g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(v, t + at + .07); g.gain.linearRampToValueAtTime(0, t + at + len); o.connect(g).connect(f); o.start(t + at); o.stop(t + at + len + .02); } this.hoot(); }, 38000 + Math.random() * 70000); },
   /** A slow heartbeat under two low notes that almost agree, and wind with nowhere to go. */
   hades(c) {
     return this.loop(c, 16, (put, n, r) => {

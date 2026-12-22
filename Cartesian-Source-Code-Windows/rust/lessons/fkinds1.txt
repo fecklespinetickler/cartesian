@@ -5,7 +5,9 @@
 = With real coefficients the $\pm$ in the formula gives $\pm$ something times $\mathrm{i}$, so complex roots come in conjugate pairs. ~ The sum of the roots should be $-\frac{b}{a}$, a real number.
 = A cubic has three roots and a quartic four. Pairs of complex roots leave a real quadratic factor you can divide by. ~ Multiply your factors back together.
 c1-add ~ Add and subtract ~ Multiply each number by its scalar ;; Collect the real parts ;; Collect the imaginary parts ~ Put brackets round the number you subtract, so both signs change.
+m1-eq ~ Square roots of negatives, and equal complex numbers ~ Take out $\sqrt{-1}=\mathrm{i}$ first ;; A quadratic $z^2=-k$ has two roots, $\pm\sqrt{k}\,\mathrm{i}$ ;; For an equation, match the real parts, then match the imaginary parts ;; Solve the two ordinary equations ~ One complex equation is really two real ones.
 c1-mul ~ Multiply, and powers of $\mathrm{i}$ ~ Expand the four products ;; Replace $\mathrm{i}^2$ by $-1$ ;; For $\mathrm{i}^{15}$, divide 15 by 4 and use the remainder ~ Show the line with $\mathrm{i}^2$ in it. It is where the mark is.
+m1-sq ~ Square roots of a complex number ~ Let $(x+\mathrm{i}y)^2=a+b\mathrm{i}$ and expand ;; Real parts: $x^2-y^2=a$. Imaginary parts: $2xy=b$ ;; Add $x^2+y^2=|w|$ to find $x^2$ quickly ;; The sign of $b$ tells you whether $x$ and $y$ have the same sign ~ There are always two roots, and one is minus the other.
 c1-div ~ Divide ~ Multiply top and bottom by the conjugate of the bottom ;; The bottom becomes $a^2+b^2$ ;; Expand the top ;; Divide both parts ~ The conjugate changes only the sign of the imaginary part.
 c1-conj ~ An equation with $z$ and $z^*$ ~ Write $z=x+y\mathrm{i}$ and $z^*=x-y\mathrm{i}$ ;; Compare real parts, then imaginary parts ;; Solve the two equations ~ You cannot collect $z$ and $z^*$ as if they were the same letter.
 c1-quad ~ Quadratic with complex roots ~ Use the formula or complete the square ;; $\sqrt{-64}=8\mathrm{i}$ ;; Divide both parts by $2a$ ~ Give both roots.
@@ -21,17 +23,22 @@ c1-quar ~ Quartic with one root known ~ Conjugate, then the quadratic factor ;; 
 ar-mod ~ Modulus and argument ~ $|z|=\sqrt{a^2+b^2}$ ;; Find the acute angle $\tan^{-1}\left|\frac{b}{a}\right|$ ;; Use a sketch to turn it into the argument ~ In the second quarter it is $\pi-\alpha$, in the third $-(\pi-\alpha)$.
 ar-form ~ Modulus–argument form ~ Find $r$ ;; Find the exact angle from the sketch ;; Write $r(\cos\theta+\mathrm{i}\sin\theta)$ ~ The middle sign must be $+$. Change a minus into a negative angle.
 ar-prod ~ Multiply and divide in this form ~ Product: multiply the moduli, add the arguments ;; Quotient: divide, subtract ;; Bring the angle into range by adding or taking $2\pi$ ~ Check the range at the end.
+m2-pol ~ From modulus and argument back to $x+\mathrm{i}y$ ~ Real part $r\cos\theta$ ;; Imaginary part $r\sin\theta$ ;; Conjugate: same modulus, argument with the sign changed ;; $zz^*=r^2$ ~ Sketch the angle first, so you know the sign of each part.
 ar-circ ~ A circle locus ~ $|z-a|=r$: centre $a$, radius $r$ ;; Cartesian: $(x-4)^2+(y-3)^2=1$ ;; Greatest $|z|$: distance to the centre plus the radius ~ Take care with signs: $z-(4+3\mathrm{i})$ has its centre at $(4,\,3)$.
 ar-bis ~ Equal distances ~ It is the perpendicular bisector ;; Write $z=x+\mathrm{i}y$, square both sides ;; The squares cancel and leave a line ~ Put the mid-point into your line as a check.
 ar-ray ~ Two arguments ~ Each is a half-line from its point, at that angle ;; Write each as a straight line ;; Solve them together ;; Check the point is on the correct half ~ A half-line does not go backwards from its starting point.
+m2-far ~ Greatest and least $|z|$ on a circle ~ Draw the circle and the line from the origin through its centre ;; Distance from the origin to the centre $d$ ;; Greatest $d+r$, least $|d-r|$ ;; Greatest real part: centre’s $x$ plus the radius ~ $|z-(a+b\mathrm{i})|$ has its centre at $(a, b)$; a plus inside means a minus in the centre.
 ar-area ~ Area of a region ~ Sketch the circle and the half-lines ;; Find the angle between the lines ;; Sector: $\frac{1}{2}r^2\theta$ ;; Add or subtract triangles if needed ~ Angles are measured at the centre here, so it is a true sector.
+m2-reg ~ A region between two circles and two half-lines ~ $r_1\le|z|\le r_2$ is a ring about the origin ;; $0\le\arg z\le\theta$ keeps one slice of it ;; Area $=\frac{1}{2}(r_2^2-r_1^2)\theta$ ~ The angle must be in radians for the area formula.
 # cp1-3
 = A sum of $n$ ones is $n$, and pairing first with last gives $\frac{1}{2}n(n+1)$. Longer sums split into these. ~ Put $n=1$ in. You should get the first term.
 = The formulas for squares and cubes are in the booklet. Splitting the sum and taking out common factors does the rest. ~ Try $n=2$ by adding two terms.
 se-nat ~ Sum of a linear expression ~ Split: $5\sum r-4\sum 1$ ;; $\sum r=\frac{1}{2}n(n+1)$ and $\sum 1=n$ ;; From 7 to 31: sum to 31 minus sum to 6 ~ Subtract the sum to 6, not to 7.
+m3-rng ~ A sum that does not start at 1 ~ Split it into $a\sum r+b\sum1$ ;; Use the formulas for the sum from 1 ;; For a later start, take the sum up to the end and subtract the sum up to one before the start ~ Subtract up to $k-1$, not up to $k$.
 se-sq ~ Sum with $r^2$ ~ Expand $r(r+4)$ ;; Use both standard sums ;; Take out $\frac{1}{6}n(n+1)$ ;; Simplify the last bracket ~ Factorise early. Expanding everything makes it hard to factorise again.
 se-cub ~ Sum with $r^3$ ~ Split into $\sum r^3+5\sum r^2$ ;; Take out $\frac{1}{12}n(n+1)$ ;; Simplify what is left ~ $\sum r^3=\frac{1}{4}n^2(n+1)^2$: one $n(n+1)$ stays inside.
 se-hence ~ From $n+1$ to a multiple of $n$ ~ Sum to $3n$ minus sum to $n$ ;; Replace every $n$ in the formula by $3n$ ;; Take out common factors ~ $2n+1$ becomes $6n+1$, not $3(2n+1)$.
+m3-cub ~ A sum of a cubic, factorised ~ Expand the brackets first ;; Use the formulas for $\sum r^3$, $\sum r^2$ and $\sum r$ ;; Take out $n(n+1)$ and the smallest fraction ;; Simplify what is left in the bracket ~ Do not multiply everything out: the factors are then hard to find again.
 # cp1-4
 = Expanding $a(x-\alpha)(x-\beta)$ and comparing shows the sum and product without solving. ~ For simple equations, solve and compare.
 = Three brackets give three facts: the sum, the sum of pairs, and the product. ~ The signs alternate: $-,\,+,\,-$.
@@ -39,16 +46,21 @@ se-hence ~ From $n+1$ to a multiple of $n$ ~ Sum to $3n$ minus sum to $n$ ;; Rep
 = Any symmetrical expression can be built from the sum, the pairs and the product. ~ Try it with easy numbers for the roots.
 = If $w=3x-2$ then $x=\frac{w+2}{3}$. Putting this in gives the equation the new roots satisfy. ~ The new sum should be 3 times the old one, minus 2 for each root.
 rt-quad ~ Sums of roots of a quadratic ~ $\alpha+\beta=-\frac{b}{a}$, $\alpha\beta=\frac{c}{a}$ ;; $\alpha^2+\beta^2=(\alpha+\beta)^2-2\alpha\beta$ ~ Divide by $a$ first when it is not 1.
+m4-sq ~ Expressions in the roots of a quadratic ~ Write down $\alpha+\beta$ and $\alpha\beta$ ;; $\alpha^2+\beta^2=(\alpha+\beta)^2-2\alpha\beta$ ;; Put fractions over the common denominator $\alpha\beta$ ;; Expand brackets and substitute ~ The sum has a minus sign: $-\frac{b}{a}$.
 rt-cub ~ Sums of roots of a cubic ~ Write $\sum\alpha$, $\sum\alpha\beta$ and $\alpha\beta\gamma$ ;; Squares: $\left(\sum\alpha\right)^2-2\sum\alpha\beta$ ;; Reciprocals: $\frac{\sum\alpha\beta}{\alpha\beta\gamma}$ ~ $\alpha\beta\gamma=-\frac{d}{a}$. The sign is easy to miss.
 rt-quart ~ Sums of roots of a quartic ~ Read off the four facts with alternating signs ;; Squares as for a cubic ~ $\sum\alpha\beta$ has six terms here.
+m4-cb ~ Expressions in the roots of a cubic ~ Write down the three sums with their signs ;; Squares: $(\sum\alpha)^2-2\sum\alpha\beta$ ;; $(1-\alpha)(1-\beta)(1-\gamma)$ is $f(1)$ when the first coefficient is 1 ;; Cubes: put each root into the equation and add the three results ~ In the cubes, the constant is added three times.
 rt-new ~ An equation with new roots ~ Let $w=3x-2$, so $x=\frac{w+2}{3}$ ;; Substitute in the cubic ;; Multiply up and expand ;; Tidy to integers ~ Substituting is quicker than working out three new sums.
+m4-rec ~ Equations with roots multiplied or turned over ~ Let $w$ be the new root and make $x$ the subject ;; Substitute into the old equation ;; Multiply through to clear the fractions ;; Put the powers of $w$ in order ~ For $w=\frac{1}{x}$ the coefficients simply come out in reverse order.
 # cp1-5
 = A thin slice at $x$ is a disc of radius $y$, with volume $\pi y^2\,\delta x$. Adding them all up is an integral. ~ Compare with a cylinder round the shape.
 = Turning about the $y$-axis makes the slices flat, with radius $x$ and thickness $\delta y$. ~ Are your limits values of $y$?
 = A hole is a volume taken away. Each volume is worked out with its own square. ~ $\pi\int(y_1^2-y_2^2)$, never $\pi\int(y_1-y_2)^2$.
 = The model gives a volume in cubic units, and real objects have thickness and rough edges. ~ Is it a sensible size in litres or cm³?
 vo-x ~ About the $x$-axis ~ $V=\pi\int y^2\,dx$ ;; Square the whole of $y$ first ;; Integrate, limits in $x$ ~ $(2x^2+4)^2$ has three terms.
+m5-rt ~ Volume under a curve with a square root ~ $V=\pi\int y^2\,\mathrm{d}x$ ;; Square the whole of $y$, with its middle term ;; Write roots as powers and integrate ;; Use the limits and keep $\pi$ ~ $(\sqrt{x}+a)^2$ has three terms, not two.
 vo-y ~ About the $y$-axis ~ $V=\pi\int x^2\,dy$ ;; Make $x^2$ the subject ;; Limits in $y$ ~ The lower limit is where the curve meets the axis.
+m5-y ~ Volume about the $y$-axis ~ Make $x^2$ the subject ;; $V=\pi\int x^2\,\mathrm{d}y$ ;; Use the $y$-values as limits ;; Integrate with respect to $y$ ~ You need $x^2$, so there is no need to find $x$ itself.
 vo-sub ~ Between a curve and a line ~ Find where they meet ;; Outer squared minus inner squared ;; Or subtract a cone ~ The line’s volume is a cone: $\frac{1}{3}\pi r^2h$ is a good check.
 vo-mod ~ A real object ~ Choose the axis from the wording ;; Integrate ;; Convert units: 1 litre is 1000 cm³ ;; Give one limitation ~ Name something about the object, such as the thickness of the glass.
 # cp1-6
@@ -60,8 +72,11 @@ vo-mod ~ A real object ~ Choose the axis from the wording ;; Integrate ;; Conver
 = A system of equations is one matrix equation. If the determinant is 0 there is no single point, and the planes are arranged in a special way. ~ Put the solution into all three equations.
 ma-mul ~ Combine and multiply ~ Scalars multiply every entry ;; For $\mathbf{AB}$, go along a row and down a column ;; Add the products ~ $\mathbf{AB}$ is not $\mathbf{BA}$. Keep the order.
 ma-det ~ Determinants, and when it is singular ~ 2 by 2: $ad-bc$ ;; 3 by 3: along the top row with signs $+\,-\,+$ ;; Singular: put it equal to 0 ~ Use a row or column with zeros to save work.
+m6-k ~ Values that make a matrix singular ~ Find the determinant in terms of $k$ ;; Put it equal to 0 ;; Solve the quadratic ;; Singular means no inverse: areas are squashed to 0 ~ Watch the signs in $ad-bc$ when an entry is negative.
 ma-inv ~ Invert a 2 by 2 matrix ~ Determinant ;; Swap $a$ and $d$, change the signs of $b$ and $c$ ;; Divide by the determinant ~ Keep the fraction outside.
+m6-eqn ~ Solve a matrix equation $\mathbf{AB}=\mathbf{C}$ ~ Find $\mathbf{A}^{-1}$ ;; Multiply both sides by it on the left ;; $\mathbf{B}=\mathbf{A}^{-1}\mathbf{C}$ ;; Check by multiplying $\mathbf{AB}$ ~ The side matters: $\mathbf{C}\mathbf{A}^{-1}$ is a different matrix.
 ma-inv3 ~ Invert a 3 by 3 matrix ~ Determinant ;; Nine minors ;; Alternate signs ;; Transpose ;; Divide ~ Show the matrix of minors. It has its own marks.
+m6-adj ~ Use a given product to find an inverse ~ Multiply $\mathbf{AB}$ and spot $k\mathbf{I}$ ;; So $\mathbf{A}^{-1}=\frac{1}{k}\mathbf{B}$ ;; For equations, multiply the right-hand side by $\mathbf{A}^{-1}$ ;; Read off $x$, $y$ and $z$ ~ “Hence” means there is no need for minors and cofactors.
 ma-sys ~ Solve three equations ~ Write $\mathbf{M}\mathbf{x}=\mathbf{b}$ ;; $\mathbf{x}=\mathbf{M}^{-1}\mathbf{b}$ ;; Multiply ~ The inverse goes in front.
 ma-geo ~ How three planes are arranged ~ Show $\det=0$ ;; Remove one letter from two pairs ;; Same equation twice: they meet in a line (a sheaf). A contradiction: a prism ~ First check whether any two planes are parallel.
 # cp1-7
@@ -76,15 +91,21 @@ tr-inv ~ Invariant lines ~ Take a point $(x,\,mx)$ ;; Its image must satisfy $Y=
 tr-rot ~ Write a rotation matrix ~ $\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}$ ;; Clockwise: use $-\theta$ ;; Exact values ~ The minus is at the top right for anticlockwise.
 tr-area ~ Area scale factor ~ Determinant ;; New area = old area × its size ~ A negative determinant means a flip, but area is positive.
 tr-comp ~ One after another ~ Write each matrix ;; The first goes on the right ;; Multiply ;; Name the result if asked ~ Read “followed by” carefully.
+m7-seq ~ Two reflections one after the other ~ Write the matrix of each reflection from the images of $(1, 0)$ and $(0, 1)$ ;; The second transformation goes on the left ;; Multiply ;; Two reflections always make a rotation ~ Read the product from right to left.
 tr-3d ~ Three dimensions ~ Reflection in $y=0$ changes the sign of $y$ ;; Rotation about an axis keeps that coordinate ;; Multiply for the image ~ The plane $y=0$ contains the $x$- and $z$-axes.
+m7-pln ~ Reflections in three dimensions ~ See which coordinate changes sign ;; That coordinate equal to 0 is the mirror ;; Determinant $-1$ for a reflection ;; Multiplying by $k$ multiplies volumes by $k^3$ ~ Volume uses the size of the determinant, with no sign.
 tr-back ~ Find the original point ~ $\mathbf{x}=\mathbf{M}^{-1}\mathbf{x}'$ ;; Or solve two equations ~ Both ways earn full marks.
+m7-pre ~ Go back from an image to the point ~ Multiply the image by $\mathbf{M}^{-1}$ ;; Areas under $\mathbf{M}$ are multiplied by $|\det\mathbf{M}|$ ;; Areas under the inverse are divided by it ~ Check your point by multiplying it by $\mathbf{M}$.
 # cp1-8
 = If the first domino falls and each one knocks over the next, they all fall. ~ Test your formula with $n=2$ too.
 = If 5 divides $f(k)$ and divides the change $f(k+1)-f(k)$, it must divide $f(k+1)$. ~ Work out $f(1)$ and $f(2)$.
 = $\mathbf{M}^{k+1}=\mathbf{M}^k\mathbf{M}$, so one multiplication moves you along one step. ~ Your final matrix should be the formula with $k+1$ in place of $k$.
 in-ser ~ Prove a sum ~ $n=1$: both sides ;; Assume true for $n=k$ ;; Add the $(k+1)$th term ;; Factorise to the formula with $k+1$ ;; Conclusion ~ Write the target line first so you know where you are going. The conclusion needs all four parts: $n=1$, if $k$ then $k+1$, so all $n$.
+m8-ser ~ Induction for a sum ~ Show it is true for $n=1$, working out both sides ;; Assume it for $n=k$ ;; Add term number $k+1$ to both sides and factorise ;; Show it is the formula with $k+1$ in place of $n$ ;; Write the conclusion in full ~ Write down the target line first, so you know what you are aiming for.
 in-div ~ Prove divisibility ~ $f(1)$ ;; Assume $f(k)$ is divisible ;; Find $f(k+1)-f(k)$ and replace $6^k$ using $f(k)$ ;; Show the factor ;; Conclusion ~ Every term must visibly have the factor.
+m8-div ~ Induction for divisibility ~ Check $f(1)$ ;; Assume $f(k)$ is a multiple ;; Write $f(k+1)$ in terms of $f(k)$ ;; Every part is now a multiple ;; Conclude ~ Replace the power using $f(k)$, so the assumption is really used.
 in-mat ~ Prove a matrix power ~ $n=1$ ;; Assume for $k$ ;; Multiply $\mathbf{M}^k$ by $\mathbf{M}$ ;; Simplify each entry ;; Conclusion ~ Show the unsimplified product before you tidy it.
+m8-mat ~ Induction for powers of a matrix ~ Check $n=1$ ;; Assume the result for $\mathbf{M}^k$ ;; $\mathbf{M}^{k+1}=\mathbf{M}^k\mathbf{M}$: multiply out ;; Match it to the formula with $k+1$ ~ Show every entry of the product, not only the one that changes.
 # cp1-9
 = Start at a known point and add any multiple of the direction. $\lambda$ says how far along you are. ~ Put $\lambda=0$ and $\lambda=1$ in.
 = The normal is at right angles to everything in the plane, so $\mathbf{r}\cdot\mathbf{n}$ is the same for every point. ~ Put the known point in.
@@ -93,8 +114,11 @@ in-mat ~ Prove a matrix power ~ $n=1$ ;; Assume for $k$ ;; Multiply $\mathbf{M}^
 = A common point must fit both equations, all three coordinates of it. ~ Check the third coordinate.
 = The shortest way is always at right angles. ~ The dot product of your two vectors should be 0.
 ve-line ~ Line through two points ~ $\overrightarrow{AB}=\mathbf{b}-\mathbf{a}$ ;; $\mathbf{r}=\mathbf{a}+\lambda\overrightarrow{AB}$ ;; Use the known coordinate to find $\lambda$ ;; Find the others ~ Write “$\mathbf{r}=$”. Without it a mark is lost.
+m9-on ~ Points on a line in three dimensions ~ Put the point equal to the line’s position vector ;; Find $\lambda$ from one coordinate and check the others ;; Use it for the unknown coordinate ;; Distance: Pythagoras on the difference ~ All three coordinates must give the same $\lambda$.
 ve-plane ~ Equation of a plane ~ $d=\mathbf{a}\cdot\mathbf{n}$ ;; Cartesian: the parts of $\mathbf{n}$ are the coefficients ;; Substitute the point for $k$ ~ The normal gives the left side; the point gives the right.
+m9-pl ~ The equation of a plane from its normal ~ The normal gives the coefficients of $x$, $y$ and $z$ ;; Substitute the known point to find $d$ ;; A point is in the plane if it fits the equation ;; Distance from the origin: $\frac{|d|}{|\mathbf{n}|}$ ~ Divide by the length of the normal, or the distance is wrong.
 ve-ang ~ Angles between lines and planes ~ Two lines: directions ;; Two planes: normals ;; Line and plane: $\sin\theta=\frac{|\mathbf{b}\cdot\mathbf{n}|}{|\mathbf{b}||\mathbf{n}|}$ ~ Use $\sin$ for a line with a plane, $\cos$ for the others.
+m9-prp ~ Perpendicular vectors and angles ~ Perpendicular: scalar product 0 ;; Otherwise $\cos\theta=\frac{\mathbf{a}\cdot\mathbf{b}}{|\mathbf{a}||\mathbf{b}|}$ ;; A negative scalar product means an obtuse angle ~ Keep the negative sign when you use $\cos^{-1}$.
 ve-meet ~ Where two lines meet ~ Put the coordinates equal ;; Solve two for $\lambda$ and $\mu$ ;; Check the third ;; Substitute ~ If the third fails and they are not parallel, they are skew.
 ve-int ~ Line meets a plane ~ Write $x$, $y$, $z$ with $\lambda$ ;; Substitute in the plane ;; Solve for $\lambda$ ;; Point ~ Give the point, not $\lambda$.
 ve-dpl ~ Point to a plane ~ $\frac{|n_1\alpha+n_2\beta+n_3\gamma+d|}{\sqrt{n_1^2+n_2^2+n_3^2}}$ ;; Bring $d$ to the left side first ~ The formula needs the plane as $\ldots+d=0$.
@@ -108,11 +132,14 @@ ve-dln ~ Point to a line ~ General point $Q$ on the line ;; $\overrightarrow{PQ}
 = An angle can have any multiple of $2\pi$ added, and dividing by $n$ makes those different: $n$ roots, evenly spread. ~ They should add to 0.
 = Multiplying by $e^{\frac{2\pi\mathrm{i}}{n}}$ turns to the next corner. ~ Every corner is the same distance from the centre.
 d-exp ~ Exponential form ~ Multiply: moduli multiply, arguments add ;; Divide: divide, subtract ;; Adjust by $2\pi$ into range ~ Common denominators for the angles.
+n1-div ~ Divide and take powers in exponential form ~ Divide the moduli, subtract the arguments ;; For a power, raise the modulus and multiply the argument ;; Bring the argument into $-\pi<\theta\le\pi$ by adding or subtracting $2\pi$ ~ The modulus is raised to the power, not multiplied by it.
 d-dm ~ A high power ~ Modulus and argument ;; $r^n$ and $n\theta$ ;; Take off multiples of $2\pi$ ;; Back to $x+\mathrm{i}y$ ~ $(\sqrt{2})^9=16\sqrt{2}$.
+n1-frc ~ De Moivre in a fraction ~ Write each bracket as a power of $\cos\theta+\mathrm{i}\sin\theta$ ;; Top minus bottom for the powers ;; Use de Moivre on the result ;; The modulus is 1 ~ $(\cos2\theta+\mathrm{i}\sin2\theta)^5$ has argument $10\theta$.
 d-trig ~ $\cos n\theta$ in powers ~ Expand $(c+\mathrm{i}s)^4$ ;; Take the real part ;; Replace $s^2$ by $1-c^2$ ~ Imaginary part for $\sin n\theta$.
 d-pow ~ Powers in multiple angles ~ $z+\frac{1}{z}=2\cos\theta$, $z^n+\frac{1}{z^n}=2\cos n\theta$ ;; Expand and pair the terms ;; Divide by $2^5$ ~ For $\sin$, use $z-\frac{1}{z}=2\mathrm{i}\sin\theta$.
 d-sum ~ Series $C+\mathrm{i}S$ ~ Combine into $e^{\mathrm{i}n\theta}$ ;; Sum to infinity $\frac{1}{1-re^{\mathrm{i}\theta}}$ ;; Multiply by the conjugate of the bottom ;; Take the real or imaginary part ~ The conjugate changes $e^{\mathrm{i}\theta}$ to $e^{-\mathrm{i}\theta}$.
 d-root ~ $n$th roots ~ Write the right side as $re^{\mathrm{i}(\theta+2k\pi)}$ ;; Take the $n$th root of $r$, divide the angle ;; $k$ values to stay in range ~ Give exactly $n$ roots.
+n1-unt ~ Roots of unity ~ The $n$ roots add to 0 ;; Use $\omega^n=1$ to cut down powers ;; Expand brackets and replace the sum of the roots ;; The roots are $\frac{2\pi}{n}$ apart on the unit circle ~ For powers, find the remainder on dividing by $n$.
 d-poly ~ Regular polygons ~ Multiply by $\mathrm{i}$ for a quarter turn, or $e^{\frac{2\pi\mathrm{i}}{n}}$ ;; Area: $n$ triangles $\frac{1}{2}r^2\sin\frac{2\pi}{n}$ ~ If the centre is not 0, subtract it, turn, then add it back.
 # cp2-2
 = When each term is a difference, the middle of the sum cancels in pairs. ~ Put $n=1$ into your answer.
@@ -120,9 +147,11 @@ d-poly ~ Regular polygons ~ Multiply by $\mathrm{i}$ for a quarter turn, or $e^{
 = Matching every derivative at 0 makes a polynomial that copies the function there. ~ Compare values at $x=0.1$.
 = A series can be built from known ones by replacing $x$ or by multiplying. ~ Is the first term right at $x=0$?
 s-diff ~ Method of differences ~ Partial fractions if not given ;; Write the first few and last few terms ;; Cross out ;; Combine what is left ;; Infinity: the end terms go to 0 ~ Show enough terms to see the cancelling: at least two at each end.
+n2-inf ~ Method of differences, and the infinite sum ~ Split into partial fractions ;; Write out the first terms and the last ones ;; Cross out what cancels ;; For infinity, let the last term tend to 0 ~ Show at least the first two terms and the last one, or marks are lost.
 s-high ~ Derivatives at zero ~ Differentiate twice ;; Put $x=0$ ;; Divide by $n!$ ~ The coefficient is $\frac{f''(0)}{2!}$, not $f''(0)$.
 s-mac ~ Combine standard series ~ Take them from the booklet ;; Replace $x$ by $3x$ with brackets ;; Add ;; Valid range from the booklet ~ $\sin$, $\cos$ and $e^x$ are valid for all $x$.
 s-comp ~ Product or function of a function ~ Expand each as far as needed ;; Multiply, dropping high powers ;; Collect ~ Go one power further than you think, then discard.
+n2-prd ~ Maclaurin series for a product ~ Write each standard series far enough ;; Multiply, keeping only terms up to the power asked for ;; The coefficient of $x$ is $f'(0)$ ;; The coefficient of $x^2$ is $\frac{f''(0)}{2}$ ~ Two different pairs can give the same power; collect them all.
 # cp2-3
 = “To infinity” means a limit: integrate up to $t$, then see what happens as $t$ grows. ~ Does the function shrink fast enough?
 = The mean value is the height of a rectangle with the same area. ~ It must lie between the least and greatest values.
@@ -130,9 +159,12 @@ s-comp ~ Product or function of a function ~ Expand each as far as needed ;; Mul
 = Those derivatives, read backwards, are new standard integrals. ~ Differentiate your answer.
 = A factor $x^2+a^2$ cannot be split, so its top may need both $Bx$ and $C$. ~ Check with $x=1$.
 k-imp ~ Improper integrals ~ Replace $\infty$ by $t$ ;; Integrate and substitute ;; Let $t\to\infty$ ;; Say converges or diverges ~ Write the limit. Putting $\infty$ in as a number loses a mark.
+n3-inf ~ Integrals to infinity ~ Replace $\infty$ with $t$ ;; Integrate and use the limits ;; Let $t\to\infty$ ;; If the answer has no limit, the integral diverges ~ $\frac{1}{x}$ gives $\ln x$, which grows without end.
 k-mean ~ Mean value ~ $\frac{1}{b-a}\int_a^bf(x)\,dx$ ;; Adding 4 to $f$ adds 4 to the mean ;; Multiplying multiplies it ~ $b-a$ is $4-(-2)=6$.
+n3-mnf ~ Mean value of a function ~ $\frac{1}{b-a}\int_a^bf(x)\,\mathrm{d}x$ ;; For $kf(x)+c$, multiply the mean by $k$ and add $c$ ~ Divide by the width of the interval, not by the upper limit.
 k-dinv ~ Differentiate inverse trig ~ Standard result with the chain rule ;; $\arctan 5x\to\frac{5}{1+25x^2}$ ~ Square the 5 as well.
 k-iinv ~ Integrate to inverse trig ~ Take out a factor to make $x^2+a^2$ or $a^2-x^2$ ;; Use the booklet’s form ~ For $25+4x^2$, take out 4 first: $a=\frac{5}{2}$.
+n3-sqr ~ Complete the square, then arctan ~ Write the bottom as $(x+p)^2+a^2$ ;; $\frac{1}{a}\arctan\left(\frac{x+p}{a}\right)$ ;; Use the limits in radians ;; For infinite limits, arctan tends to $\pm\frac{\pi}{2}$ ~ Do not forget the $\frac{1}{a}$ in front.
 k-pf ~ Partial fractions with a quadratic ~ $A$ from the root ;; Compare for $B$ and $C$ ;; Split $\frac{Bx+C}{x^2+4}$ into a log and an $\arctan$ ~ $\frac{Bx}{x^2+4}\to\frac{B}{2}\ln(x^2+4)$.
 # cp2-4
 = Still discs of radius $y$, but now the squares need trig identities or exponentials. ~ Is the volume positive and sensible?
@@ -140,7 +172,9 @@ k-pf ~ Partial fractions with a quadratic ~ $A$ from the root ;; Compare for $B$
 = With a parameter, change $dx$ into $\frac{dx}{dt}\,dt$. ~ Limits in $t$.
 = Compare the model’s volume with the real one and say why they differ. ~ Units.
 w-x ~ About the $x$-axis ~ $\pi\int y^2\,dx$ ;; $\sec^2x\to\tan x$; $\sin^2$ and $\cos^2$ by double angles ;; Exact limits ~ Square the number too: $4^2=16$.
+n4-exp ~ Volume with an exponential ~ Square $y$: $(e^x+a)^2=e^{2x}+2ae^x+a^2$ ;; Integrate each term ;; Use $e^{\ln k}=k$ ;; Multiply by $\pi$ ~ $e^{2\ln k}=k^2$, not $2k$.
 w-y ~ About the $y$-axis ~ $x=e^{3y}$ ;; $x^2=e^{6y}$ ;; Integrate with $y$ limits ~ Squaring doubles the power.
+n4-ln ~ Volume about the $y$-axis with a logarithm ~ Make $x$ the subject: an exponential ;; Square it ;; Integrate with respect to $y$ ;; Use the $y$ limits ~ $(e^{ky})^2=e^{2ky}$.
 w-par ~ Parametric volume ~ $\pi\int y^2\frac{dx}{dt}\,dt$ ;; Change the limits to $t$ ;; Integrate ~ Forgetting $\frac{dx}{dt}$ is the usual loss.
 w-mod ~ In context ~ Integrate ;; Multiply by density if a mass is wanted ;; Comment ~ State the units with the answer.
 # cp2-5
@@ -149,8 +183,10 @@ w-mod ~ In context ~ Integrate ;; Multiply by density if a mass is wanted ;; Com
 = A thin slice is nearly a triangle of area $\frac{1}{2}r^2\,\delta\theta$. ~ Compare with a circle of similar size.
 = Horizontal tangent: $y$ stops changing. Vertical: $x$ stops changing. ~ Does it look right on the sketch?
 po-cart ~ Change to Cartesian ~ Multiply by $r$ if it helps ;; Replace $r\cos\theta$, $r\sin\theta$, $r^2$ ;; Tidy, perhaps complete the square ~ $r=10\sin\theta$ is a circle.
+n5-crv ~ Recognise a polar equation ~ Use $x=r\cos\theta$, $y=r\sin\theta$ and $r^2=x^2+y^2$ ;; Multiply by $r$ or by $\cos\theta$ if it helps ;; Compare with a circle or a line ~ $r=a\cos\theta$ is a circle through the pole, not centred at it.
 po-sk ~ Recognise a curve ~ $r=a$: circle. $\theta=\alpha$: half-line ;; $a(1+\cos\theta)$: cardioid ;; $a\cos n\theta$: petals ;; Test an angle ~ $p+q\cos\theta$ has a dimple if $q<p<2q$.
 po-area ~ Area ~ $\frac{1}{2}\int r^2\,d\theta$ ;; Expand the square ;; $\cos^2\theta=\frac{1}{2}(1+\cos 2\theta)$ ;; Limits ~ For the overlap of two curves, find where they meet and split it.
+n5-car ~ Shape and area of $r=a+b\cos\theta$ ~ Greatest and least at $\cos\theta=\pm1$ ;; Compare $a$ with $b$ and $2b$ for the shape ;; Area $=\frac{1}{2}\int r^2\,\mathrm{d}\theta$ ;; Use $\cos^2\theta=\frac{1}{2}(1+\cos2\theta)$ ~ The $\cos\theta$ terms integrate to 0 over a full turn, but the $\cos^2\theta$ term does not.
 po-tan ~ Tangents parallel or perpendicular ~ Parallel to the initial line: $\frac{d}{d\theta}(r\sin\theta)=0$ ;; Perpendicular: $\frac{d}{d\theta}(r\cos\theta)=0$ ;; Solve, then find $r$ ~ Leave out the pole if told to.
 # cp2-6
 = $\cosh$ and $\sinh$ are the even and odd halves of $e^x$. They behave much like $\cos$ and $\sin$, with some signs changed. ~ $\cosh x\ge 1$ always.
@@ -159,18 +195,26 @@ po-tan ~ Tangents parallel or perpendicular ~ Parallel to the initial line: $\fr
 = Differentiating the exponentials gives $\cosh\to\sinh$ and $\sinh\to\cosh$, with no minus signs. ~ Check the sign: there are none for these two.
 = Squares need double-angle formulas, and roots such as $\sqrt{x^2+a^2}$ give inverse hyperbolics. ~ Differentiate back.
 h-def ~ Exact values ~ $\cosh x=\frac{e^x+e^{-x}}{2}$ ;; $e^{\ln 5}=5$, $e^{-\ln 5}=\frac{1}{5}$ ~ Write the definition first.
+n6-giv ~ All the others from one hyperbolic value ~ $\cosh^2x-\sinh^2x=1$ ;; $\cosh x$ is always positive ;; $\tanh x=\frac{\sinh x}{\cosh x}$ ;; $e^x=\cosh x+\sinh x$ ;; $\sinh2x=2\sinh x\cosh x$ ~ The identity has a minus where $\cos^2x+\sin^2x$ has a plus.
 h-inv ~ Inverses as logs ~ Booklet: $\operatorname{artanh}x=\frac{1}{2}\ln\frac{1+x}{1-x}$ ;; Substitute and simplify ~ $\frac{1}{2}\ln 9=\ln 3$.
+n6-lnf ~ Inverse functions as logarithms ~ $\operatorname{arsinh}x=\ln\left(x+\sqrt{x^2+1}\right)$ ;; $\operatorname{arcosh}x=\ln\left(x+\sqrt{x^2-1}\right)$ ;; $\operatorname{artanh}x=\frac{1}{2}\ln\frac{1+x}{1-x}$ ;; Simplify inside the logarithm ~ $\cosh x=k$ has two solutions, plus and minus.
 h-eq ~ Solve an equation ~ Change to exponentials, or use an identity ;; Multiply by $e^x$ ;; Quadratic in $e^x$ ;; Take $\ln$ ~ Reject negative values of $e^x$.
+n6-eqn ~ Equations with cosh and sinh ~ Replace with exponentials ;; Multiply by $2e^x$ ;; Solve the quadratic in $e^x$ ;; Take logarithms of the positive roots ~ $e^x$ cannot be negative, so throw those roots away with a reason.
 h-dif ~ Differentiate ~ $\operatorname{arsinh}x\to\frac{1}{\sqrt{1+x^2}}$ ;; Chain rule ~ $(5x)^2=25x^2$.
+n6-min ~ Stationary point of a hyperbolic curve ~ Differentiate: no sign changes ;; Put it equal to 0 for $\tanh x$ ;; Use the logarithm form ;; Substitute with exponentials for the value ~ $\frac{\mathrm{d}}{\mathrm{d}x}\cosh x=+\sinh x$, unlike cos.
 h-int ~ Integrate ~ $\sinh^2x=\frac{1}{2}(\cosh 2x-1)$ ;; Integrate each part ;; $+c$ ~ The sign differs from the trig version.
+n6-int ~ Integrals that give hyperbolic functions ~ $\int\cosh x\,\mathrm{d}x=\sinh x+c$ ;; $\int\frac{1}{\sqrt{x^2+a^2}}\,\mathrm{d}x=\operatorname{arsinh}\frac{x}{a}+c$ ;; Use the limits, then the logarithm form ~ There is no $\frac{1}{a}$ in front here, unlike the arctan one.
 # cp2-7
 = Multiplying by the integrating factor makes the left side one product’s derivative. ~ Differentiate $y\times$ the factor to check.
 = Try $y=e^{mx}$. It works when $m$ solves a quadratic, and the kind of roots decides the form. ~ Two constants, always.
 = The full answer is the general solution of the “$=0$” equation plus any one solution of the real one. ~ Put the particular integral into the equation.
 = Two constants need two facts. ~ Check both conditions.
 e-int ~ Integrating factor ~ Write as $\frac{dy}{dx}+Py=Q$ ;; Factor $e^{\int P\,dx}$ ;; Integrate $Q\times$ factor ;; Divide, including the $c$ ~ $e^{3\ln x}=x^3$.
+n7-if ~ The integrating factor, step by step ~ Write it as $\frac{\mathrm{d}y}{\mathrm{d}x}+Py=Q$ ;; Factor $e^{\int P\,\mathrm{d}x}$ ;; The left becomes the derivative of (factor × $y$) ;; Integrate, then divide by the factor ;; Use the condition for $c$ ~ Divide the constant by the factor as well.
 e-hom ~ Second order, equal to 0 ~ Auxiliary equation ;; Two real: $Ae^{mx}+Be^{nx}$ ;; Equal: $(A+Bx)e^{mx}$ ;; Complex: $e^{px}(A\cos qx+B\sin qx)$ ~ Write “$y=$”.
+n7-typ ~ Three kinds of roots ~ Write the auxiliary equation ;; Discriminant positive: $Ae^{px}+Be^{qx}$ ;; Zero: $(A+Bx)e^{px}$ ;; Negative: $e^{px}(A\cos qx+B\sin qx)$ ;; The sign of $p$ tells you whether it dies away ~ A repeated root needs the extra $x$.
 e-part ~ With a right-hand side ~ Complementary function ;; Try the same type of function as the right side ;; Differentiate twice, compare ;; Add them ~ If your try is already in the complementary function, multiply it by $x$.
+n7-pi ~ Find a particular integral ~ Try the same form as the right-hand side ;; Differentiate it twice ;; Substitute and compare coefficients ;; If it is already in the complementary function, multiply by $x$ ~ For a line, include both $px$ and $q$, even when one term is missing.
 e-bc ~ Boundary conditions ~ General solution first ;; Use $y$ at $x=0$ ;; Differentiate, use the gradient ;; Solve for both ~ Find the constants last, after the particular integral.
 # cp2-8
 = Rate in minus rate out. The rate out depends on how concentrated it is now. ~ Do the units come to grams per minute?
@@ -178,9 +222,13 @@ e-bc ~ Boundary conditions ~ General solution first ;; Use $y$ at $x=0$ ;; Diffe
 = Damping adds a force against the motion. The roots tell whether it still swings. ~ Light: complex roots. Critical: equal. Heavy: real and different.
 = Two quantities that feed each other: remove one to get a second-order equation in the other. ~ Put $t=0$ into both answers.
 q-mix ~ Tank and mixture ~ In: concentration × flow ;; Out: $\frac{x}{V}\times$ flow ;; Integrating factor ;; Starting value ~ If the flows differ, the volume changes with time.
+n8-vel ~ Falling with resistance ~ Separate the variables or use an integrating factor ;; Use $v=0$ at $t=0$ ;; Terminal velocity: put $\frac{\mathrm{d}v}{\mathrm{d}t}=0$ ;; Solve for a time with logarithms ~ The velocity gets closer to the limit but never reaches it.
 q-shm ~ Simple harmonic motion ~ $\omega$ from the equation ;; Period $\frac{2\pi}{\omega}$ ;; Greatest speed $a\omega$ ;; $v^2=\omega^2(a^2-x^2)$ ~ $\omega^2=25$, so $\omega=5$.
+n8-shm ~ Simple harmonic motion from rest ~ $\omega^2$ is the number in front of $x$ ;; Released from rest at the end: $x=a\cos\omega t$ ;; Period $\frac{2\pi}{\omega}$ ;; Greatest speed $a\omega$ ;; $v^2=\omega^2(a^2-x^2)$ ~ Take the square root before you use $\omega$.
 q-damp ~ Damped motion ~ Auxiliary equation and its discriminant ;; Name the damping ;; Solve ;; Comment for large $t$ ~ With a driving force, add a particular integral.
+n8-dmp ~ Which kind of damping? ~ Find the discriminant of the auxiliary equation ;; Positive: heavy. Zero: critical. Negative: light ;; Only light damping oscillates ;; For critical damping solve $b^2=4ac$ ~ Compare $b^2$ with $4ac$, not with $ac$.
 q-coup ~ Coupled equations ~ Make $y$ the subject of the first ;; Differentiate it ;; Substitute in the second ;; Solve, then find $y$ from the first ~ Do not bring in new constants for $y$.
+n8-cpl ~ Two linked equations ~ Make $y$ the subject of the first equation ;; Differentiate it for $\frac{\mathrm{d}y}{\mathrm{d}t}$ ;; Substitute both into the second equation ;; Solve the second-order equation in $x$ ~ $p$ is minus the trace and $q$ is the determinant: a quick check.
 # fp1-1
 = $\mathbf{a}\times\mathbf{b}$ is at right angles to both, with size $|\mathbf{a}||\mathbf{b}|\sin\theta$. ~ Dot it with each: both should be 0.
 = That size is the area of a parallelogram; half is a triangle. ~ Compare with half the product of the sides.
@@ -190,6 +238,7 @@ q-coup ~ Coupled equations ~ Make $y$ the subject of the first ;; Differentiate 
 x-cross ~ Work out a vector product ~ Determinant with $\mathbf{i}$, $\mathbf{j}$, $\mathbf{k}$ on top ;; Minus on the middle one ;; Reversing the order changes the sign ~ The middle sign is the usual slip.
 x-area ~ Area of a triangle ~ Two sides from the same corner ;; Cross them ;; Half the magnitude ~ Quadrilaterals: split, or use the diagonals.
 x-vol ~ Volumes ~ Parallelepiped: $|\mathbf{a}\cdot(\mathbf{b}\times\mathbf{c})|$ ;; Tetrahedron: a sixth of it ;; Use vectors from one corner ~ Subtract position vectors first if the corner is not $O$.
+v1-k ~ Coplanar vectors and a volume ~ Find $\mathbf{a}\times\mathbf{b}$ ;; Coplanar means $(\mathbf{a}\times\mathbf{b})\cdot\mathbf{c}=0$ ;; Solve for the unknown ;; Otherwise the size is the volume of the parallelepiped ~ Reversing the order of a vector product changes its sign.
 x-line ~ Line in product form ~ $\mathbf{c}=\mathbf{a}\times\mathbf{b}$ ;; Direction cosines: each part over $|\mathbf{b}|$ ;; Angle from $\cos^{-1}$ ~ Keep the order $\mathbf{r}\times\mathbf{b}$.
 # fp1-2
 = A parameter gives each point of a curve one letter, so points, tangents and chords are easy to write. ~ Remove $t$ and you should get the equation.
@@ -199,6 +248,7 @@ x-line ~ Line in product form ~ $\mathbf{c}=\mathbf{a}\times\mathbf{b}$ ;; Direc
 = A locus is found by writing $x$ and $y$ of the moving point and removing the parameter. ~ Try one position.
 y-par ~ Parabola facts ~ $4a$ is the coefficient ;; Focus, directrix ;; $P(at^2,\,2at)$ ;; $PS$ = distance to the directrix = $x+a$ ~ That last fact saves using the distance formula.
 y-rec ~ Rectangular hyperbola ~ $\frac{dy}{dx}=-\frac{c^2}{x^2}$ ;; Normal gradient ;; Substitute the normal into $xy=c^2$ ;; Use the known root to find the other ~ The product of the roots gives the second point quickly.
+v2-rec ~ A chord of a rectangular hyperbola ~ Multiply the coordinates to find $xy=c^2$ ;; Gradient of the chord $-\frac{1}{pq}$ ;; Let $q\to p$ for the tangent ;; Mid-point: average the coordinates ~ Cancel $(p-q)$ carefully: it leaves a minus sign.
 y-tan ~ Tangent to a parabola ~ $2y\frac{dy}{dx}=4a$ ;; Line ;; Directrix: put $x=-a$ ~ Differentiate implicitly to keep the sign right.
 y-loc ~ Locus of a mid-point ~ $P(at^2,\,2at)$ and $S(a,\,0)$ ;; Mid-point $X$ and $Y$ ;; Make $t$ the subject of one, substitute ~ Finish with an equation in $x$ and $y$ only.
 # fp1-3
@@ -210,6 +260,7 @@ y-loc ~ Locus of a mid-point ~ $P(at^2,\,2at)$ and $S(a,\,0)$ ;; Mid-point $X$ a
 = Write the moving point with its parameter and remove the parameter with an identity. ~ Test $\theta=0$.
 z-ell ~ Ellipse facts ~ $b^2=a^2(1-e^2)$ ;; Focus $(ae,\,0)$ ;; $PS+PS'=2a$ ~ $a$ is the larger here.
 z-hyp ~ Hyperbola facts ~ $b^2=a^2(e^2-1)$ ;; Directrix $x=\frac{a}{e}$ ;; Asymptotes $y=\pm\frac{b}{a}x$ ~ The minus sign in the equation tells you it is a hyperbola.
+v3-foc ~ Eccentricity, foci and directrices ~ A plus sign is an ellipse, a minus sign a hyperbola ;; Ellipse $b^2=a^2(1-e^2)$; hyperbola $b^2=a^2(e^2-1)$ ;; Foci $(\pm ae, 0)$ ;; Directrices $x=\pm\frac{a}{e}$ ~ An ellipse has $e<1$ and a hyperbola $e>1$: check yours.
 z-tan ~ Tangent to an ellipse ~ Point from $\cos\theta$, $\sin\theta$ ;; Gradient $-\frac{b\cos\theta}{a\sin\theta}$ ;; Line ;; Intercepts for the triangle ~ The tangent is $\frac{x\cos\theta}{a}+\frac{y\sin\theta}{b}=1$.
 z-thy ~ Tangent and normal to a hyperbola ~ Implicit differentiation ;; Gradient $\frac{b^2x}{a^2y}$ ;; Normal: negative reciprocal ;; Put $x=0$ ~ Keep fractions exact.
 # fp1-4
@@ -217,6 +268,7 @@ z-thy ~ Tangent and normal to a hyperbola ~ Implicit differentiation ;; Gradient
 = Where one graph is below another is the answer; asymptotes break it up. ~ Test values either side of each asymptote.
 = $|A|<B$ depends on where the graphs cross; draw both sides. ~ Discard crossings that do not lie on the drawn part.
 i-frac ~ Inequality with a fraction ~ Multiply by $(x+2)^2$ ;; Bring to one side, factorise ;; Critical values, including $x=-2$ ;; Sketch the cubic ~ Do not expand: take out $(x+2)$.
+v4-quo ~ A quadratic over a line ~ Critical values: top $=0$ and bottom $=0$ ;; Put all three on a number line ;; Test one value in each interval ;; Write the intervals that fit ~ The value that makes the bottom 0 is never included.
 i-two ~ Fractions on both sides ~ Multiply by both squares, or subtract into one fraction ;; Critical values: roots and asymptotes ;; Sign of each region ~ The values that make a bottom 0 are never included.
 i-mod ~ Modulus inequality ~ Solve $x^2-20=x$ and $-(x^2-20)=x$ ;; Sketch both graphs ;; Keep the crossings that are real ;; Read off ~ The right side must be positive for $|\ldots|<x$.
 # fp1-5
@@ -225,6 +277,7 @@ i-mod ~ Modulus inequality ~ Solve $x^2-20=x$ and $-(x^2-20)=x$ ;; Sketch both g
 = $a\cos\theta+b\sin\theta=c$ becomes a quadratic in $t$. ~ Check $\theta=180°$ separately, since $t$ has no value there.
 = A periodic model can be solved the same way. ~ Is the time in the interval?
 t-val ~ Values from $t$ ~ $\sin\theta=\frac{2t}{1+t^2}$ ;; $\cos\theta=\frac{1-t^2}{1+t^2}$ ;; $\tan\theta=\frac{2t}{1-t^2}$ ~ A negative cosine means the angle is obtuse.
+v5-tfm ~ Exact values from $t$ ~ $\sin\theta=\frac{2t}{1+t^2}$ ;; $\cos\theta=\frac{1-t^2}{1+t^2}$ ;; Substitute the fraction and simplify ;; Combine for the last part ~ $t$ is the tangent of half the angle, not of the angle.
 t-id ~ Simplify or prove ~ Replace each function ;; One fraction ;; Cancel ~ Start from the harder side.
 t-eq ~ Solve an equation ~ Substitute and multiply by $1+t^2$ ;; Quadratic in $t$ ;; $\frac{\theta}{2}=\tan^{-1}t$ ;; Double ~ Halve the interval for $\frac{\theta}{2}$.
 # fp1-6
@@ -232,6 +285,7 @@ t-eq ~ Solve an equation ~ Substitute and multiply by $1+t^2$ ;; Quadratic in $t
 = Near the point, the lowest powers win, so a limit is the ratio of those. ~ Try $x=0.01$.
 = The equation gives $y''$ at the start; differentiating it gives $y'''$, and so on. ~ The first two terms are the given conditions.
 ta-ser ~ Series about a point ~ Derivatives at $a$ ;; Divide by $n!$ ;; Put the value in as $(x-a)$ ~ For $f(2.1)$, $(x-2)=0.1$.
+v6-tay ~ A Taylor series about a point ~ $f(a)+f'(a)(x-a)+\frac{f''(a)}{2!}(x-a)^2+\ldots$ ;; Work out each derivative at $a$ ;; To estimate, use the small difference $x-a$ ~ Divide the second derivative by 2.
 ta-lim ~ Limit by series ~ Expand far enough that something is left ;; Cancel the common power ;; Let $x\to 0$ ~ Keep “lim” until the end.
 ta-de ~ Series solution ~ Find $y''(0)$ from the equation ;; Differentiate the equation, with the product rule ;; $y'''(0)$ ;; Build the series ~ $x\frac{dy}{dx}$ gives two terms.
 # fp1-7
@@ -240,6 +294,7 @@ ta-de ~ Series solution ~ Find $y''(0)$ from the equation ;; Differentiate the e
 = $t=\tan\frac{x}{2}$ turns any fraction of $\sin$ and $\cos$ into a fraction in $t$. ~ $dx=\frac{2}{1+t^2}\,dt$.
 m-leib ~ $n$th derivative of a product ~ Let $u=x^2$, which stops after two ;; $\sum\binom{n}{r}u^{(r)}v^{(n-r)}$ ;; Factor out $e^{-x}$ ~ Each derivative of $e^{-x}$ changes sign.
 m-hop ~ L’Hospital’s rule ~ Show it is $\frac{0}{0}$ ;; Differentiate the top and the bottom separately ;; Substitute ~ This is not the quotient rule.
+v7-lhp ~ L’Hospital’s rule, once or twice ~ Check that the form is $\frac{0}{0}$ ;; Differentiate the top and the bottom separately ;; Try the limit again ;; Repeat if it is still $\frac{0}{0}$ ~ This is not the quotient rule: the two are never mixed.
 m-wei ~ Weierstrass substitution ~ Replace $\cos x$ and $dx$ ;; Change limits ;; Simplify: the $1+t^2$ cancels ;; $\arctan$ or a log ~ Change the limits, so you never go back to $x$.
 # fp1-8
 = Follow the gradient for a small step, then look again. Midpoint uses the gradient in the middle, which is better. ~ A smaller $h$ should be closer.
@@ -249,11 +304,13 @@ n-eul ~ Euler’s method ~ $y_1=y_0+hf(x_0,\,y_0)$ ;; Then again with $x_1$, $y_
 n-mid ~ Midpoint method ~ One Euler step for $y_1$ ;; $y_2=y_0+2hf(x_1,\,y_1)$ ~ It goes from $y_0$, not from $y_1$.
 n-sec ~ Second order ~ $y_{n+1}=2y_n-y_{n-1}+h^2f$ ;; Use the known two values ;; Repeat ~ $h^2=0.01$ when $h=0.1$.
 n-simp ~ Simpson’s rule ~ $\frac{h}{3}\left(\text{ends}+4\times\text{odd}+2\times\text{even}\right)$ ~ Number the values from 0.
+v8-sim ~ Simpson’s rule with four strips ~ $h$ is the width of a strip ;; List the five values of $y$ ;; $\frac{h}{3}$[ends + 4 × odd + 2 × even] ;; Keep full accuracy until the end ~ The number of strips must be even.
 # fp1-9
 = A good substitution turns an equation you cannot solve into one you can. ~ No old letter should be left.
 = $x=e^u$ turns $x^2y''$ and $xy'$ into constant coefficients. ~ Check by putting your $y$ back in.
 = The model’s equation is reduced in the same way, then the answer goes back into the context. ~ Units and long-term behaviour.
 r-one ~ First order by substitution ~ Differentiate the substitution ;; Replace $y$ and $\frac{dy}{dx}$ ;; Integrating factor or separate ;; Go back to $y$ ~ In a “show that”, write the chain rule line.
+v9-vy ~ The substitution $y=vx$ ~ $\frac{\mathrm{d}y}{\mathrm{d}x}=v+x\frac{\mathrm{d}v}{\mathrm{d}x}$ ;; Replace $\frac{y}{x}$ by $v$ ;; Separate and integrate ;; Go back to $y$ and use the condition ~ Use the product rule, since $v$ changes with $x$.
 r-two ~ Second order with $x=e^u$ ~ $x\frac{dy}{dx}=\frac{dy}{du}$ ;; $x^2\frac{d^2y}{dx^2}=\frac{d^2y}{du^2}-\frac{dy}{du}$ ;; Auxiliary equation ;; $e^{mu}=x^m$ ~ The extra $-\frac{dy}{du}$ changes the middle coefficient.
 # fp2-1
 = Every whole number is a multiple of the divisor plus a remainder smaller than it. ~ $0\le r<b$.
@@ -268,7 +325,9 @@ u-mod ~ Remainders ~ Reduce first, then multiply ;; For powers, look for one tha
 u-dig ~ Divisibility and missing digits ~ 9: digit sum ;; 11: alternating sum ;; Solve for the digit from 0 to 9 ~ The alternating sum may be 0, 11 or $-11$.
 u-cong ~ Solve a congruence ~ Find the inverse ;; Multiply both sides ;; Number of solutions: the common factor $d$ if it divides the right side, otherwise none ~ 2 divides 10 and 14 but not 9, so there are none.
 u-fer ~ Fermat’s little theorem ~ $9^{18}\equiv 1\pmod{19}$ ;; Divide the power by 18 ;; Work out the small power left ~ Say why it applies: 19 is prime and does not divide 9.
+x1-inv ~ Inverses and large powers, modulo a prime ~ Inverse: work backwards through the Euclidean algorithm, or search ;; Multiply by it to solve the congruence ;; Fermat: $a^{p-1}\equiv1$ ;; Divide the power by $p-1$ and use the remainder ~ The power is reduced modulo $p-1$, not modulo $p$.
 u-comb ~ Counting ~ Choices for each place ;; Multiply ;; Conditions first, for example the last digit even ~ Deal with a 0 in front separately.
+x1-cnt ~ Order matters, or not? ~ Order matters: $\frac{n!}{(n-r)!}$ ;; Order does not: $\binom{n}{r}$ ;; Choose from each group and multiply ;; “At least one”: all minus none ~ Ask whether swapping two people makes a different result.
 # fp2-2
 = Four rules make a group: closed, associative, an identity, and an inverse for each. ~ Show all four when asked to prove it.
 = In a Cayley table every element appears once in each row and column. ~ That finds a missing entry.
@@ -276,6 +335,7 @@ u-comb ~ Counting ~ Choices for each place ;; Multiply ;; Conditions first, for 
 = Two groups are isomorphic if they have the same structure with different names. ~ Compare the orders of the elements.
 g-ax ~ Check the axioms ~ Identity: solve $a\ast e=a$ ;; Inverse: solve $a\ast b=e$ ;; Associative: work out both sides in full ~ The identity here is $-3$, not 0.
 g-cay ~ Use a Cayley table ~ Work out the entry, or use “once in each row” ;; The identity’s row copies the heading ;; Inverses: look for the identity ~ Symmetrical about the diagonal means commutative.
+x2-zn ~ The numbers $0$ to $n-1$ under addition ~ The identity is 0 ;; The inverse of $a$ is $n-a$ ;; Order: add $a$ until you return to 0 ;; A generator has no factor in common with $n$ ~ By Lagrange, every order must divide $n$.
 g-ord ~ Orders and cyclic groups ~ Work out powers until the identity ;; Cyclic if some element has the order of the whole group ~ The identity has order 1, so do not count it.
 g-sub ~ Subgroups ~ Generate from an element ;; Lagrange: the order must divide ;; List the factors ~ Say “by Lagrange’s theorem”.
 g-iso ~ Isomorphic or not ~ List the orders of the elements in each ;; Same lists suggest yes: give the matching ;; Different lists prove no ~ There are two groups of order 4: cyclic and Klein.
@@ -286,6 +346,7 @@ g-iso ~ Isomorphic or not ~ List the orders of the elements in each ;; Same list
 = Regions made with both kinds are treated one condition at a time. ~ Solid or dashed edges.
 = Find $z$ in terms of $w$, then use what is known about $z$. ~ Send one point through.
 l-apo ~ Circle of Apollonius ~ Put $z=x+\mathrm{i}y$, square both sides ;; Remember to square the 2 ;; Complete the squares ~ $|\ldots|^2=4|\ldots|^2$.
+x3-apo ~ Points with distances in a fixed ratio ~ Put $z=x+\mathrm{i}y$ and square both sides ;; Remember to square the multiplier ;; Collect the terms and complete the square ;; Read off the centre and the radius ~ With a multiplier of 1 it is a straight line instead.
 l-arc ~ Arc of a circle ~ Chord between the two points ;; Angle at the centre is twice the angle on the arc ;; Trig for the radius and centre ~ The arc is one side only, without its ends.
 l-map ~ Transform a locus ~ Make $z$ the subject ;; Use the condition on $z$ ;; Write $w=u+\mathrm{i}v$ ;; Tidy to a circle or line ~ For $x=2$: $z+z^*=4$ is a neat way in.
 # fp2-4
@@ -295,6 +356,7 @@ l-map ~ Transform a locus ~ Make $z$ the subject ;; Use the condition on $z$ ;; 
 = Assume the formula for $k$ and use the rule once to reach $k+1$. ~ The first value.
 j-form ~ Form a recurrence relation ~ Losing 10% is multiplying by $0.9$ ;; Then add ;; Work out terms ;; Long term: $u=0.9u+80$ ~ Read whether the count is before or after adding.
 j-one ~ First order ~ Constant solution: $c=5c+12$ ;; $u_n=A\times 5^n+c$ ;; Use $u_0$ for $A$ ~ Find $A$ after adding the constant.
+x4-one ~ First-order recurrence relation ~ Constant solution: put $u_{n+1}=u_n=p$ ;; General solution $u_n=c\,a^n+p$ ;; Use the first term for $c$ ;; Check with $u_1$ ~ Use $u_0$ with $n=0$, so $a^0=1$.
 j-two ~ Second order ~ $m^2-7m+12=0$ ;; $u_n=A\times 3^n+B\times 4^n$ ;; Two equations ~ Equal roots: $(A+Bn)m^n$.
 j-ind ~ Prove a closed form ~ $n=1$ ;; Assume $u_k$ ;; $u_{k+1}=5u_k+16$ ;; Simplify to the formula ;; Conclusion ~ Substitute the assumption before you simplify.
 # fp2-5
@@ -304,13 +366,16 @@ j-ind ~ Prove a closed form ~ $n=1$ ;; Assume $u_k$ ;; $u_{k+1}=5u_k+16$ ;; Simp
 a-eig ~ 2 by 2 eigenvalues and vectors ~ $\det(\mathbf{A}-\lambda\mathbf{I})=0$ ;; Solve ;; Put each $\lambda$ back for the vector ~ The eigenvalues add to $a+d$.
 a-eig3 ~ 3 by 3 ~ Expand along the row or column with zeros ;; Use the known eigenvalue ;; Solve for the vector ~ Any multiple of an eigenvector is allowed.
 a-diag ~ Diagonalise ~ Eigenvalues and vectors ;; Symmetric: make them unit vectors ;; Columns of $\mathbf{P}$ in the same order as in $\mathbf{D}$ ~ For a symmetric matrix $\mathbf{P}^{-1}=\mathbf{P}^T$.
+x5-dia ~ Eigenvalues from given eigenvectors ~ Multiply the matrix by the vector ;; The result is a multiple of it: that is the eigenvalue ;; $\mathbf{P}$ has the eigenvectors as columns ;; $\mathbf{D}$ has the eigenvalues in the same order ;; Determinant $=$ product of eigenvalues ~ The sum of the eigenvalues must equal the trace.
 a-cay ~ Cayley–Hamilton ~ Characteristic equation ;; Replace $\lambda$ by $\mathbf{A}$, and the number by a multiple of $\mathbf{I}$ ;; Multiply by $\mathbf{A}$ and replace $\mathbf{A}^2$ ~ Do not forget the $\mathbf{I}$.
 # fp2-6
 = A reduction formula steps a hard integral down to an easy one. ~ Work out $I_0$ or $I_1$ directly.
 = A tiny piece of curve is the hypotenuse of $dx$ and $dy$. ~ It must be longer than the straight line between the ends.
 = Each tiny piece sweeps out a band of length $2\pi y$. ~ Compare with a cylinder.
 b-red ~ Reduction formula ~ Split off a part: $\tan^2x=\sec^2x-1$ ;; Or integrate by parts ;; Recognise $I_{n-2}$ ;; Use it down to a known one ~ Show where $I_{n-2}$ appears.
+x6-red ~ Use a reduction formula ~ Find the lowest integral directly ;; Apply the formula one step at a time ;; Multiply the fractions ;; Even powers end with $\frac{\pi}{2}$, odd powers with 1 ~ Check whether you should stop at $I_0$ or $I_1$.
 b-arc ~ Arc length ~ $\int\sqrt{\left(\frac{dx}{dt}\right)^2+\left(\frac{dy}{dt}\right)^2}\,dt$ ;; Factorise under the root ;; It should become a perfect square ~ Take care that the root is positive on the interval.
+x6-arc ~ The length of a hanging cable ~ Differentiate to get sinh ;; $1+\sinh^2u=\cosh^2u$, so the root disappears ;; Integrate cosh ;; Use $e^{\ln k}=k$ ~ $\sinh(\ln k)=\frac{1}{2}\left(k-\frac{1}{k}\right)$.
 b-sur ~ Surface area ~ $2\pi\int y\sqrt{\ldots}\,dt$ ;; Reuse the arc length root ;; Integrate ~ About the $x$-axis use $y$ as the radius.
 # fs1-1
 = The expected value is the long-run average: each value weighted by its probability. ~ It must be between the least and greatest values.
@@ -318,6 +383,7 @@ b-sur ~ Surface area ~ $2\pi\int y\sqrt{\ldots}\,dt$ ;; Reuse the arc length roo
 = Multiplying stretches the spread by the square; adding does not change it. ~ The variance has no minus signs.
 = Unknown probabilities need two facts: they add to 1, and the mean. ~ Each must be from 0 to 1.
 f-ev ~ Mean and variance from a table ~ $\sum xP$ ;; $\sum x^2P$ ;; Subtract the mean squared ~ Square the value, not the probability.
+y1-ev ~ A probability table with a missing value ~ Probabilities add to 1 ;; $E(X)=\sum xP(X=x)$ ;; $\mathrm{Var}(X)=E(X^2)-E(X)^2$ ;; $\mathrm{Var}(aX+b)=a^2\mathrm{Var}(X)$ ~ Subtract the square of the mean, not the mean.
 f-cod ~ Functions of $X$ ~ $E(aX+b)=aE(X)+b$ ;; $\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X)$ ;; $E(X^2)=\operatorname{Var}(X)+E(X)^2$ ~ $(-4)^2=16$.
 f-sol ~ Unknown probabilities ~ Sum is 1 ;; $E(X)$ gives the second equation ;; Solve, then the variance ~ State both equations before solving.
 # fs1-2
@@ -328,6 +394,7 @@ f-sol ~ Unknown probabilities ~ Sum is 1 ;; $E(X)$ gives the second equation ;; 
 = $np$ is the average number of successes, and $np(1-p)$ is a little less. ~ The variance must be smaller than the mean.
 = Many trials with a tiny chance look like random events at a rate $np$. ~ $n$ large, $p$ small.
 f-poi ~ Poisson probabilities ~ $P(X=r)=\frac{e^{-\lambda}\lambda^r}{r!}$ ;; At most: CD ;; $P(X>6)=1-P(X\le 6)$ ;; Between: subtract $P(X\le 1)$ ~ Watch the end that is not included.
+y2-two ~ Change the time, change the mean ~ Multiply the rate by the length of time ;; Exactly $k$: $\frac{e^{-\lambda}\lambda^k}{k!}$ ;; More than $k$: $1-P(X\le k)$ ;; At least one: $1-e^{-\lambda}$ ~ Work out the new mean before you do anything else.
 f-pmod ~ Poisson in context ~ Scale $\lambda$ to the time ;; Name the distribution ;; Find the probability ;; Conditions in context ~ State them: singly, independently, at a constant average rate.
 f-padd ~ Add two counts ~ $X+Y\sim\operatorname{Po}(6.5)$ ;; Scale for the time ;; Probability ~ Say that they are independent.
 f-bmv ~ Binomial mean and variance ~ $np$ and $np(1-p)$ ;; Divide variance by mean for $1-p$ ;; Then $n$ ~ $n$ must be a whole number.
@@ -340,6 +407,7 @@ f-papp ~ Poisson for binomial ~ Reason: $n$ large and $p$ small ;; $\lambda=np$ 
 f-geo ~ Geometric probabilities ~ $P(X=n)=p(1-p)^{n-1}$ ;; More than $n$: $(1-p)^n$ ~ “More than 5” means the first five all fail.
 f-gmv ~ Mean and variance ~ $\frac{1}{p}$ and $\frac{1-p}{p^2}$ ;; From a variance: quadratic in $p$ ~ Reject $p$ outside 0 to 1.
 f-nb ~ Negative binomial ~ $\binom{n-1}{r-1}p^r(1-p)^{n-r}$ ;; At most $n$: use a binomial for at least $r$ successes in $n$ ~ $\binom{8}{4}$ for the fifth on the ninth.
+y3-wai ~ Waiting for a win ~ First win in game $k$: $(1-p)^{k-1}p$ ;; After game $k$: $(1-p)^k$ ;; Win number $r$ in game $n$: $\binom{n-1}{r-1}p^r(1-p)^{n-r}$ ;; Mean wait $\frac{1}{p}$ ~ The last game must be a win, so only $n-1$ games are arranged.
 f-nbm ~ Find $r$ and $p$ ~ $\frac{r}{p}=9$ and $\frac{r(1-p)}{p^2}=18$ ;; Divide ;; Solve ~ Dividing gives $\frac{1-p}{p}$.
 # fs1-4
 = Suppose the old average still holds. Is the new count too surprising? ~ Compare with the mean to see which tail.
@@ -347,12 +415,14 @@ f-nbm ~ Find $r$ and $p$ ~ $\frac{r}{p}=9$ and $\frac{r(1-p)}{p^2}=18$ ;; Divide
 = A long wait suggests a smaller probability of success. ~ Large $X$ means small $p$.
 = The critical region is found from $(1-p)^{c-1}$. ~ The tail is on the opposite side to what you expect.
 f-hpo ~ Test a Poisson mean ~ $H_0:\lambda=8$ ;; $P(X\ge 10)$ ;; Compare ;; Conclude in context ~ Scale $\lambda$ if the time is different.
+y4-poi ~ Has the mean of a Poisson changed? ~ State both hypotheses using $\lambda$ ;; Find the probability of the result or anything more extreme ;; Compare with the level ;; Conclude in context, without certainty ~ For $P(X\ge k)$ use $1-P(X\le k-1)$.
 f-hcr ~ Critical region for Poisson ~ Try $P(X\ge c)$ ;; First under 5% ;; Actual level is that probability ~ Show the values either side.
 f-hgeo ~ Test with a geometric ~ $H_1:p<0.15$ ;; $P(X\ge 14)=0.85^{13}$ ;; Compare ;; Critical region from logs ~ Power is 13, not 14.
 # fs1-5
 = The mean of a large sample is nearly normal whatever the population looks like. ~ $n$ large.
 = Use the distribution’s own mean and variance, then divide the variance by $n$. ~ Standard error gets smaller.
 f-clt ~ Sample mean ~ $\bar{X}\approx N\left(\mu,\,\frac{\sigma^2}{n}\right)$ ;; Probability ~ Say why it is needed: the population is not normal.
+y5-clt ~ The mean of a large sample ~ Mean $\mu$, variance $\frac{\sigma^2}{n}$ ;; Approximately normal when $n$ is large ;; Use the standard deviation $\frac{\sigma}{\sqrt{n}}$ ~ The theorem is about the sample mean; the population keeps its own shape.
 f-clx ~ From another distribution ~ $np$ and $np(1-p)$, or $\lambda$ ;; Divide the variance by 80 ;; Normal ~ Two different $n$: one for the binomial, one for the sample.
 # fs1-6
 = Compare what happened with what the model expects. Big gaps add up to a big statistic. ~ The expected values add to the total.
@@ -363,6 +433,7 @@ f-clx ~ From another distribution ~ $np$ and $np(1-p)$, or $\lambda$ ;; Divide t
 = The same steps with geometric probabilities. ~ The last class is “or more”.
 f-chi ~ Goodness of fit ~ Expected values ;; $\sum\frac{(O-E)^2}{E}$ ;; Critical value ;; Conclude in context ~ $H_0$ says the model fits.
 f-dof ~ Degrees of freedom ~ Classes after combining ;; Minus 1 ;; Minus 1 for each estimated parameter ~ Combine when an expected value is below 5.
+y6-dof ~ Is the spinner fair? ~ Expected frequency: total ÷ number of sections ;; $\sum\frac{(O-E)^2}{E}$ ;; Degrees of freedom: sections minus 1 ;; Compare with the critical value ~ Divide by the expected value, not by the observed one.
 f-fit ~ Fit a distribution ~ Estimate the parameter ;; Probabilities × total ;; Last class by subtraction ;; Combine small ones ~ Use “5 or more” for the last.
 f-con ~ Contingency table ~ Expected values ;; Statistic ;; $(r-1)(c-1)$ ;; Conclude about association ~ $H_0$: no association, in context.
 # fs1-7
@@ -373,12 +444,14 @@ f-con ~ Contingency table ~ Expected values ;; Statistic ;; $(r-1)(c-1)$ ;; Conc
 f-pgf ~ Find $k$ and probabilities ~ $G(1)=1$ ;; Expand and read the coefficient ;; $E(X)=G'(1)$ ~ $P(X=0)=G(0)$.
 f-pgs ~ Standard functions ~ Geometric: $\frac{pt}{1-(1-p)t}$ ;; $aX+b$: $t^bG(t^a)$ ;; Sum: multiply ~ $2X+3$ gives $t^3G(t^2)$.
 f-pgm ~ Mean and variance ~ $G'(1)$ ;; $G''(1)+G'(1)-\left(G'(1)\right)^2$ ~ $G''(1)$ is $E(X(X-1))$, not $E(X^2)$.
+y7-pgf ~ Everything from a generating function ~ $G(1)=1$ gives $k$ ;; $P(X=r)$ is the coefficient of $t^r$ ;; $E(X)=G'(1)$ ;; $\mathrm{Var}(X)=G''(1)+G'(1)-G'(1)^2$ ~ Include $k$ in every coefficient.
 # fs1-8
 = Type I: reject something true. Type II: keep something false. Making one rarer makes the other more common. ~ They are probabilities under different assumptions.
 = The critical value comes from $H_0$; then use the true mean to see how often you miss. ~ Draw both curves.
 = The size is the chance of a Type I error; the power is the chance of spotting a real change. ~ Power = 1 − Type II.
 = Power depends on the true value, so it is a function. ~ At the old value it equals the size.
 f-err ~ Type I and II for a count ~ Type I: critical region under $H_0$ ;; Type II: not in the region, under the true value ~ Use the new $p$ for Type II.
+y8-err ~ Two types of error, and power ~ Type I: the chance of the critical region when $H_0$ is true ;; Type II: the chance of missing it when the other value is true ;; Power $=1-$ P(Type II) ~ Use the true value of $p$ for the second one, not the one in $H_0$.
 f-nor ~ With a normal mean ~ $c=\mu_0+1.6449\frac{\sigma}{\sqrt{n}}$ ;; Type II: $P(\bar{X}<c)$ with the true mean ~ Use the standard error.
 f-pow ~ Power function ~ $P(\text{in the region})$ in terms of $p$ ;; $P(0)+P(1)$ ;; Substitute ;; Size at $p=0.4$ ~ Factorise out $(1-p)^{12}$.
 # fs2-1
@@ -386,12 +459,14 @@ f-pow ~ Power function ~ $P(\text{in the region})$ in terms of $p$ ;; $P(0)+P(1)
 = A residual is actual minus predicted. A pattern in them says a line is not right. ~ They add to 0.
 o-reg ~ Find the line ~ $S_{xx}=\sum x^2-\frac{(\sum x)^2}{n}$ ;; $b=\frac{S_{xy}}{S_{xx}}$ ;; $a=\bar{y}-b\bar{x}$ ;; Predict ~ Keep $b$ unrounded for $a$.
 o-res ~ Residuals and RSS ~ Actual − predicted ;; $\text{RSS}=S_{yy}-\frac{S_{xy}^2}{S_{xx}}$ ;; Smaller is better ~ Comment on whether they look random.
+w1-rss ~ Regression line and residuals ~ $b=\frac{S_{xy}}{S_{xx}}$ ;; $a=\overline{y}-b\overline{x}$ ;; RSS $=S_{yy}-\frac{(S_{xy})^2}{S_{xx}}$ ;; Residual: observed minus predicted ~ A point below the line has a negative residual.
 # fs2-2
 = $r$ measures how close to a line, and coding does not change it. ~ Between $-1$ and 1.
 = Spearman’s looks only at order, so a curve that always goes up still scores 1. ~ Both lists use the ranks 1 to $n$.
 = Even with no real link, a sample gives some correlation. The table says how much is surprising. ~ Compare sizes.
 o-pmc ~ Product moment ~ $\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}}$ ;; Coding: the same $r$ ~ A negative multiplier in one code changes the sign.
 o-spe ~ Spearman’s ~ Rank both ;; $d$ and $d^2$ ;; $1-\frac{6\sum d^2}{n(n^2-1)}$ ~ With tied ranks, use the product moment formula on the ranks.
+w2-spr ~ Do two judges agree? ~ Find the difference of ranks for each item ;; Square and add ;; $r_s=1-\frac{6\sum d^2}{n(n^2-1)}$ ;; Near 1 they agree, near $-1$ they disagree ~ Subtract from 1 at the end; it is easily forgotten.
 o-hyp ~ Test for zero correlation ~ $H_0:\rho=0$ ;; One or two tails ;; Critical value for $n$ ;; Conclude ~ Use $\rho_s$ for ranks. The product moment test needs a normal population.
 # fs2-3
 = For a continuous variable, probability is area, so one exact value has probability 0. ~ The whole area is 1.
@@ -403,12 +478,14 @@ o-hyp ~ Test for zero correlation ~ $H_0:\rho=0$ ;; One or two tails ;; Critical
 o-pdf ~ Density function ~ Integrate to 1 for $k$ ;; Integrate for the probability ~ $P(X>1)$: limits 1 to 3.
 o-cdf ~ Distribution function ~ $F$ at the value ;; Differentiate for $f$ ;; Going back: integrate from the lowest value ~ Give every part, with 0 and 1.
 o-mean ~ Mean and variance ~ $\int xf(x)\,dx$ ;; $\int x^2f(x)\,dx$ ;; Subtract ~ Multiply by $x$ before you integrate.
+w3-pdf ~ A density with an unknown constant ~ Total area is 1: find $k$ ;; Probability is the area over the interval ;; $E(X)=\int xf(x)\,\mathrm{d}x$ ;; Median: area $\frac{1}{2}$ up to $m$ ~ Multiply by $x$ before integrating for the mean.
 o-med ~ Median, quartiles, skewness ~ $F(m)=0.5$ ;; $F=0.25$ and $0.75$ ;; Mean < median: negative skew ~ Choose the root in the range.
 o-uni ~ Continuous uniform ~ Mean $\frac{a+b}{2}$, variance $\frac{(b-a)^2}{12}$ ;; Probability = length ÷ total ~ Set up the waiting time as $U[0,\,10]$.
 # fs2-4
 = Independent normal variables add to a normal one. Means add with their signs, variances always add. ~ The variance is never smaller than either part.
 o-com ~ $aX+bY$ ~ Mean: $2\times 17-14$ ;; Variance: $2^2\times 9+4$ ;; Probability ;; For $X>Y$, use $X-Y>0$ ~ Variances add even for a difference.
 o-sum ~ Several items together ~ 10 bolts: mean × 10, variance × 10 ;; Add the tray ;; Probability ~ Ten different bolts is $10\sigma^2$; ten times one bolt is $100\sigma^2$.
+w4-com ~ Differences and totals of normal variables ~ Means: subtract for a difference ;; Variances always add ;; $P(A>B)=P(A-B>0)$ ;; Three separate people: three variances added ~ $A_1+A_2+A_3$ has variance $3\sigma^2$, but $3A$ has $9\sigma^2$.
 # fs2-5
 = An unbiased estimate is right on average. Dividing by $n-1$ makes up for using the sample’s own mean. ~ $s^2$ is a little larger than the variance.
 = If the sample mean is usually near the true one, the true one is usually near the sample mean. ~ The sample mean is in the middle.
@@ -416,6 +493,7 @@ o-sum ~ Several items together ~ 10 bolts: mean × 10, variance × 10 ;; Add the
 = With large samples, $s^2$ can stand in for $\sigma^2$. ~ Say so.
 o-est ~ Unbiased estimates ~ $\bar{x}$ ;; $s^2=\frac{1}{n-1}\left(\sum x^2-n\bar{x}^2\right)$ ;; Standard error $\frac{s}{\sqrt{n}}$ ~ Divide by $n-1$, not $n$.
 o-ci ~ Confidence interval ~ $\bar{x}\pm z\frac{\sigma}{\sqrt{n}}$ ;; 95%: 1.96 ;; Width gives $n$: round up ~ “95% of such intervals contain $\mu$” is the meaning.
+w5-ci ~ An interval, and the sample size it needs ~ $\overline{x}\pm z\frac{\sigma}{\sqrt{n}}$ ;; Width $=2z\frac{\sigma}{\sqrt{n}}$ ;; Make $n$ the subject and round up ~ Width is the whole interval, so remember the 2.
 o-dif ~ Difference of two means ~ Hypotheses ;; $\sqrt{\frac{s_1^2}{n_1}+\frac{s_2^2}{n_2}}$ ;; $z$ ;; Compare, conclude ~ Say that the central limit theorem lets you use the normal.
 # fs2-6
 = $\frac{(n-1)s^2}{\sigma^2}$ follows a chi-squared distribution, which is not symmetrical. ~ The estimate is not in the middle.
@@ -431,5 +509,6 @@ o-fte ~ $F$-test ~ Larger ÷ smaller ;; Degrees of freedom $n-1$ each ;; Two-tai
 = Pairs remove the differences between people: work with one list of differences. ~ $n$ is the number of pairs.
 = Two samples share one variance, so pool them. ~ The pooled value lies between the two.
 o-tci ~ Interval or test with $t$ ~ $\bar{x}\pm t\frac{s}{\sqrt{n}}$ ;; Test: $\frac{\bar{x}-\mu}{s/\sqrt{n}}$ ;; Compare with $t_{n-1}$ ~ State that the population is normal.
+w7-tst ~ A one-sample $t$-test ~ Variance unknown and sample small: use $t$ ;; $t=\frac{\overline{x}-\mu}{s/\sqrt{n}}$ ;; $n-1$ degrees of freedom ;; Compare with the critical value ~ You are given the variance: take the root first.
 o-tpa ~ Paired $t$-test ~ Differences ;; Their mean and $s$ ;; $t=\frac{\bar{d}}{s/\sqrt{n}}$ ;; $n-1$ ~ Say which way round you subtract, and match $H_1$.
 o-tpo ~ Pooled $t$-test ~ $s_p^2=\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}$ ;; $s_p\sqrt{\frac{1}{n_1}+\frac{1}{n_2}}$ ;; $t$ with $n_1+n_2-2$ ~ Assumes equal variances: say so.

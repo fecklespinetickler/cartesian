@@ -5,6 +5,9 @@
 //!   the idea ~ a step ;; another step ~ what to watch out for
 //! and in lessons/*kinds*.txt, for each section in order and then for each question type:
 //!   = why it works ~ how to check an answer
+//! and in lessons/*deep*.txt, for each section in order:
+//!   more about it ~ a question ~ a line of working => the reason for it ;; another ~ a slip ;; another ~ what the exam asks
+//! and for each question type, in the kinds files:
 //!   type ~ what it looks like ~ a step ;; another step ~ where the marks go or get lost
 use crate::course::*;
 use crate::json::J;
@@ -21,10 +24,18 @@ const TEXT: [&str; 2] = [include_str!("../lessons/further1.txt"), include_str!("
 const GUIDE: [&str; 2] = [include_str!("../lessons/kinds1.txt"), include_str!("../lessons/kinds2.txt")];
 #[cfg(feature = "fm")]
 const GUIDE: [&str; 2] = [include_str!("../lessons/fkinds1.txt"), include_str!("../lessons/fkinds2.txt")];
+#[cfg(not(feature = "fm"))]
+const DEEP: [&str; 2] = [include_str!("../lessons/deep1.txt"), include_str!("../lessons/deep2.txt")];
+#[cfg(feature = "fm")]
+const DEEP: [&str; 2] = [include_str!("../lessons/fdeep1.txt"), include_str!("../lessons/fdeep2.txt")];
 /// XP for learning a topic, the first time.
 const XP: f64 = 20.0;
 
-pub struct Topic { pub idea: &'static str, pub steps: Vec<&'static str>, pub watch: &'static str, pub why: &'static str, pub check: &'static str }
+#[derive(Default)]
+pub struct Topic { pub idea: &'static str, pub steps: Vec<&'static str>, pub watch: &'static str, pub why: &'static str, pub check: &'static str, pub deep: Deep }
+/// The longer explanation: more about the idea, an example with a reason for each line, common slips and what the exam asks.
+#[derive(Default)]
+pub struct Deep { pub more: &'static str, pub ask: &'static str, pub lines: Vec<(&'static str, &'static str)>, pub slips: Vec<&'static str>, pub exam: &'static str }
 /// How to recognise and answer one kind of question.
 pub struct Kind { pub look: &'static str, pub steps: Vec<&'static str>, pub watch: &'static str }
 #[derive(Default)]
@@ -43,10 +54,15 @@ pub fn lessons() -> &'static HashMap<&'static str, Lesson> {
         for l in lines(&TEXT) {
             if let Some(id) = l.strip_prefix("# ") { at = id.trim(); m.entry(at).or_default(); continue; }
             let x = m.entry(at).or_default(); if let Some(h) = l.strip_prefix("! ") { x.hook = h; continue; }
-            let mut f = l.split(" ~ "); x.topics.push(Topic { idea: f.next().unwrap_or(""), steps: steps(f.next().unwrap_or("")), watch: f.next().unwrap_or(""), why: "", check: "" });
+            let mut f = l.split(" ~ "); x.topics.push(Topic { idea: f.next().unwrap_or(""), steps: steps(f.next().unwrap_or("")), watch: f.next().unwrap_or(""), ..Topic::default() });
         }
         let mut n = 0;
         for l in lines(&GUIDE) { if let Some(id) = l.strip_prefix("# ") { at = id.trim(); n = 0; } else if let Some(w) = l.strip_prefix("= ") { if let Some(t) = m.get_mut(at).and_then(|x| x.topics.get_mut(n)) { (t.why, t.check) = w.split_once(" ~ ").unwrap_or((w, "")); } n += 1; } }
+        for l in lines(&DEEP) {
+            if let Some(id) = l.strip_prefix("# ") { at = id.trim(); n = 0; continue; }
+            let mut f = l.split(" ~ "); let d = Deep { more: f.next().unwrap_or(""), ask: f.next().unwrap_or(""), lines: steps(f.next().unwrap_or("")).into_iter().map(|s| s.split_once(" => ").unwrap_or((s, ""))).collect(), slips: steps(f.next().unwrap_or("")), exam: f.next().unwrap_or("") };
+            if let Some(t) = m.get_mut(at).and_then(|x| x.topics.get_mut(n)) { t.deep = d; } n += 1;
+        }
         m
     })
 }
@@ -73,7 +89,7 @@ impl App {
     /// One topic's walkthrough.
     pub fn lesson(&self, c: &'static Ch, sec: usize) -> J {
         let sec = sec.clamp(1, c.secs.len()); let l = &lessons()[c.id]; let t = &l.topics[sec - 1];
-        obj! { "id" => c.id, "n" => c.n(), "ch" => c.title(), "book" => c.book().name, "hook" => rich(l.hook), "sec" => sec, "name" => c.secs[sec - 1].0, "idea" => rich(t.idea), "steps" => t.steps.iter().map(|s| rich(s)).collect::<Vec<_>>(), "watch" => rich(t.watch), "why" => rich(t.why), "check" => rich(t.check), "notes" => c.notes.iter().map(|x| rich(x)).collect::<Vec<_>>(), "done" => self.learned(c.id, sec),
+        obj! { "id" => c.id, "n" => c.n(), "ch" => c.title(), "book" => c.book().name, "hook" => rich(l.hook), "sec" => sec, "name" => c.secs[sec - 1].0, "idea" => rich(t.idea), "steps" => t.steps.iter().map(|s| rich(s)).collect::<Vec<_>>(), "watch" => rich(t.watch), "why" => rich(t.why), "check" => rich(t.check), "more" => rich(t.deep.more), "ask" => rich(t.deep.ask), "lines" => t.deep.lines.iter().map(|(a, b)| J::from(vec![J::from(rich(a)), J::from(rich(b))])).collect::<Vec<_>>(), "slips" => t.deep.slips.iter().map(|s| rich(s)).collect::<Vec<_>>(), "exam" => rich(t.deep.exam), "notes" => c.notes.iter().map(|x| rich(x)).collect::<Vec<_>>(), "done" => self.learned(c.id, sec),
             "secs" => c.secs.iter().enumerate().map(|(i, s)| obj! { "name" => s.0, "on" => self.learned(c.id, i + 1) }).collect::<Vec<_>>(),
             "kinds" => types_for(c, sec).iter().filter_map(|t| kinds().get(t.0).map(|k| obj! { "tpl" => t.0, "look" => rich(k.look), "steps" => k.steps.iter().map(|s| rich(s)).collect::<Vec<_>>(), "watch" => rich(k.watch), "m" => info(t.0).m, "hard" => t.1 >= 3 })).collect::<Vec<_>>() }
     }

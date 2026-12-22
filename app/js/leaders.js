@@ -2,7 +2,7 @@
 const Board = {
   was: '', at: 0, rows: null, week: 0, got: 0,
   get on() { return !!Cloud.s && !!shell.soc?.all && !!shell.soc.nick; }, me: () => Cloud.s?.uid || '',
-  path: w => `board/${ED.id}-${w}`,
+  path: (w, id = ED.id) => `board/${id}-${w}`,
   /** Send this week's XP. Now and then while studying, and at once when the board is opened. */
   async push(now) {
     if (!this.on || Cloud.erasing || document.body.classList.contains('exam')) return; const c = await api('card'), w = c.week.w, p = shell.pfp, xp = Math.min(60000, Math.round(c.week.xp || 0)), row = { name: shell.soc.nick, pfp: JSON.stringify(p && p.k !== 'pic' ? p : { k: 'set', id: 'limit' }), sym: c.sym, level: c.level, streak: c.streak, xp }, key = JSON.stringify([w, row]), age = Date.now() - this.at;
@@ -13,7 +13,7 @@ const Board = {
     this.rows = (await Cloud.query(this.path(w), { from: [{ collectionId: 'rows' }], orderBy: [{ field: { fieldPath: 'xp' }, direction: 'DESCENDING' }], limit: 50 })).filter(d => !hide.has(d.id)).map(d => ({ ...tidy(d, true), id: d.id, v: Math.max(0, Math.round(+d.xp || 0)) })); this.week = w; this.got = Date.now();
   },
   /** Take every row of yours off the boards. */
-  async clear() { const { w } = await api('ranks'); await Cloud.commit(Array.from({ length: 10 }, (_, n) => Social.drop(`${this.path(w - n)}/rows/${this.me()}`))); this.was = ''; this.at = this.got = 0; },
+  async clear(both) { const { w } = await api('ranks'); await Cloud.commit((both ? ['asymptote', 'cartesian'] : [ED.id]).flatMap(id => Array.from({ length: 10 }, (_, n) => Social.drop(`${this.path(w - n, id)}/rows/${this.me()}`)))); this.was = ''; this.at = this.got = 0; },
 };
 /** The Friends page and the leaderboard sit side by side. */
 const socTabs = cur => `<div class="tabs" role="tablist">${[['friends', 'Friends'], ['leaders', 'Leaderboard']].map(([k, t]) => `<button role="tab" data-act="nav" data-arg="${k}" aria-selected="${k === cur}">${t}</button>`).join('')}</div>`;

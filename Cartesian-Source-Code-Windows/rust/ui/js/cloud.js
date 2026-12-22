@@ -60,7 +60,7 @@ const Cloud = {
     if (shell.win.web && want && (h.get('id_token') || h.get('error'))) { // back from Google's page: the answer must carry the state and nonce this page made
       sessionStorage.removeItem(ED.id + '-google'); history.replaceState(null, '', location.pathname + location.search); const [state, nonce] = want.split(' '), id = h.get('id_token') || ''; let said = ''; try { said = JSON.parse(atob(id.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).nonce; } catch { }
       if (h.get('state') === state && said === nonce) await this.idp(id).catch(e => toast(e.message, 'bad')); else toast('Google sign-in was not finished.', 'bad');
-    } else if (this.s) { this.sync(); Gemini.load(); }
+    } else if (this.s) { this.sync(); Gemini.load(); } await this.look();
     Social.start(); setInterval(() => this.sync(), 45000); addEventListener('online', () => this.sync()); document.addEventListener('visibilitychange', () => this.sync());
   },
   keep() { return api('secret', { k: 'session', v: this.s }); },
@@ -84,18 +84,24 @@ const Cloud = {
     const r = await reach('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: ACCOUNTS.googleId, client_secret: ACCOUNTS.googleSecret, code: decodeURIComponent(code), code_verifier, grant_type: 'authorization_code', redirect_uri }).toString() });
     if (!r.j.id_token) throw new Error('Google sign-in did not finish. Try again.'); await this.idp(r.j.id_token);
   },
+  /** Is someone signed in to the other app on this computer? Then one press is enough here. */
+  async look() { const o = this.s ? null : await api('secret', { k: 'other' }).catch(() => null); this.near = o?.uid && o.refresh ? o : null; },
+  async same() {
+    const o = this.near, r = await reach(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(ACCOUNTS.apiKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: o.refresh }).toString() });
+    if (r.status !== 200) { if (r.status) this.near = null; throw new Error(r.status ? `That sign-in has ended in ${ED.other}. Sign in here instead.` : 'No internet connection. Your progress is still saved here.'); } await this.enter({ id_token: r.j.id_token, expires_in: r.j.expires_in, refreshToken: r.j.refresh_token || o.refresh, localId: o.uid, email: o.email }, o.via);
+  },
   /** Open the account's own save here, and fill it from the cloud or from what this computer already had. */
   async enter(r, via) {
     this.take(r); Social.forget(); const had = shell.ready ? await api('export') : null; await settle(); await api('profile', { uid: r.localId }); this.s = { uid: r.localId, email: r.email || '', refresh: r.refreshToken, via, time: '', rev: -1 }; await this.keep();
     const head = await this.head().catch(() => undefined); if (head) await this.sync(); // an account can have a save with nothing in it yet
     if (head !== undefined && had && !shell.ready && (!head || this.state === 'ok') && await ask('Bring your progress with you?', 'This account has no progress yet. It can start with the progress already on this computer, which also stays here for guests.', 'Bring it', false, 'Start fresh')) await api('import', { text: had.text });
-    await this.sync(); await Gemini.load(); swapped('Signed in.'); Social.tick(true);
+    await this.sync(); await Shared.sync(true).catch(() => { }); await Gemini.load(); swapped('Signed in.'); Social.tick(true);
   },
-  async gone(words) { this.s = null; this.token = ''; this.state = ''; Gemini.key = Gemini.from = ''; await api('secret', { k: 'session', v: null }); await api('profile', { uid: '' }); await Gemini.load(); Social.forget(); swapped(words); },
+  async gone(words) { this.s = null; this.token = ''; this.state = ''; Gemini.key = Gemini.from = ''; await api('secret', { k: 'session', v: null }); await api('profile', { uid: '' }); await Gemini.load(); Social.forget(); Shared.forget(); await this.look(); swapped(words); },
   async leave() { await this.sync(); await this.gone('Signed out.'); },
   /** Delete the account. Nothing is sent while this runs, so nothing deleted can be written back. */
-  async erase() { this.erasing = true; try { await Promise.all([this.busy, Social.busy].map(p => p?.catch(() => { }))); await this.wipe(); } finally { this.erasing = false; } },
-  async wipe() { const idToken = await this.pass(), me = `saves/${this.s.uid}`; await Board.clear().catch(e => { if (e.message !== 'refused') throw e; }); await Social.wipe(); await this.commit([{ delete: `${this.base}/${me}/private/keys` }]); for (const at of [me + '/editions/fm', me]) for (let n = 0; n < 50; n++) { const l = (await this.get(`${at}/parts?pageSize=100&mask.fieldPaths=none`))?.documents || []; await this.commit([...l.map(x => ({ delete: x.name })), { delete: `${this.base}/${at}` }]); if (l.length < 100) break; } await this.auth('delete', { idToken }); await this.gone('Your account and everything it kept online are deleted.'); },
+  async erase() { this.erasing = true; try { await Promise.all([this.busy, Social.busy, Shared.busy].map(p => p?.catch(() => { }))); await this.wipe(); } finally { this.erasing = false; } },
+  async wipe() { const idToken = await this.pass(), me = `saves/${this.s.uid}`; await Board.clear(true).catch(e => { if (e.message !== 'refused') throw e; }); await Social.wipe(); await this.commit(['private/keys', 'shared/me'].map(x => ({ delete: `${this.base}/${me}/${x}` }))); for (const at of [me + '/editions/fm', me]) for (let n = 0; n < 50; n++) { const l = (await this.get(`${at}/parts?pageSize=100&mask.fieldPaths=none`))?.documents || []; await this.commit([...l.map(x => ({ delete: x.name })), { delete: `${this.base}/${at}` }]); if (l.length < 100) break; } await this.auth('delete', { idToken }); await this.gone('Your account and everything it kept online are deleted.'); },
 
   // ---- the save itself: one small record that names the parts holding it, replaced in a single step
   async get(path) { const r = await reach(`${this.root}/${path}`, { headers: { Authorization: 'Bearer ' + await this.pass() } }); if (r.status === 404) return null; if (r.status !== 200) throw new Error(r.status === 403 || r.status === 401 ? 'refused' : 'offline'); return r.j; },
@@ -125,11 +131,28 @@ const Cloud = {
         const keepMine = await ask('Which progress do you want?', `This account was used on two devices at once. <b>This device:</b> ${tell(a)}. <b>The other:</b> ${tell(b)}. The one you leave is kept under Backups in Settings.`, 'Use this device’s', false, 'Use the other');
         await api('import', { text: there }); if (keepMine) { await api('import', { text: mine }); await this.push(h); } else { const { rev } = await api('export'); me.time = h.time; me.rev = rev; await this.keep(); } swapped('Both devices will now match.');
       }
-      me.ok = Date.now(); this.say('ok'); if (Gemini.from !== me.uid) Gemini.load(); Board.push().catch(() => { });
+      me.ok = Date.now(); this.say('ok'); if (Gemini.from !== me.uid) Gemini.load(); Board.push().catch(() => { }); Shared.sync().catch(() => { });
     } catch (e) { if (e.clash) { this.say('wait'); return; } if (['TOKEN_EXPIRED', 'INVALID_REFRESH_TOKEN', 'USER_NOT_FOUND', 'USER_DISABLED'].includes(e.code)) { this.say('out'); return; } console.warn(e); this.say(e.message === 'refused' ? 'refused' : 'offline'); }
   },
   say(s) { this.state = s; const e = document.getElementById('sync'); if (e) e.textContent = this.words(); },
   words() { const t = this.s?.ok ? `Saved to your account ${when(this.s.ok)}.` : 'Not saved to your account yet.'; return { Syncing: 'Saving to your account…', ok: t, wait: 'Saving again shortly.', out: 'Your sign-in has ended. Sign out and in again to carry on syncing. Your progress is still saved here.', refused: 'The account service refused the save. Your progress is still saved here.', offline: 'No connection. Your progress is saved here and will sync later.' }[this.state] || t; },
   /** Called after every change. Waits for a quiet moment, so a busy session costs few requests. */
   soon() { if (!this.s || shell.rev === this.s.rev) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.sync(), 8000); },
+};
+
+// ---------------------------------------------------------------- one account, two apps
+/** Your name, picture, friend code and which chats you have read are the same in Asymptote and Cartesian. They are kept once in the account; Rust decides which side is newer. XP, streaks, levels and saves stay apart. */
+const Shared = {
+  busy: null, at: 0, was: '', uid: '',
+  forget() { this.at = 0; this.was = this.uid = ''; },
+  /** Changes whenever something shared has changed here, so that it is sent at once. */
+  key() { const s = shell.soc || {}, p = shell.pfp; return JSON.stringify([shell.name, p?.k === 'pic' ? p.d.length + p.d.slice(-40) : p, s.on, s.mute, s.code, s.nick, s.read]); },
+  sync(now) { if (!Cloud.s || Cloud.erasing || document.body.classList.contains('exam') || (!now && this.uid === Cloud.s.uid && Date.now() - this.at < 3 * 60000 && this.key() === this.was)) return Promise.resolve(); return this.busy ||= this.even().finally(() => { this.busy = null; }); },
+  async even() {
+    const me = Cloud.s.uid, at = `saves/${me}/shared/me`, d = await Cloud.get(at); if (Cloud.s?.uid !== me) return; const { code, on } = shell.soc, r = await api('shared', { there: d ? FV.open(d.fields) : null }); if (Cloud.s?.uid !== me) return;
+    if (r.put) { try { await Cloud.commit([{ update: { name: `${Cloud.base}/${at}`, fields: FV.fields(r.put) }, currentDocument: d ? { updateTime: d.updateTime } : { exists: false } }]); } catch (e) { if (e.clash) return; throw e; } if (Cloud.s?.uid !== me) return; await api('shared', { there: r.put }); }
+    this.uid = me; this.at = Date.now(); this.was = this.key(); if (!r.changed.length) return;
+    if (code && code !== shell.soc.code) await Cloud.commit([Social.drop('codes/' + code)]).catch(() => { }); // two apps had a code each, and now there is one
+    if (on && !shell.soc.on) Social.forget(); else if (shell.soc.on && !on) Social.tick(true); if (['title', 'me', 'friends', 'leaders'].includes(view) && $('#modal').hidden && !document.activeElement?.matches('input,textarea')) again();
+  },
 };

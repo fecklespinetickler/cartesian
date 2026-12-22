@@ -21,15 +21,16 @@ V.lesson = async a => {
   return { cls: 'lesson', h: `<header class="top"><div><p class="crumb">${btn('nav', 'Learn', 'learn', 'link')}${ic('right')}${btn('chapter', `Level ${d.n}: ${esc(d.ch)}`, id, 'link')}</p><h1>${esc(d.name)}</h1></div></header>
   <div class="lwrap"><nav class="ltopics" aria-label="Topics in this chapter">${d.secs.map((x, i) => `<button data-act="lesson" data-arg="${id}:${i + 1}"${i + 1 === sec ? ' aria-current="step"' : ''}><span class="lno">${x.on ? ic('ok') : i + 1}</span><span>${esc(x.name)}</span></button>`).join('')}</nav>
   <div class="lmain"><ol class="lbar" aria-label="Parts">${LPARTS.map((t, i) => `<li data-i="${i}">${t}</li>`).join('')}</ol>
-  <section class="card lpart" data-l="0">${sec === 1 ? `<p class="lhook">${d.hook}</p>` : ''}<h2>The idea</h2><p class="big">${d.idea}</p><h3>Why it works</h3><p class="lwhy">${d.why}</p>${d.notes.length ? `<details class="lfacts" open><summary>Facts to remember for this chapter</summary><ul class="notes">${d.notes.map(x => `<li>${x}</li>`).join('')}</ul></details>` : ''}</section>
+  <section class="card lpart" data-l="0">${sec === 1 ? `<p class="lhook">${d.hook}</p>` : ''}<h2>The idea</h2><p class="big">${d.idea}</p><h3>Why it works</h3><p class="lwhy">${d.why}</p><h3>In more depth</h3><p class="lwhy">${d.more}</p>${d.notes.length ? `<details class="lfacts" open><summary>Facts to remember for this chapter</summary><ul class="notes">${d.notes.map(x => `<li>${x}</li>`).join('')}</ul></details>` : ''}</section>
   <section class="card lpart" data-l="1" hidden><h2>How to do it</h2><ol class="steps">${d.steps.map(x => `<li><div>${x}</div></li>`).join('')}</ol>${lwatch('', 'Watch out.', d.watch)}${lwatch('ck', 'Check it.', d.check)}</section>
+  <section class="card lpart" data-l="1" hidden><h2>Worked example, line by line</h2><p class="big">${d.ask}</p><ol class="llines">${d.lines.map(([a, b]) => `<li><div class="lm">${a}</div><p>${b}</p></li>`).join('')}</ol><h3>Common slips</h3><ul class="lslips">${d.slips.map(x => `<li>${ic('no')}<div>${x}</div></li>`).join('')}</ul><h3>In the exam, and beyond</h3><p class="lwhy">${d.exam}</p></section>
   <div class="lpart2" data-l="2" hidden><section class="card lpart"><h2>${n > 1 ? `The ${n} kinds of question` : 'The kind of question to expect'}</h2>${n > 1 ? `<p class="soft">Between them, these cover what is asked on this topic. Look at each one before you try your own.</p><div class="lkinds" role="tablist">${d.kinds.map((k, i) => `<button role="tab" data-act="lkind" data-arg="${i}"><span class="lno">${i + 1}</span><span>${k.look}</span></button>`).join('')}</div>` : ''}<div id="lk"></div></section>
   <section class="card lpart" id="ex"></section></div>
   <section class="card lpart" data-l="3" hidden id="lq"></section>
   <div class="row lnext">${btn('lnext', 'Next: the method', '', 'go', 'data-enter')}${btn('lturn', 'Go to your turn', '', 'sub', 'hidden')}${d.done ? btn('lall', 'Show everything', '', 'sub') : ''}</div></div></div>`, after() { lmark(); } };
 };
 function lmark() { for (const x of $$('.lbar li')) { const i = +x.dataset.i; x.className = i < L.at ? 'was' : i === L.at ? 'now' : ''; } }
-function lshow(i) { const e = $(`[data-l="${i}"]`); e.hidden = false; return e; }
+function lshow(i) { const e = $$(`[data-l="${i}"]`); e.forEach(x => x.hidden = false); return e[0]; }
 const lgo = (e, block = 'start') => e.scrollIntoView({ behavior: Scene.still ? 'auto' : 'smooth', block });
 /** One kind of question: how to spot it, how to answer it, where the marks go, and an example of it. */
 async function lkind(i, lines = 1) {

@@ -61,7 +61,7 @@ addEventListener('pointerup', async () => { await started.catch(() => { }); if (
 const HERE = {
   saved: async () => ({ at: last.at, ok: last.ok, busy: false }), backups: async () => (await backups()).map(({ v, ...x }) => x),
   ost: async () => Array.from({ length: +document.documentElement.dataset.ost || 0 }, (_, i) => ({ src: `music/${String(i + 1).padStart(2, '0')}.webm` })),
-  secret: async ({ k, v }) => { const id = PRE + (k === 'session' ? 'session' : 'gemini'); if (v === undefined) try { return JSON.parse(local.get(id) || 'null'); } catch { return null; } if (v === null) try { localStorage.removeItem(id); } catch { } else local.set(id, JSON.stringify(v)); return true; },
+  secret: async ({ k, v }) => { if (k === 'other') try { return JSON.parse(local.get(ED.other.toLowerCase() + '-session') || 'null'); } catch { return null; } const id = PRE + (k === 'session' ? 'session' : 'gemini'); if (v === undefined) try { return JSON.parse(local.get(id) || 'null'); } catch { return null; } if (v === null) try { localStorage.removeItem(id); } catch { } else local.set(id, JSON.stringify(v)); return true; },
 };
 /** Change to an account's own save, or back to the plain one. */
 async function changeTo(uid) { if (!/^\w{0,128}$/.test(uid)) return { error: 'That account has an unexpected name.' }; keepSave(); frozen = true; who = uid; belong(); local.set(PRE + 'who', who); slot = daily = 0; news = ''; const s = await newest(); if (!s || !await wakeRust(s)) await wakeRust(''); frozen = false; return ask1('boot', {}); }

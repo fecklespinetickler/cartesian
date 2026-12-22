@@ -408,7 +408,10 @@ pub fn plot(a: &J) -> J {
         })();
         if let Err(e) = res { o.set("err", e); o.set("kind", ""); o.remove("p"); } if !c.miss.is_empty() { o.set("miss", c.miss.iter().cloned().collect::<Vec<_>>()); } out.push(o);
     }
-    let mut o = obj! { "rows" => out }; let mut e = c.env(); if let Some(s) = a.get("sel").num() { let m = a.get("in").num().unwrap_or(1.0).clamp(0.1, 1.0); let v = Win { w: w.w * m, h: w.h * m, ..w }; o.set("keys", keys(&v, s as usize, &curves, &mut e)); }
+    let mut o = obj! { "rows" => out }; let mut e = c.env();
+    // the places worth knowing: on the chosen line, or on every line when they are all wanted
+    let mut on: Vec<usize> = if a.get("pts").b() { curves.iter().map(|c| c.0).collect() } else { a.get("sel").num().map(|s| s as usize).into_iter().collect() }; on.dedup(); on.truncate(16);
+    if !on.is_empty() { let m = a.get("in").num().unwrap_or(1.0).clamp(0.1, 1.0); let v = Win { w: w.w * m, h: w.h * m, ..w }; let mut l: Vec<J> = vec![]; for i in on { for mut k in keys(&v, i, &curves, &mut e) { if l.iter().any(|x| x.get("t").s() == k.get("t").s() && x.get("k").s() == k.get("k").s() && k.get("k").s() == "Intersection") { continue; } k.set("i", i); l.push(k); } } o.set("keys", l); }
     let t = a.get("at"); if !t.is_null() { if let Some((_, cv)) = curves.iter().find(|c| c.0 == t.get("i").n() as usize) { let (x, y) = (t.get("x").n(), t.get("y").n()); let p = match cv { Cv::Y(f) => { let v = y_of(f, &mut e, x); (x, v) } Cv::X(f) => { e.s[1] = y; (f.ev(&mut e), y) } Cv::I(_) => near(&w, cv, &mut e, x, y) }; if ok(p) { let m = match cv { Cv::Y(f) => slope_of(f, p.0, &mut e, w.kx), _ => f64::NAN }; o.set("at", obj! { "x" => p.0, "y" => p.1, "t" => spot(&w, p.0, p.1), "m" => if m.is_finite() && m.abs() < 1e6 { Some(neat(m, 3.0)) } else { None } }); } } } o
 }
 /// The gradient of y = f(x), with a step that suits how far in the window is zoomed.

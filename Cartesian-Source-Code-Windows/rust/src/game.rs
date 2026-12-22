@@ -257,10 +257,12 @@ pub fn pointer(v: &J) -> Result<J, String> {
 }
 fn colour(s: &str) -> bool { s.len() == 7 && s.starts_with('#') && s[1..].bytes().all(|b| b.is_ascii_hexdigit()) }
 /// Check a chosen, made or uploaded picture, and keep only the parts that belong in one.
-fn portrait(a: &App, v: &J) -> Result<J, String> {
+fn portrait(a: &App, v: &J) -> Result<J, String> { if v.get("k").s() == "set" && !a.pfp_open(v.get("id").s()) { return Err("That picture is still locked.".into()); } picture(v) }
+/// The same check without asking whether it has been unlocked here, for a picture that was put on in the other app.
+pub(crate) fn picture(v: &J) -> Result<J, String> {
     let bad = || Err("That picture could not be used.".to_string()); let c = |k: &str| v.get(k).s().to_string();
     match v.get("k").s() {
-        "set" => { let id = v.get("id").s(); if !a.pfp_open(id) { return Err("That picture is still locked.".into()); } Ok(obj! { "k" => "set", "id" => id }) }
+        "set" => { let id = v.get("id").s(); if !PFPS.iter().any(|p| p.0 == id) { return bad(); } Ok(obj! { "k" => "set", "id" => id }) }
         "made" => {
             let s = c("s"); let n = s.chars().count(); if n == 0 || n > 3 || s.chars().any(char::is_control) || !["a", "b", "c"].iter().all(|k| colour(&c(k))) || !(0.0..=15.0).contains(&v.get("p").n()) { return bad(); } let mut o = obj! { "k" => "made", "s" => s, "a" => c("a"), "b" => c("b"), "c" => c("c"), "p" => v.get("p").n().floor() };
             // what the maker of 1.5.0 added. Each is left out when it is at its usual setting

@@ -1,4 +1,4 @@
-// Night mode: a darker, quieter version of whichever theme is on, with a small sky and crickets.
+// Night mode: a darker, quieter version of whichever theme is on, with a small sky, crickets and rain.
 // Hades mode: what the app turns into while someone is brave enough to be in it.
 'use strict';
 const HADES = 'Ḫ̷́̀͝a̵͇͈̗͒d̵̗͕̻̊e̸̖̽͠͝s̶͚̯̉̾ ̵̥̱̖̓͑͌M̶̧̬̉ö̸̖̱́̀d̸̻̓ȇ̵̹̭̮', hadesName = `<span class="zalgo" role="text" aria-label="Hades mode"><span aria-hidden="true">${HADES}</span></span>`;

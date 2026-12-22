@@ -14,9 +14,9 @@ pub use std::f64::consts::{FRAC_PI_2, PI};
 /// The modules for one edition, and every question type in them.
 macro_rules! banks { ($($m:ident),*) => { $(mod $m;)* pub fn all() -> impl Iterator<Item = &'static T> { [$($m::LIST),*].into_iter().flatten() } } }
 #[cfg(not(feature = "fm"))]
-banks!(pure1, pure2, extra, applied, y1pure, y1app, y2pure, y2app, more1, more2, more3, death, hades);
+banks!(pure1, pure2, extra, applied, y1pure, y1app, y2pure, y2app, more1, more2, more3, more4, more5, death, hades);
 #[cfg(feature = "fm")]
-banks!(fm_core1, fm_core2, fm_pure, fm_stats, fm_mech, fm_dec, fm_death, fm_hades);
+banks!(fm_core1, fm_core2, fm_pure, fm_stats, fm_mech, fm_dec, fm_more1, fm_more2, fm_death, fm_hades);
 /// The questions kept for Death and Hades, rated 4 and 5, with the chapter each one ends in. They are in no section.
 pub fn deep() -> impl Iterator<Item = &'static (&'static str, &'static str)> { #[cfg(not(feature = "fm"))] let v = [death::HOME, hades::HOME]; #[cfg(feature = "fm")] let v = [fm_death::HOME, fm_hades::HOME]; v.into_iter().flatten() }
 

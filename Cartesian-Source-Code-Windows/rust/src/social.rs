@@ -74,6 +74,33 @@ impl App {
         self.save(); Ok(())
     }
 
+    // ---------------------------------------------------------------- one account, two apps
+    /// Your name, picture, nickname and how friends are set up, as text, so that both sides can be compared.
+    fn mine(&self, k: &str) -> String { let soc = self.s.get("soc"); match k { "name" => self.s.get("name").s().into(), "pfp" => { let p = self.s.get("pfp"); if p.is_null() { String::new() } else { p.text() } } "on" | "mute" => if soc.get(k).b() { "1".into() } else { String::new() }, _ => soc.get(k).s().into() } }
+    /// Bring these into line with `there`, the copy that both apps share. What has changed here since they last matched
+    /// goes there; anything else comes from there. Gives what to send, if anything, and what changed here. Call it again
+    /// with what was sent once that has worked: until then nothing here counts as shared.
+    pub fn shared(&mut self, there: &J) -> J {
+        let new = there.is_null(); let mark = |t: &str| format!("{:016x}", t.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100_0000_01b3)));
+        let (mut put, mut send, mut changed) = (J::Obj(vec![]), new, vec![]);
+        for k in ["name", "pfp", "nick", "code", "on", "mute"] {
+            let here = self.mine(k); let far = there.get(k); let far = if matches!(far, J::Bool(_)) { if far.b() { "1".into() } else { String::new() } } else { far.s().to_string() }; let was = self.s.get("shared").get(k).s().to_string();
+            // the first time, what is there wins unless there is nothing there
+            let keep = new || if was.is_empty() { far.is_empty() } else { mark(&here) != was }; let mut now = if keep { here.clone() } else { far.clone() };
+            if !keep && far != here {
+                let ok = match k { "name" => { self.s.set("name", far.chars().filter(|c| !c.is_control()).take(24).collect::<String>()); true } "pfp" => match if far.is_empty() { Ok(J::Null) } else { J::parse(&far).and_then(|p| crate::game::picture(&p)) } { Ok(p) => { self.s.set("pfp", p); true } Err(_) => false }, "on" | "mute" => { self.s.entry("soc").set(k, !far.is_empty()); true } "code" if !far.is_empty() && (far.len() != 8 || !far.bytes().all(|b| b.is_ascii_alphanumeric())) => false, _ => self.soc_set(k, &far.as_str().into()).is_ok() };
+                if !ok { put.set(k, there.get(k).clone()); continue; } changed.push(k); self.dirty = true; now = self.mine(k);
+            }
+            if now != far { send = true; } else if self.s.get("shared").get(k).s() != mark(&now) { self.s.entry("shared").set(k, mark(&now)); self.dirty = true; }
+            if k == "on" || k == "mute" { put.set(k, !now.is_empty()); } else { put.set(k, now); }
+        }
+        // how far each chat has been read: the later of the two, always
+        let good = |m: &&(String, J)| m.0.len() <= 260 && !m.0.is_empty() && m.0.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') && m.1.n() > 0.0; let mut read = J::Obj(self.s.get("soc").get("read").members().iter().filter(good).cloned().collect()); let old = read.clone();
+        for (id, at) in there.get("read").members().iter().filter(|m| good(m)) { if at.n() > read.get(id).n() { read.set(id, at.n()); } } if read != old { self.s.entry("soc").set("read", read.clone()); self.dirty = true; }
+        if read.members().iter().any(|(id, at)| at.n() > there.get("read").get(id).n()) { send = true; } put.set("read", read);
+        obj! { "put" => if send { put } else { J::Null }, "changed" => changed }
+    }
+
     // ---------------------------------------------------------------- finished levels
     /// Full mastery: all three stars.
     pub fn full(&self, id: &str) -> bool { self.shine(id) >= 3.0 }
