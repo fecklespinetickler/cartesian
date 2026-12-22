@@ -18,7 +18,7 @@ ACT.unsit = async () => { if (await ask('Put this paper away?', 'Its clock will 
 
 /** The clock, with the student's own copy of the paper beside it. */
 V.sit = async k => {
-  const p = sitting = await api('pastSit', { k }); p.t = performance.now(); p.run = false;
+  const p = sitting = await api('pastSit', { k }); p.t = performance.now(); p.run = false; if (pages && pages.k !== k) { URL.revokeObjectURL(pages.u); pages = null; } // a copy belongs to one paper
   return { cls: 'wide sit', h: `<header class="pbar"><b class="t">${esc(p.series)}, ${esc(p.name)}</b><span class="sp"></span><span class="clock" id="clock" role="timer">${mm(p.left)}</span>${btn('psgo', p.left < p.whole ? 'Carry on' : 'Start the clock', '', 'go')}${btn('psopen', 'Show my copy')}${btn('pshand', 'Finish and mark', '', p.left < p.whole ? '' : 'sub')}${btn('psleave', 'Leave')}</header>
   <div class="sitb">${pages ? '' : `<div class="card sitc"><h1>${esc(p.name)}</h1><p class="big">${p.marks} marks in ${Math.round(p.whole / 60)} minutes${p.extra ? ', with 25% extra time' : ''}.</p><p>Work on paper, as you will on the day. Black pen, formula booklet beside you, phone in another room.</p><p>If you have the PDF on this device, press <b>Show my copy</b> and it opens here beside the clock. It stays on your device.</p><div class="row">${outs(p.links)}${btn('psopen', 'Show my copy')}</div></div>`}</div>`, after() { if (pages) showPages(); timers.push(setInterval(ptick, 500)); } };
 };
@@ -31,7 +31,7 @@ function ptick() {
 }
 ACT.psgo = async (_, b) => { const on = !sitting.run; await hold(on); b.textContent = on ? 'Pause' : 'Carry on'; b.classList.toggle('go', !on); if (on) sfx('start'); };
 ACT.psleave = async () => { await hold(false); go('past'); };
-ACT.psopen = async () => { const [f] = await chooseFile('application/pdf,image/*'); if (!f) return; if (pages) URL.revokeObjectURL(pages.u); pages = { u: URL.createObjectURL(f), pdf: f.type === 'application/pdf' }; showPages(); };
+ACT.psopen = async () => { const [f] = await chooseFile('application/pdf,image/*'); if (!f) return; if (pages) URL.revokeObjectURL(pages.u); pages = { k: sitting.k, u: URL.createObjectURL(f), pdf: f.type === 'application/pdf' }; showPages(); };
 function showPages() { $('.sitb').innerHTML = pages.pdf ? `<iframe class="sitp" src="${pages.u}" title="Your copy of the paper"></iframe>` : `<div class="sitp"><img src="${pages.u}" alt="Your copy of the paper"></div>`; }
 ACT.pshand = async () => { await hold(false); const b = $('[data-act=psgo]'); b.textContent = 'Carry on'; b.classList.add('go'); askMark(sitting.k, sitting); };
 

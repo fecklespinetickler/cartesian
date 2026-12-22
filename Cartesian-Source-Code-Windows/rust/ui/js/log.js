@@ -4,6 +4,9 @@
 const HYPATIA = 'Hypatia of Alexandria taught mathematics, astronomy and philosophy, and wrote commentaries so that her students could follow the hard books.';
 const FINALE = 'The end of the course: every topic explained, every symbol typeable, and two difficulties nobody asked for.';
 const LOG = ED.fm ? [
+  { v: '1.6.1', name: 'FINALE.', who: 'A small update to the FINALE. release.', when: 'December 2026', list: [
+    ['Fixed', ['Cards no longer shrink and flicker under the mouse pointer.', 'Buttons and tiles that rise no longer flicker at their bottom edge.', 'Your friend code fills its card again.', 'Your copy of one past paper no longer stays on screen when you sit another.', 'In Prime rain, numbers no longer fall off the side of a small screen.']],
+    ['Discord', ['Your status now shows the lesson, level, paper or minigame you are on, how far in you are, a countdown for timed papers, your XP level and streak, and a picture for each.']]] },
   { v: '1.6.0', name: 'FINALE.', who: FINALE, when: 'December 2026', list: [
     ['Learning', ['Every walkthrough has been rewritten: why it works, how to check, every kind of question on the topic with its own method, and where the marks are lost.', 'Choose any kind of question for the worked example, and for your turn.']],
     ['Exams', ['Three new difficulties. Baby mode is short and gentle, Death mode sets the hardest questions an exam could ask, and Hades Mode goes beyond any exam.', '46 new question types for the last two.', 'Past papers: every Further Maths paper Edexcel has set on this course, with links to Pearson, a clock, and grades from that year’s boundaries.']],
@@ -19,6 +22,9 @@ const LOG = ED.fm ? [
   { v: '1.5.0', name: 'Hypatia', who: HYPATIA, when: 'December 2026', list: [
     ['The first Cartesian', ['Edexcel AS and A-level Further Maths, from the makers of Asymptote: Core Pure 1 and 2, and all eight option modules.', 'You choose the two option modules you study. Your course, baseline and mock exams follow.', 'A walkthrough for every section, with the idea, the method, a worked example and a first question to try.', '269 question types, with boxes for matrices, and complex numbers and hyperbolic functions typed as you write them.', 'Everything else works as it does in Asymptote: stars, mocks, minigames, the calculator, friends and the leaderboard.']]] },
 ] : [
+  { v: '1.6.1', name: 'FINALE.', who: 'A small update to the FINALE. release.', when: 'December 2026', list: [
+    ['Fixed', ['Cards no longer shrink and flicker under the mouse pointer.', 'Buttons and tiles that rise no longer flicker at their bottom edge.', 'Your friend code fills its card again.', 'Your copy of one past paper no longer stays on screen when you sit another.', 'In Prime rain, numbers no longer fall off the side of a small screen.']],
+    ['Discord', ['Your status now shows the lesson, level, paper or minigame you are on, how far in you are, a countdown for timed papers, your XP level and streak, and a picture for each.']]] },
   { v: '1.6.0', name: 'FINALE.', who: FINALE, when: 'December 2026', list: [
     ['Learning', ['Every walkthrough has been rewritten: why it works, how to check, every kind of question on the topic with its own method, and where the marks are lost.', 'Choose any kind of question for the worked example, and for your turn.']],
     ['Exams', ['Three new difficulties. Baby mode is short and gentle, Death mode sets the hardest questions an exam could ask, and Hades Mode goes beyond any exam.', '46 new question types for the last two.', 'Past papers: every Maths paper Edexcel has set on this course, with links to Pearson, a clock, and grades from that year’s boundaries.']],

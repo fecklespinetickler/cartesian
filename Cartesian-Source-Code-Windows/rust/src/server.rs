@@ -134,7 +134,7 @@ impl Server {
                 if keep_secret(&self.data, k, a.get("v")) { wrap(J::Bool(true)) } else { Some(obj! { "error" => "That could not be stored safely on this computer." }) }
             }
             // what Discord shows. An empty id shows nothing
-            "discord" => { crate::rpc::show(a.get("id").s(), a.get("details").s(), a.get("state").s()); wrap(J::Bool(true)) }
+            "discord" => { crate::rpc::show(a); wrap(J::Bool(true)) }
             // change to an account's save folder, or with no account back to the guest's
             "profile" => {
                 let Some(dir) = account(&self.data, a.get("uid").s()) else { return Some(obj! { "error" => "That account has an unexpected name." }) }; self.save(); let _one = self.saving.lock();

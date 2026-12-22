@@ -8,7 +8,10 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 #[derive(Clone, PartialEq)]
-struct Line { id: String, details: String, state: String, since: f64 }
+struct Line { id: String, what: J, since: f64 }
+/// Where this app's own pages are. Discord fetches the pictures from there.
+const SITE: &str = if crate::edition::FM { "https://fecklespinetickler.github.io/cartesian/" } else { "https://fecklespinetickler.github.io/asymptote/" };
+const NAME: &str = if crate::edition::FM { "Cartesian" } else { "Asymptote" };
 static WANT: Mutex<Option<Line>> = Mutex::new(None);
 static AWAKE: AtomicBool = AtomicBool::new(false);
 
@@ -22,16 +25,22 @@ fn answer(p: &mut (impl Read + Write)) -> Result<J> {
     }
 }
 pub fn greet(p: &mut (impl Read + Write), id: &str) -> Result<J> { p.write_all(&frame(0, &obj! { "v" => 1.0, "client_id" => id }))?; answer(p) }
+/// What Discord is sent: two lines, a clock that counts up or down to the end, a picture of the activity with the app's own mark on it, and a way in.
+pub fn activity(a: &J, since: f64) -> J {
+    let text = |k: &str| a.get(k).s().chars().filter(|c| !c.is_control()).take(120).collect::<String>(); let end = a.get("end").n(); let pic = a.get("pic").s(); let pic = if (2..=10).contains(&pic.len()) && pic.bytes().all(|b| b.is_ascii_lowercase()) { pic } else { "home" };
+    let mut art = obj! { "large_image" => format!("{SITE}app/rpc/{pic}.png"), "small_image" => format!("{SITE}app/rpc/app.png") }; for (k, v) in [("large_text", text("hint")), ("small_text", text("me"))] { if v.chars().count() > 1 { art.set(k, v); } }
+    let mut o = obj! { "details" => text("details"), "timestamps" => if end > since { obj! { "end" => end.floor() } } else { obj! { "start" => since } }, "assets" => art, "buttons" => J::Arr(vec![obj! { "label" => format!("Try {NAME}"), "url" => SITE }]) };
+    let s = text("state"); if s.chars().count() > 1 { o.set("state", s); } o
+}
 /// Set the line, or take it away.
-pub fn tell(p: &mut (impl Read + Write), what: Option<(&str, &str, f64)>, n: f64) -> Result<J> {
-    let a = what.map_or(J::Null, |(d, s, t)| { let mut a = obj! { "details" => d, "timestamps" => obj! { "start" => t } }; if s.chars().count() > 1 { a.set("state", s); } a });
-    p.write_all(&frame(1, &obj! { "cmd" => "SET_ACTIVITY", "nonce" => format!("asymptote-{n}"), "args" => obj! { "pid" => std::process::id() as f64, "activity" => a } }))?; answer(p)
+pub fn tell(p: &mut (impl Read + Write), what: Option<J>, n: f64) -> Result<J> {
+    p.write_all(&frame(1, &obj! { "cmd" => "SET_ACTIVITY", "nonce" => format!("asymptote-{n}"), "args" => obj! { "pid" => std::process::id() as f64, "activity" => what.unwrap_or(J::Null) } }))?; answer(p)
 }
 fn open(id: &str) -> Option<File> { (0..10).find_map(|i| { let mut f = OpenOptions::new().read(true).write(true).open(format!(r"\\.\pipe\discord-ipc-{i}")).ok()?; greet(&mut f, id).ok().filter(|j| j.get("evt").s() == "READY").map(|_| f) }) }
-/// Ask for this to be shown. An empty id takes it away. The rest happens on a thread of its own, because Discord may be closed or slow.
-pub fn show(id: &str, details: &str, state: &str) {
-    let cut = |s: &str| s.chars().filter(|c| !c.is_control()).take(120).collect::<String>(); let mut w = WANT.lock().unwrap_or_else(|e| e.into_inner()); let since = w.as_ref().map_or_else(|| crate::maths::now_ms().floor(), |x| x.since);
-    *w = if (15..=22).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_digit()) && details.chars().count() > 1 { Some(Line { id: id.into(), details: cut(details), state: cut(state), since }) } else { None };
+/// Ask for this to be shown. An empty id takes it away. The clock starts again when the first line changes. The rest happens on a thread of its own, because Discord may be closed or slow.
+pub fn show(a: &J) {
+    let id = a.get("id").s(); let mut w = WANT.lock().unwrap_or_else(|e| e.into_inner()); let since = w.as_ref().filter(|x| x.what.get("details") == a.get("details")).map_or_else(|| crate::maths::now_ms().floor(), |x| x.since);
+    *w = if (15..=22).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_digit()) && a.get("details").s().chars().count() > 1 { Some(Line { id: id.into(), what: a.clone(), since }) } else { None };
     if w.is_some() && !AWAKE.swap(true, SeqCst) { std::thread::spawn(keep_up); }
 }
 fn keep_up() {
@@ -40,7 +49,7 @@ fn keep_up() {
         std::thread::sleep(Duration::from_secs(1)); let want = WANT.lock().unwrap_or_else(|e| e.into_inner()).clone(); if want == shown && (want.is_none() || at.elapsed().as_secs() < 60) { continue; } // said again each minute, in case Discord was restarted
         n += 1.0; let Some(w) = want else { if let Some((_, f)) = &mut pipe { let _ = tell(f, None, n); } pipe = None; shown = None; continue; };
         if pipe.as_ref().map_or(true, |p| p.0 != w.id) { pipe = open(&w.id).map(|f| (w.id.clone(), f)); }
-        let done = pipe.as_mut().map_or(false, |(_, f)| tell(f, Some((&w.details, &w.state, w.since)), n).is_ok());
+        let done = pipe.as_mut().map_or(false, |(_, f)| tell(f, Some(activity(&w.what, w.since)), n).is_ok());
         if done { shown = Some(w); at = Instant::now(); std::thread::sleep(Duration::from_secs(4)); /* Discord allows five changes in twenty seconds */ } else { pipe = None; shown = None; std::thread::sleep(Duration::from_secs(20)); }
     }
 }

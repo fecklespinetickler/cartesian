@@ -1,6 +1,6 @@
 # Asymptote and Cartesian
 
-Two trainers for Pearson Edexcel, for Windows 11 and the web. **Asymptote** covers A-level (9MA0) and AS (8MA0) Mathematics. **Cartesian** covers A-level (9FM0) and AS (8FM0) Further Mathematics. This is version 1.6.0, FINALE. Run `dist\Asymptote.exe` or `dist\Cartesian.exe`, or make the installers with `release.ps1`.
+Two trainers for Pearson Edexcel, for Windows 11 and the web. **Asymptote** covers A-level (9MA0) and AS (8MA0) Mathematics. **Cartesian** covers A-level (9FM0) and AS (8FM0) Further Mathematics. This is version 1.6.1, FINALE. Run `dist\Asymptote.exe` or `dist\Cartesian.exe`, or make the installers with `release.ps1`.
 
 **This folder is Cartesian's source and builds only Cartesian.** The two apps share most of their code; the parts only Asymptote uses are in its own folder, so skip the steps below that are for Asymptote. The build scripts make Cartesian here without `-Cartesian`.
 
@@ -107,7 +107,8 @@ Once accounts are on, the web version asks everyone to sign in. The Windows app 
 | `rust\src\store.rs`, `server.rs` | The save format, and saving, backups and recovery |
 | `rust\src\ai.rs` | Marking with Gemini: what to ask, and what the reply is worth |
 | `rust\src\social.rs` | What friends see, boosts, shared quests, completed levels and past weeks |
-| `rust\src\rpc.rs` | Discord's status line |
+| `rust\src\rpc.rs` | Discord's status |
+| `src\rpc`, `rpc-art.ps1` | The pictures beside it, and what draws them |
 | `rust\src\win.rs` | The window: see-through backdrop, full screen, WebView2, encryption |
 | `rust\ui\index.html` | The one list of styles and scripts, in the order they load |
 | `rust\ui\css\` | Styles, one file for each part of the app. `themes.css` has the colours and `small.css` the phone layout |

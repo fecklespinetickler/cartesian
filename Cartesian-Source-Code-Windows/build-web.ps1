@@ -39,6 +39,7 @@ foreach ($f in @($names) + 'js/web.js') {
     Save-Text $f.Replace('/', '\') $t
 }
 $icon = Read-Text $(if ($Cartesian) { 'icon-fm.svg' } else { 'icon.svg' }); Save-Text 'icon.svg' $icon
+Copy-Item (Join-Path $root "src\rpc\$id") (Join-Path $app 'rpc') -Recurse # what Discord shows beside the Windows app's status
 $dark = if ($Cartesian) { '#0b1a14' } else { '#111723' }; $theme = if ($Cartesian) { 'cartesian' } else { 'paper' }
 Save-Text 'early.js' "if(location.protocol!=='file:')window.EARLY=fetch('app/engine.wasm?MARK');try{var l=localStorage.getItem('$id-look')||'system';document.documentElement.dataset.mode=l==='dark'||(l==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){}"
 

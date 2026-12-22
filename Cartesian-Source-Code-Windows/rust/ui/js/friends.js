@@ -110,11 +110,28 @@ async function smallFace() { const p = shell.pfp; if (p?.k !== 'pic') return JSO
 /** What you are up to, for friends and for Discord. Never which question, or how it is going. */
 function doing() { if (document.body.classList.contains('exam')) return 'Sitting a mock paper'; return { quiz: Z?.name ? 'Practising: ' + Z.name : 'Practising', chapter: 'Reading up on a chapter', calc: 'Drawing graphs', baseline: 'Taking the baseline test', result: 'Going over a mock', review: 'Marking a mock', course: 'Choosing a level', play: 'Choosing a practice mode', lesson: 'Learning a topic', learn: 'Choosing what to learn', arcade: 'Playing a minigame', leaders: 'Checking the leaderboard' }[view] || ''; }
 
-/** Discord's status line, in the Windows app only: Discord does not let web pages set it. */
+/** Discord's status, in the Windows app only: Discord does not let web pages set it. It says what you are working on and how far in, never your name, answers or marks. */
 const Discord = {
-  was: null,
-  tell() { if (!ACCOUNTS.discordId || !shell.win || shell.win.web) return; const on = shell.discord, o = { id: on ? ACCOUNTS.discordId : '', details: on ? doing() || (view === 'friends' || view === 'chat' ? 'With friends' : `Revising A-level ${ED.subject}`) : '', state: on ? `XP level ${shell.level}, ${shell.rank}` : '' }, k = JSON.stringify(o); if (k === this.was || (!on && !this.was)) return; this.was = k; api('discord', o).catch(() => { }); },
+  was: null, end: 0, z: null, zend: 0, stirred: Date.now(),
+  /** First line, second line, picture, and when it ends if there is a clock. */
+  now() {
+    const h1 = $('main h1')?.textContent || '', focus = document.body.classList.contains('focus') ? ' · 🎯 Focus mode' : '', of = (i, n) => `Question ${i} of ${n}`;
+    if (Date.now() - this.stirred > 6e5 && !['paper', 'sit'].includes(view)) return ['☕ Taking a break', '', 'rest'];
+    if (view === 'paper' && P) return [P.unit ? `⚔️ Challenge: ${P.title}` : `📝 ${P.title}`, `${{ baby: '🍼 Baby mode · ', hard: 'Harder · ', death: '💀 Death mode · ', hades: '🔥 H̷a̵d̶e̸s̵ M̴o̷d̵e̸ · ' }[P.diff] || ''}${of(P.q + 1, P.n)}${focus}`, P.diff === 'death' || P.diff === 'hades' ? P.diff : 'mock', P.left === null ? 0 : Date.now() + P.left * 1000 - (performance.now() - P.t)];
+    if (view === 'sit' && sitting) return [`📜 Past paper: ${sitting.series}`, sitting.name + (sitting.run ? '' : ' · Clock stopped'), 'past', sitting.run ? Date.now() + pleft() * 1000 : 0];
+    if (view === 'quiz' && Z) { if (this.z !== Z) { this.z = Z; this.zend = Z.left === null ? 0 : Date.now() + Z.left * 1000; } return [`✏️ Practising: ${Z.name}`, (Z.left !== null ? 'Against the clock' : Z.lives !== null ? 'Three lives' : of(Z.i + 1, Z.total)) + focus, 'quiz', this.zend]; }
+    if (view === 'lesson' && L) return [`📖 Learning: ${L.name}`, `${L.ch} · ${LPARTS[L.at] || 'Finished'}${focus}`, 'learn'];
+    if (view === 'arcade' && G) return [`🎮 Minigame: ${G.name}`, '', 'game'];
+    return { title: ['On the title screen', '', 'home'], welcome: ['🧭 Finding a starting point', '', 'test'], baseline: ['🧭 Taking the baseline test', '', 'test'], placed: ['🧭 Seeing where to start', '', 'test'], learn: ['📖 Choosing what to learn', '', 'learn'], chapter: ['📖 Reading up', h1, 'learn'], course: ['🗺️ Exploring the level map', '', 'map'], mocks: ['📝 Setting up a mock exam', '', 'mock'], cover: ['📝 About to sit a mock', h1, 'mock'], review: ['🖍️ Marking a mock', '', 'mock'], result: ['🔍 Going over a mock', '', 'mock'], script: ['🔍 Going over a mock', '', 'mock'], past: ['📜 Browsing past papers', '', 'past'], marked: ['🔍 Going over a past paper', '', 'past'], play: ['🎮 Choosing a practice mode', '', 'game'], done: ['🏁 Finished a practice set', '', 'quiz'], passed: ['🏁 Finished a challenge', '', 'map'], calc: ['📈 Drawing graphs', '', 'graph'], progress: ['📊 Looking over progress', '', 'stats'], rewards: ['🏆 In the trophy room', '', 'prize'], friends: ['👥 With friends', '', 'friends'], chat: ['👥 Chatting with friends', '', 'friends'], leaders: ['🥇 Checking the leaderboard', '', 'prize'] }[view] || [`Revising A-level ${ED.subject}`, '', 'home'];
+  },
+  tell() {
+    if (!ACCOUNTS.discordId || !shell?.win || shell.win.web) return; let o = { id: '' };
+    if (shell.discord) { const [details, state, pic, end = 0] = this.now(), me = `Level ${shell.level} ${shell.rank}${shell.streak > 1 ? ` · 🔥 ${shell.streak}-day streak` : ''}`; if (!end || Math.abs(end - this.end) > 4000) this.end = end; o = { id: ACCOUNTS.discordId, details, state: state || me, pic, me, hint: `${ED.name} · A-level ${ED.subject}`, end: this.end }; }
+    const k = JSON.stringify(o); if (k === this.was || (!o.id && !this.was)) return; this.was = k; api('discord', o).catch(() => { this.was = null; });
+  },
 };
+for (const e of ['pointermove', 'keydown', 'wheel']) addEventListener(e, () => { Discord.stirred = Date.now(); }, { passive: true, capture: true });
+setInterval(() => Discord.tell(), 5000); // the question you are on changes without a new screen
 
 // ---------------------------------------------------------------- small windows that ask for something
 /** A window with anything in it. Buttons with data-v close it and give their value; a form gives what was typed. */
