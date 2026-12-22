@@ -59,12 +59,29 @@ fn accounts() {
     // secrets come back, are not readable in the file, and the account stays open next time
     s.call("secret", "{\"k\":\"session\",\"v\":{\"uid\":\"abc123\",\"refresh\":\"hush-hush\"}}"); s.call("secret", "{\"k\":\"gemini\",\"v\":\"my-key\"}"); assert_eq!(s.call("secret", "{\"k\":\"gemini\"}").get("d").s(), "my-key"); let raw = fs::read(d.join("secrets.dat")).unwrap(); for w in ["hush", "my-key"] { assert!(!raw.windows(w.len()).any(|x| x == w.as_bytes())); } assert!(!s.call("secret", "{\"k\":\"other\"}").get("error").is_null());
     let t = Server::start(0, "k".into(), d.clone(), None).unwrap(); assert_eq!(look(&t), "light"); t.call("secret", "{\"k\":\"session\",\"v\":null}"); let t = Server::start(0, "k".into(), d.clone(), None).unwrap(); assert_eq!(look(&t), "dark"); assert_eq!(t.call("secret", "{\"k\":\"gemini\"}").get("d").s(), "my-key");
-    // a key typed into the setup wizard is locked away, and leaves the plain file it came in
-    let ini = d.join("first.ini"); fs::write(&ini, "[setup]\r\nlook=dark\r\ngemini=AIza-test_key.0123456789\r\nmusic=1\r\n").unwrap(); assert!(take_key(&d, &ini)); let left = fs::read_to_string(&ini).unwrap(); assert!(!left.contains("AIza") && left.contains("look=dark") && left.contains("music=1")); assert_eq!(t.call("secret", "{\"k\":\"gemini\"}").get("d").s(), "AIza-test_key.0123456789"); assert_eq!(t.call("secret", "{\"k\":\"session\"}").get("d"), &J::Null);
-    fs::write(&ini, "[setup]\r\ngemini=not a key\r\n").unwrap(); assert!(!take_key(&d, &ini)); assert!(!fs::read_to_string(&ini).unwrap().contains("not a key")); assert!(!take_key(&d, &d.join("none.ini")));
-    // the rest of the wizard's answers, with an accent as Windows writes it, on a first start
-    let mut w = b"[first]\r\nlook=dark\r\ncourse=AS\r\nmusic=0\r\nname=Zo".to_vec(); w.push(0xEB); w.extend(b"\r\ngemini=AIza-test_key.0123456789\r\n"); fs::write(&ini, &w).unwrap(); assert!(take_key(&d, &ini)); let mut a = crate::state::App::new(J::Obj(vec![])); choices(&mut a, &ini, 0.0); let h = a.shell(); assert_eq!((h.get("name").s(), h.get("look").s(), h.get("course").s(), h.get("music").b()), ("Zoë", "dark", "AS", false));
-    // an update writes the wizard's defaults again, newer than the save: a copy with a save keeps what the student chose
-    fs::write(&ini, "[first]\r\nlook=system\r\ncourse=A2\r\nmusic=1\r\nname=Other\r\n").unwrap(); choices(&mut a, &ini, 1.0); let h = a.shell(); assert_eq!((h.get("name").s(), h.get("look").s(), h.get("course").s(), h.get("music").b()), ("Zoë", "dark", "AS", false)); choices(&mut a, &ini, 0.0); assert_eq!(a.shell().get("name").s(), "Zoë", "a name already there stays");
     assert!(!t.call("oauthOpen", "{\"url\":\"https://example.com/\",\"state\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}").get("error").is_null(), "only Google's page is opened"); let _ = fs::remove_dir_all(d);
+}
+/// What is picked in setup goes into the save, and an update changes only what was changed there.
+#[test]
+fn setup_choices() {
+    use crate::server::{choose, chosen}; let d = folder("choices"); let was = chosen(&d); assert_eq!((was.name.as_str(), was.course.as_str(), was.look.as_str(), was.music, was.account), ("", "A2", "system", true, false));
+    choose(&d, &was, "").unwrap(); assert!(!d.join("save.json").exists() && !d.join("secrets.dat").exists(), "nothing chosen, nothing written");
+    let mut want = was.clone(); (want.name, want.course, want.look, want.music) = ("Zo\u{eb}".into(), "AS".into(), "dark".into(), false); choose(&d, &want, "AIza-test_key.0123456789").unwrap(); assert_eq!(chosen(&d), want); assert!(!fs::read_to_string(d.join("save.json")).unwrap().contains("AIza"));
+    let (x, note) = load(&d); assert!(note.is_empty()); let mut s = x.s.clone(); s.set("xp", 500.0); fs::write(d.join("save.json"), crate::store::pack(&s, x.rev + 1.0, x.at)).unwrap();
+    want.look = "light".into(); choose(&d, &want, "not a key").unwrap(); let y = load(&d).0; assert_eq!((y.s.get("xp").n(), y.s.get("look").s(), y.rev), (500.0, "light", x.rev + 2.0));
+    let t = Server::start(0, "k".into(), d.clone(), None).unwrap(); assert_eq!(t.call("secret", "{\"k\":\"gemini\"}").get("d").s(), "AIza-test_key.0123456789"); let _ = fs::remove_dir_all(d);
+}
+#[test]
+fn installer() {
+    use crate::setup::*; let d = folder("setup"); let p = Place::new(Some(d.clone())); let _ = remove(&p); assert!(found(&p).is_none());
+    unsafe { #[link(name = "ole32")] extern "system" { fn CoInitializeEx(r: *mut std::ffi::c_void, f: u32) -> i32; } CoInitializeEx(std::ptr::null_mut(), 2); }
+    let name = crate::edition::NAME; let (menu, desk) = (d.join("Menu").join(format!("{name}.lnk")), d.join("Desktop").join(format!("{name}.lnk"))); let last = std::cell::Cell::new(0.0);
+    let exe = install(&p, true, |s| { assert!(s >= last.get()); last.set(s); }).unwrap(); assert_eq!(last.get(), 1.0); assert_eq!(fs::read(&exe).unwrap(), fs::read(std::env::current_exe().unwrap()).unwrap()); assert!(menu.exists() && desk.exists());
+    let f = found(&p).unwrap(); assert_eq!((f.version.as_str(), f.dir.as_path()), (env!("CARGO_PKG_VERSION"), exe.parent().unwrap()));
+    // again, over itself, without the desktop shortcut and with leftovers of an older setup
+    fs::write(f.dir.join("first.ini"), "x").unwrap(); install(&p, false, |_| ()).unwrap(); assert!(menu.exists() && !desk.exists() && !f.dir.join("first.ini").exists() && !f.dir.join(format!("{name}.new")).exists());
+    // while the program is in use, nothing changes
+    { use std::os::windows::fs::OpenOptionsExt; let _held = fs::OpenOptions::new().read(true).share_mode(1).open(&exe).unwrap(); assert!(install(&p, true, |_| ()).unwrap_err().contains("is open")); }
+    assert_eq!(remove(&p).unwrap(), exe); assert!(found(&p).is_none() && !menu.exists() && exe.exists());
+    assert!(newer("1.10.0", "1.9.2") && newer("1.6.1", "1.6") && !newer("1.6.0", "1.6.0") && !newer("1.5.2", "1.6.0")); let _ = fs::remove_dir_all(d);
 }

@@ -1,5 +1,5 @@
 # Makes the folder to hand out, from the finished files in dist:
-#   Windows\Asymptote-Setup.msi   setup wizard (for the current user, no administrator rights)
+#   Windows\Asymptote-Setup.exe   the app again: named like this, it installs itself (for the current user, no password)
 #   Windows\Asymptote.exe         the app on its own, with nothing to install
 #   Web\index.html                the web version, with its folders app and music beside it
 # -Cartesian does the same for the Further Maths app. -To chooses the folder. -Build builds everything first.
@@ -13,8 +13,8 @@ foreach ($f in $app, (Join-Path $page 'index.html'), (Join-Path $page 'app\engin
 if (-not (Get-Item $app).VersionInfo.ProductVersion) { throw "$app is not finished. Wait for build.ps1 to end." }
 $win = Join-Path $To 'Windows'; $web = Join-Path $To 'Web'; $songs = Join-Path $web 'music'
 New-Item -ItemType Directory -Force $win, $songs | Out-Null
-& (Join-Path $root 'msi.ps1') @which -Out (Join-Path $win "$name-Setup.msi")
-Copy-Item $app $win -Force
+Copy-Item $app $win -Force; Copy-Item $app (Join-Path $win "$name-Setup.exe") -Force
+$old = Join-Path $win "$name-Setup.msi"; if (Test-Path $old) { Remove-Item $old -Force } # what came before 1.6.0
 # app\ is replaced whole, so that nothing from an older version stays behind
 $old = Join-Path $web 'app'; if (Test-Path $old) { Remove-Item $old -Recurse -Force }
 Copy-Item (Join-Path $page 'app') $web -Recurse -Force; foreach ($f in 'index.html', 'sw.js', 'manifest.webmanifest') { Copy-Item (Join-Path $page $f) $web -Force }

@@ -7,7 +7,12 @@ const MINE = new Set();
 const GNAMES = ['arcsinh', 'arccosh', 'arctanh', ...FNAMES.slice(0, 4), 'sinh', 'cosh', 'tanh', ...FNAMES.slice(4), 'normalpdf', 'normalcdf', 'binompdf', 'binomcdf', 'distance', 'midpoint', 'polygon', 'nthroot', 'length', 'median', 'stdevp', 'stdev', 'floor', 'round', 'total', 'mean', 'ceil', 'sign', 'sort', 'min', 'max', 'mod', 'gcd', 'lcm', 'var', 'nCr', 'nPr', 'Ans'], BIG = { int: '∫', sum: '∑', prod: '∏', deriv: 'd' };
 if (ED.fm) FNAMES.unshift('arsinh', 'arcosh', 'artanh', 'cosech', 'sinh', 'cosh', 'tanh', 'sech', 'coth');
 /** Two small boxes either side of a letter: the number of ways to choose or to arrange. */
-const PAIR = { nCr: 'C', nPr: 'P' }, SHAPES = ['int', 'sum', 'prod', 'deriv', 'nCr', 'nPr'], SHAPE = /^(int|sum|prod|deriv|nCr|nPr)\(/;
+const PAIR = { nCr: 'C', nPr: 'P' }, SHAPES = ['int', 'sum', 'prod', 'deriv', 'nCr', 'nPr'], SHAPE = /^(int|sum|prod|deriv|nCr|nPr)\(/, CHOOSE = /^(nCr|nPr)\(/, isShape = k => !!arity(k);
+/** Names set upright when they are written on their own in words and maths. */
+const UPRIGHT = new Set('sinh cosh tanh sech csch coth arcsin arccos arctan max min sup inf lim arg det dim ker lcm hcf gcd mod Var Cov Corr sgn rank tr adj proj curl div grad erf sinc lg Re Im Po Geo NB Exp Pr cis span im hom Aut Gal'.split(' '));
+/** Commas and odd brackets inside a box, kept apart from those between the boxes. */
+const packBox = (s, one) => { const o = [...s], st = []; o.forEach((c, i) => { if (c === '(') st.push(i); if (c === ')') { if (st.length) st.pop(); else o[i] = '❩'; } }); for (const i of st) o[i] = '❨'; let d = 0; return o.map(c => { d += c === '(' ? 1 : c === ')' ? -1 : 0; return c === ',' && !d && !one ? '‚' : c; }).join(''); };
+const unpackBox = s => { let d = 0; return [...s].map(c => { d += c === '(' ? 1 : c === ')' ? -1 : 0; return d ? c : { '‚': ',', '❨': '(', '❩': ')' }[c] || c; }).join(''); };
 const row = (n = []) => { const r = { id: ++mfId, n: [], up: null }; for (const x of n) { r.n.push(x); x.in = r; } return r; };
 const chr = c => ({ id: ++mfId, c, in: null });
 /** k: frac [top, bottom], sup, sub, sqrt, root [index, inside], abs, int [inside, variable, from, to]. `auto`: made by typing, so + or = leaves it. */
@@ -15,7 +20,7 @@ const box = (k, rs, auto = false) => { const x = { id: ++mfId, k, auto, rs, in: 
 const put2 = (r, p, xs) => { for (const x of xs) x.in = r; r.n.splice(p, 0, ...xs); };
 
 function readMaths(s, words) {
-  s = s.replace(/[−–—]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/³/g, '^3').replace(/½/g, '(1/2)').replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\+-|\+\/-/g, '±').replace(/=>/g, '⇒'); let i = 0;
+  s = s.replace(/[−–—]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, words === true ? '÷' : '/').replace(/²/g, '^2').replace(/³/g, '^3').replace(/½/g, '(1/2)').replace(/¼/g, '(1/4)').replace(/¾/g, '(3/4)').replace(/⁻¹/g, '^(-1)').replace(/[⁰¹⁴-⁹]/g, c => '^' + '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).replace(/ⁿ/g, '^n').replace(/∛/g, 'cbrt').replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\+-|\+\/-/g, '±').replace(/=>/g, '⇒'); let i = 0;
   const shut = a => { let d = 0; for (let j = a; j < s.length; j++) { if (s[j] === '(') d++; if (s[j] === ')' && !--d) return j; } return -1; };
   const part = (a, b) => readMaths(s.slice(a, b), words).n;
   /** What a power, root or division acts on when it is written in a line. */
@@ -23,16 +28,17 @@ function readMaths(s, words) {
     while (s[i] === ' ') i++; const a = i; if (s[i] === '-') i++;
     if (s[i] === '(') { const e = shut(i); if (e < 0) { i = s.length; return part(a); } i = e + 1; if (low && s[i] === '^') { i++; operand(); return part(a, i); } return a === e ? [] : s[a] === '-' ? part(a, i) : part(a + 1, e); }
     const w = s.slice(i).match(/^(√|sqrt|cbrt|abs|arc?sinh|arc?cosh|arc?tanh|cosech|sinh|cosh|tanh|sech|coth|arcsin|arccos|arctan|cosec|sin|cos|tan|sec|cot|log|exp|ln)/); if (w) { i += w[0].length; if (s[i] === '^') { i++; operand(); } operand(low); return part(a, i); }
-    const m = s.slice(i).match(/^(pi|theta|\d*\.?\d+|\d+\.?|[A-Za-zπθ])/); if (!m) return part(a, i); i += m[0].length; if (words === 'g' && /^[A-Za-z]$/.test(m[0])) { const b = i - 1; if (s[i] === '_') { i++; operand(); } const q = s.slice(i).match(/^'+/)?.[0].length || 0; if (s[i + q] === '(' && (q || MINE.has(s.slice(b, i).replace(/[()]/g, ''))) && shut(i + q) > 0) i = shut(i + q) + 1; } if (low && s[i] === '^') { i++; operand(); } return part(a, i);
+    const sh = words !== 'g' && s.slice(i).match(words ? SHAPED : CHOOSE); if (sh && shut(i + sh[1].length) > 0) { i = shut(i + sh[1].length) + 1; return part(a, i); }
+    const m = s.slice(i).match(/^(pi|theta|\d*\.?\d+|\d+\.?|[A-Za-z\u0370-\u03ffℕℤℚℝℂℓℏ∞∅]|[\ud800-\udbff][\udc00-\udfff])/); if (!m) return part(a, i); i += m[0].length; if (words === 'g' && /^[A-Za-z]$/.test(m[0])) { const b = i - 1; if (s[i] === '_') { i++; operand(); } const q = s.slice(i).match(/^'+/)?.[0].length || 0; if (s[i + q] === '(' && (q || MINE.has(s.slice(b, i).replace(/[()]/g, ''))) && shut(i + q) > 0) i = shut(i + q) + 1; } if (low && s[i] === '^') { i++; operand(); } return part(a, i);
   };
   const r = row(), add = (...x) => put2(r, r.n.length, x);
   while (i < s.length) {
-    const t = s.slice(i), c = s[i]; let m;
+    const t = s.slice(i), c = String.fromCodePoint(s.codePointAt(i)); let m;
     if (c === ' ') { i++; if (words === true && r.n.length) add(chr(' ')); continue; }
     if ((m = t.match(/^(√|sqrt)/))) { i += m[0].length; add(box('sqrt', [row(operand())])); continue; }
     if (t.startsWith('cbrt')) { i += 4; add(box('root', [row([chr('3')]), row(operand())])); continue; }
     if (t.startsWith('abs(')) { i += 3; add(box('abs', [row(operand())])); continue; }
-    if (words && (m = t.match(words === 'g' ? SHAPE : /^(int)\(/)) && (words === 'g' || !LETTER.test(s[i - 1] || '')) && shut(i + m[1].length) > 0) { const big = m[1], e = shut(i + big.length), b = [[]]; let d = 0; for (const x of s.slice(i + big.length + 1, e)) { if (x === '(') d++; if (x === ')') d--; if (x === ',' && !d) b.push([]); else b.at(-1).push(x); } i = e + 1; add(box(big, [0, 1, 2, 3].slice(0, PAIR[big] ? 2 : big === 'deriv' ? 3 : 4).map(k => row(readMaths((b[k] || []).join('').trim(), words).n)))); continue; }
+    if ((m = t.match(words === 'g' ? SHAPE : words ? SHAPED : CHOOSE)) && (words === 'g' || !LETTER.test(s[i - 1] || '')) && shut(i + m[1].length) > 0) { const big = m[1], e = shut(i + big.length), b = [[]]; let d = 0; for (const x of s.slice(i + big.length + 1, e)) { if (x === '(') d++; if (x === ')') d--; if (x === ',' && !d) b.push([]); else b.at(-1).push(x); } i = e + 1; if (arity(big) === 1) b[0] = b.flatMap((x, k) => k ? [',', ...x] : x); add(box(big, Array.from({ length: arity(big) }, (_, k) => k).map(k => row(readMaths(unpackBox((b[k] || []).join('').trim()), words).n)))); continue; }
     if ((m = t.match(/^(pi|theta)(?![a-z])/)) || (words !== true && (m = t.match(/^(pi|theta)/)))) { i += m[0].length; add(chr(m[1] === 'pi' ? 'π' : 'θ')); continue; }
     if (!words && (m = t.match(/^(or|and)(?![a-z])/))) { i += m[0].length; add(...[...m[0]].map(chr)); continue; }
     if (words === true && (m = t.match(/^[A-Za-z]+/))) { i += m[0].length; add(...[...m[0]].map(chr)); continue; }
@@ -40,7 +46,7 @@ function readMaths(s, words) {
     if (c === '/') { i++; const a = takeOperand(r, r.n.length), m = a[0]?.c === 'd' && s.slice(i).match(/^d[A-Za-zθ](\^\d)?/); if (m) { i += m[0].length; const b = row([chr('d'), chr(m[0][1])]); if (m[1]) put2(b, 2, [box('sup', [row([chr(m[1][1])])], true)]); add(box('frac', [row(a), b], true)); continue; } add(box('frac', [row(a), row(operand(true))], true)); continue; }
     if (c === '|') { const e = s.indexOf('|', i + 1); if (e > 0 && !/P\([^()]*$/.test(s.slice(0, i))) { const x = part(i + 1, e); i = e + 1; add(box('abs', [row(x)])); continue; } }
     if (c === '(') { const e = shut(i); if (e > 0) { const x = part(i + 1, e); i = e + 1; const f = x.at(-1), whole = y => y?.k === 'frac' && y.rs.every(q => q.n.length && q.n.every(z => /^\d$/.test(z.c))); if (s[i] !== '^' && f?.k === 'frac' && x.length === 1) add(f); else if (s[i] !== '^' && whole(f) && x.length > 2 && x.at(-2).c === '+' && x.slice(0, -2).every(z => /^\d$/.test(z.c))) add(...x.slice(0, -2), f); else add(chr('('), ...x, chr(')')); continue; } }
-    i++; add(chr(c));
+    i += c.length; add(chr(c));
   }
   return r;
 }
@@ -55,15 +61,15 @@ function closes(n, a) { let d = 0; for (let j = a; j < n.length; j++) { if (n[j]
 function groups(n, words) {
   const o = []; for (let i = 0; i < n.length;) {
     if (!LETTER.test(n[i].c || '')) { o.push({ a: i, b: ++i }); continue; } let e = i; while (e < n.length && LETTER.test(n[e].c || '')) e++; const w = n.slice(i, e).map(x => x.c).join('');
-    const F = words === 'g' ? GNAMES : FNAMES, f = F.find(f => w.startsWith(f)), low = w.toLowerCase(), rest = f ? w.slice(f.length) : ''; if (words === true && (f ? (rest.length > 2 && /[aeiou]/.test(rest) && !F.some(f => rest.includes(f))) || low === 'since' : w.length > 3 || SHORT.includes(low) || (w.length === 3 && /[aeiou]/.test(w) && !/^d|xy/.test(w)))) { o.push({ a: i, b: e, t: 'word' }); i = e; continue; }
+    if (words === true && UPRIGHT.has(w)) { o.push({ a: i, b: e, t: 'fn' }); i = e; continue; } const F = words === 'g' ? GNAMES : FNAMES, f = F.find(f => w.startsWith(f)), low = w.toLowerCase(), rest = f ? w.slice(f.length) : ''; if (words === true && (f ? (rest.length > 2 && /[aeiou]/.test(rest) && !F.some(f => rest.includes(f))) || low === 'since' : w.length > 3 || SHORT.includes(low) || (w.length === 3 && /[aeiou]/.test(w) && !/^d|xy/.test(w)))) { o.push({ a: i, b: e, t: 'word' }); i = e; continue; }
     while (i < e) { const s = n.slice(i, e).map(x => x.c).join(''), g = F.find(f => s.startsWith(f)), j = !words && JOIN.find(f => s.startsWith(f)); const l = (g || j || ' ').length; o.push({ a: i, b: i + l, t: g ? 'fn' : j ? 'join' : '' }); i += l; }
   } return o;
 }
 function writeMaths(r, words) {
-  let o = ''; const n = r.n, W = x => writeMaths(x, words), bare = s => /^(\d*\.?\d+|[A-Za-zπθ])$/.test(s) ? s : `(${s})`;
+  let o = ''; const n = r.n, W = x => writeMaths(x, words), bare = s => /^(\d*\.?\d+|[A-Za-z\u0370-\u03ff∞])$/.test(s) ? s : `(${s})`;
   for (const g of groups(n, words)) {
     const x = n[g.a], next = n[g.b]; if (g.t === 'join') { o += ` ${n.slice(g.a, g.b).map(y => y.c).join('')} `; continue; } if (x.c) { o += n.slice(g.a, g.b).map(y => y.c).join('').replace('×', '*'); continue; }
-    const [a, b, c, d] = x.rs.map(W); if ((['abs', 'root'].includes(x.k) || SHAPES.includes(x.k)) && LETTER.test(o.at(-1) || '')) o += ' ';
+    const [a, b, c, d] = x.rs.map(W); if ((['abs', 'root'].includes(x.k) || isShape(x.k)) && LETTER.test(o.at(-1) || '')) o += ' ';
     if (x.k === 'frac') {
       const whole = o.match(/(^|[^\w.)\]πθ])(\d+) ?$/); if (/^\d+$/.test(a) && /^\d+$/.test(b) && +a < +b && whole) { o = o.slice(0, o.length - whole[0].length + whole[1].length) + `(${whole[2]}+${a}/${b})`; continue; }
       if (/^d(\^2 ?)?[A-Za-zθ]?$/.test(a) && /^d[A-Za-zθ](\^2)?$/.test(b)) { o += `${a}/${b}`; continue; }
@@ -71,7 +77,8 @@ function writeMaths(r, words) {
     } else if (x.k === 'sup' || x.k === 'sub') o += (x.k === 'sup' ? '^' : '_') + (/^\d+$/.test(a) && !DIGIT.test(next?.c || '') ? a : `(${a})`) + (x.k === 'sup' && LETTER.test(next?.c || '') ? ' ' : '');
     else if (x.k === 'sqrt') o += `√(${a})`; else if (x.k === 'root') o += a === '3' ? `cbrt(${b})` : `((${b})^(1/${bare(a)}))`; else if (x.k === 'abs') o += words === true ? `|${a}|` : `abs(${a})`;
     else if (PAIR[x.k]) o += `${x.k}(${a}, ${b})`; else if (x.k === 'deriv') o += `deriv(${a}, ${b || 'x'}, ${c})`;
-    else if (BIG[x.k]) o += c || d || x.k !== 'int' ? `${x.k}(${a}, ${b || 'x'}, ${c}, ${d})` : `int(${a}, ${b || 'x'})`;
+    else if (!words && /^mat\dx1$/.test(x.k)) o += `(${x.rs.map(W).join(', ')})`; else if (isShape(x.k) && !BIG[x.k]) o += `${x.k}(${x.rs.map(r => packBox(W(r), x.rs.length === 1)).join(', ')})`;
+    else if (BIG[x.k] && words === true) { const [a, b, c, d] = x.rs.map(r => packBox(W(r))); o += c || d || x.k !== 'int' ? `${x.k}(${a}, ${b || 'x'}, ${c}, ${d})` : `int(${a}, ${b || 'x'})`; } else if (BIG[x.k]) o += c || d || x.k !== 'int' ? `${x.k}(${a}, ${b || 'x'}, ${c}, ${d})` : `int(${a}, ${b || 'x'})`;
   } return o;
 }
 
@@ -85,11 +92,11 @@ function drawMaths(r, at, words, style = '') {
     else if (g.t === 'fn') { if (prev && /[\w)πθ]/.test(prev.c || '') || prev?.k) push('<mspace width=".17em"></mspace>'); for (const y of n.slice(g.a, g.b)) push(`<mi mathvariant="normal" ${one(y)}>${y.c}</mi>`); if (next?.c && next.c !== '(' && !OPS2.includes(next.c)) push('<mspace width=".17em"></mspace>'); }
     else if (x.c) {
       const c = x.c;
-      if (DIGIT.test(c)) push(`<mn ${one(x)}>${c}</mn>`); else if (LETTER.test(c) || 'πθ'.includes(c)) push(`<mi ${one(x)}>${c}</mi>`); else if (c === ' ') push(`<mspace ${one(x)} width=".35em" height=".6em"></mspace>`);
+      if (DIGIT.test(c)) push(`<mn ${one(x)}>${c}</mn>`); else if (LETTER.test(c) || GLYPH.test(c)) push(`<mi ${one(x)}${/[\u2102-\u2138∞∅∇∆\u0391-\u03a9]/.test(c) ? ' mathvariant="normal"' : ''}>${c}</mi>`); else if (TIGHT.test(c)) push(`<mo ${one(x)} form="postfix" lspace=".06em" rspace=".06em" stretchy="false">${esc(c)}</mo>`); else if (c === '\\') push(`<mtext ${one(x)} class="cmd">\\</mtext>`); else if (c === ' ') push(`<mspace ${one(x)} width=".35em" height=".6em"></mspace>`);
       else if (c === '(') { stack.push(out.length); push(`<mo ${one(x)} form="prefix" stretchy="true">(</mo>`); }
       else if (c === ')') { const a = stack.pop(), e = `<mo ${one(x)} form="postfix" stretchy="true">)</mo>`; if (a === undefined) push(e); else { const inner = out.splice(a); push(`<mrow>${inner.join('')}${e}</mrow>`); } }
       else if ("[]{}'!:".includes(c)) push(`<mo ${one(x)} form="postfix" lspace="0" rspace="${c === ':' ? '.3em' : '0'}" stretchy="false">${esc(c)}</mo>`);
-      else { const sign = '+-±'.includes(c) && (!prev || (prev.c && (OPS2 + '(×').includes(prev.c))); push(`<mo ${one(x)} form="${sign ? 'prefix' : 'infix'}"${c === ',' ? ' rspace=".35em"' : sign ? ' lspace="0" rspace="0"' : c === '|' ? ' lspace=".1em" rspace=".1em"' : ' lspace=".24em" rspace=".24em"'} stretchy="false">${esc(c === '-' ? '−' : c)}</mo>`); }
+      else { const sign = '+-±∓'.includes(c) && (!prev || (prev.c && (OPS2 + '(×').includes(prev.c))); push(`<mo ${one(x)} form="${sign ? 'prefix' : 'infix'}"${c === ',' ? ' rspace=".35em"' : sign ? ' lspace="0" rspace="0"' : c === '|' ? ' lspace=".1em" rspace=".1em"' : ' lspace=".24em" rspace=".24em"'} stretchy="false">${esc({ '-': '−', '*': '×' }[c] || c)}</mo>`); }
     }
     else if (x.k === 'sup' || x.k === 'sub') { let b = out.pop(); if (b?.startsWith('<mspace width')) b = out.pop(); push(`<m${x.k}>${b || '<mrow></mrow>'}<mrow ${one(x)}>${sub(x.rs[0])}</mrow></m${x.k}>`); if (prev && LETTER.test(prev.c || '') && gs[q - 1]?.t === 'fn' && next?.c !== '(') push('<mspace width=".17em"></mspace>'); }
     else if (x.k === 'frac') push(`<mrow ${one(x)}><mspace width=".08em"></mspace><mfrac>${sub(x.rs[0])}${sub(x.rs[1])}</mfrac><mspace width=".08em"></mspace></mrow>`);
@@ -98,9 +105,23 @@ function drawMaths(r, at, words, style = '') {
     else if (PAIR[x.k]) push(`<mrow ${one(x)}><mmultiscripts><mi mathvariant="normal">${PAIR[x.k]}</mi>${sub(x.rs[1])}<mrow></mrow><mprescripts></mprescripts><mrow></mrow>${sub(x.rs[0])}</mmultiscripts></mrow>`);
     else if (x.k === 'deriv') push(`<mrow ${one(x)}><mfrac><mi>d</mi><mrow><mi>d</mi>${sub(x.rs[1])}</mrow></mfrac><msub><mrow><mo stretchy="true" form="prefix">(</mo>${sub(x.rs[0])}<mo stretchy="true" form="postfix">)</mo></mrow><mrow>${drawMaths(x.rs[1], null, words)}<mo>=</mo>${sub(x.rs[2])}</mrow></msub></mrow>`);
     else if (x.k === 'sum' || x.k === 'prod') push(`<mrow ${one(x)}><munderover><mo movablelimits="false">${BIG[x.k]}</mo><mrow>${sub(x.rs[1])}<mo>=</mo>${sub(x.rs[2])}</mrow>${sub(x.rs[3])}</munderover><mspace width=".17em"></mspace>${sub(x.rs[0])}</mrow>`);
+    else if (SHP[x.k] && !BIG[x.k] || GRID.test(x.k)) push(`<mrow ${one(x)}>${drawShape(x, sub)}</mrow>`);
     else if (x.k === 'int') { const lim = x.rs[2].n.length || x.rs[3].n.length || x.rs.some(y => within(at, y)); push(`<mrow ${one(x)}>${lim ? `<msubsup><mo>∫</mo>${sub(x.rs[2])}${sub(x.rs[3])}</msubsup>` : '<mo>∫</mo>'}${sub(x.rs[0])}<mspace width=".17em"></mspace><mi>d</mi>${sub(x.rs[1])}</mrow>`); }
   });
   return `<mrow data-r="${r.id}">${out.join('')}</mrow>`;
+}
+/** The shapes that only words and maths together can hold: limits, matrices, accents and the rest. */
+function drawShape(x, sub) {
+  const k = x.k, S = SHP[k]; if (S?.d) return S.d(...x.rs.map(r => sub(r))); const [a, b, c] = x.rs.map(r => sub(r)), g = k.match(GRID), mo = (t, f, more = '') => `<mo stretchy="true" form="${f}" ${more}>${t}</mo>`;
+  if (g) { const w = +g[3], cells = x.rs.map(r => sub(r)), t = `<mtable${/case/.test(g[1]) ? ' class="cases"' : g[1] === 'aug' ? ' class="aug"' : g[1] === 'grid' ? ' class="ruled"' : ''}>${Array.from({ length: +g[2] }, (_, i) => `<mtr>${cells.slice(i * w, i * w + w).map(h => `<mtd>${h}</mtd>`).join('')}</mtr>`).join('')}</mtable>`, [l, r] = GRIDS[g[1]]; return (l ? mo(l, 'prefix') : '') + t + (r ? mo(r, 'postfix') : ''); }
+  if (S.top) return `<mover accent="true">${a}<mo stretchy="${k === 'vec' || k === 'bar'}">${S.top}</mo></mover>`; if (S.wrap) return mo(S.wrap[0], 'prefix') + a + mo(S.wrap[1], 'postfix');
+  if (k === 'lim') return `<munder><mo movablelimits="false" lspace="0" rspace="0">lim</mo><mrow>${a}<mo lspace=".1em" rspace=".1em">→</mo>${b}</mrow></munder><mspace width=".22em"></mspace>${c}`;
+  if (k === 'limits') return `<msubsup><mrow>${mo('[', 'prefix')}${a}${mo(']', 'postfix')}</mrow>${b}${c}</msubsup>`;
+  if (['iint', 'iiint', 'oint'].includes(k)) return `<munder><mo movablelimits="false">${{ iint: '∬', iiint: '∭', oint: '∮' }[k]}</mo>${c}</munder>${a}<mspace width=".17em"></mspace><mi>d</mi>${b}`;
+  if (k === 'union' || k === 'inter') return `<munderover><mo movablelimits="false">${k === 'union' ? '⋃' : '⋂'}</mo>${b}${c}</munderover><mspace width=".17em"></mspace>${a}`;
+  if (k === 'binom') return `${mo('(', 'prefix')}<mfrac linethickness="0">${a}${b}</mfrac>${mo(')', 'postfix')}`; if (k === 'uline') return `<munder accentunder="true">${a}<mo stretchy="true">_</mo></munder>`; if (k === 'bold') return `<mrow class="vb">${a}</mrow>`;
+  if (k === 'overset') return `<mover>${b}${a}</mover>`; if (k === 'underset') return `<munder>${b}${a}</munder>`; if (k === 'brace') return `<munder><munder>${a}<mo stretchy="true">⏟</mo></munder>${b}</munder>`; if (k === 'pre') return `<mmultiscripts>${c}<mprescripts></mprescripts>${b}${a}</mmultiscripts>`; if (k === 'both') return `<msubsup>${a}${b}${c}</msubsup>`;
+  return `<mrow class="${k}">${a}</mrow>`;
 }
 const within = (r, top) => { for (; r; r = r.up?.in) if (r === top) return true; return false; };
 
@@ -127,14 +148,14 @@ class MathField {
   word() { let a = this.p; while (a && LETTER.test(this.r.n[a - 1].c || '')) a--; return this.r.n.slice(a, this.p).map(x => x.c).join(''); }
   cut(n) { this.r.n.splice(this.p - n, n); this.p -= n; }
   type(c) {
-    c = { '−': '-', '*': '×', '·': '×', '÷': '/', '\n': '' }[c] ?? c; if (!c) return; const up = () => this.r.up, last = () => this.p === this.r.n.length && this.r.n.length > 0, letter = LETTER.test(c);
+    { const n = LETTER.test(c) ? '' : this.command(); if (n && NAMED[n]) { this.name(n); if (c === ' ') return; } } c = { '−': '-', '*': '×', '·': '×', '÷': '/', '\n': '' }[c] ?? c; if (!c) return; const up = () => this.r.up, last = () => this.p === this.r.n.length && this.r.n.length > 0, letter = LETTER.test(c);
     if ('²³'.includes(c)) { this.type('^'); this.type(c === '²' ? '2' : '3'); return this.out(); }
     if (this.o.ans && !this.root.n.length && '+×/^!'.includes(c)) this.ins(...[...'Ans'].map(chr));
-    if (!letter) { const w = this.word(); if (w === 'pi' || w === 'theta') { this.cut(w.length); this.ins(chr(w === 'pi' ? 'π' : 'θ')); } if (c === '(' && this.w) { const k = SHAPES.find(k => this.w === 'g' ? w.endsWith(k) : w === k && k === 'int'); if (k) { this.cut(k.length); return this.make(k); } const u = this.r.up; if (u?.k === 'frac' && this.r === u.rs[1] && last() && /^d(\^2 ?)?$/.test(writeMaths(u.rs[0])) && /^d[A-Za-zθ](\^2)?$/.test(writeMaths(this.r))) this.out(); } }
+    if (!letter) { const w = this.word(); if (w === 'pi' || w === 'theta') { this.cut(w.length); this.ins(chr(w === 'pi' ? 'π' : 'θ')); } if (c === '(' && this.w) { const m = this.w === true && this.r.n.slice(Math.max(0, this.p - 8), this.p).map(x => x.c || ' ').join('').match(/[a-z]+[1-8]x[1-8]$/)?.[0], k = this.w === 'g' ? SHAPES.find(k => w.endsWith(k)) : m && GRID.test(m) ? m : SHP[w] ? w : null; if (k) { this.cut(k.length); return this.make(k); } const u = this.r.up; if (u?.k === 'frac' && this.r === u.rs[1] && last() && /^d(\^2 ?)?$/.test(writeMaths(u.rs[0])) && /^d[A-Za-zθ](\^2)?$/.test(writeMaths(this.r))) this.out(); } }
     const held = this.clear();
     while (up()?.group === 1 && last() && (OPS2 + '×/{~').includes(c)) this.out();
     while (up()?.auto && last() && !this.open() && this.r !== up().rs[1 - (up().k === 'frac' ? 1 : 2)]) { const u = up(), sup = u.k !== 'frac', base = u.in.n[u.in.n.indexOf(u) - 1]; if ((OPS2 + '×{~:').includes(c) || (sup && c === '(') || (!sup && c === '/') || (u.k === 'sup' && c === '/' && /^-?(\d{2,}|[02-9])$/.test(writeMaths(this.r))) || (sup && letter && !(base?.c === 'e' || DIGIT.test(base?.c || '')) && DIGIT.test(this.r.n.at(-1).c || ''))) this.out(); else break; }
-    if ('=<>≤≥⇒,'.includes(c) && !this.open()) while (up()) { if (c === ',' && SHAPES.includes(up().k)) return this.slot(1); this.out(); }
+    if ('=<>≤≥⇒,'.includes(c) && !this.open()) while (up()) { if (c === ',' && isShape(up().k)) { if (this.w === true && this.r === up().rs.at(-1)) break; return this.slot(1); } if (isShape(up().k) && !BIG[up().k] && c !== ',') break; this.out(); }
     const before = this.r.n[this.p - 1];
     if (c === '/') { const x = held?.length ? held : takeLen(this); const f = box('frac', [row(x), row()], x.length > 0); this.ins(f); return this.enter(f.rs[x.length ? 1 : 0]); }
     if (c === '^' || c === '_') { const n = this.r.n[this.p]; if (n?.k === (c === '^' ? 'sup' : 'sub')) return this.enter(n.rs[0]); const x = box(c === '^' ? 'sup' : 'sub', [row()], true); this.ins(x); return this.enter(x.rs[0]); }
@@ -146,32 +167,38 @@ class MathField {
     if (c === '|') { if (up()?.k === 'abs' && last()) return this.out(); if (!/P\([^()]*$/.test(this.r.n.slice(0, this.p).map(x => x.c || '?').join(''))) { const x = box('abs', [row(held || [])]); this.ins(x); return this.enter(x.rs[0]); } }
     if (c === ' ') { if (up() && last()) return up().k === 'frac' && this.r === up().rs[0] ? this.enter(up().rs[1]) : this.out(); if (!before || before.c === ' ' || this.w === 'g') return; if (!this.w && !JOIN.includes(this.word()) && !DIGIT.test(before.c || '')) return; }
     if (c === '=' && before?.c === '<') { this.cut(1); c = '≤'; } else if (c === '=' && before?.c === '>') { this.cut(1); c = '≥'; } else if (c === '-' && before?.c === '+') { this.cut(1); c = '±'; } else if (c === '>' && before?.c === '=') { this.cut(1); c = this.w === true ? '⇒' : '≥'; }
-    this.ins(chr(c)); if (!letter) return; const w = this.word();
+    this.ins(chr(c)); if (!letter) return; const w = this.word(); { const n = this.command(); if (n && NAMED[n] && !Object.keys(NAMED).some(x => x !== n && x.startsWith(n))) return this.name(n); }
     for (const k of ['sqrt', 'cbrt']) if (w.endsWith(k)) { this.cut(4); this.make(k); this.r.up.group = 1; return; }
     if (this.w !== true && /(pi|theta)$/.test(w)) { this.cut(w.endsWith('pi') ? 2 : 5); this.ins(chr(w.endsWith('pi') ? 'π' : 'θ')); }
   }
+  /** The name being typed after a backslash, or nothing. */
+  command() { let a = this.p; while (a && LETTER.test(this.r.n[a - 1].c || '')) a--; return a && this.r.n[a - 1].c === '\\' ? this.r.n.slice(a, this.p).map(x => x.c).join('') : ''; }
+  name(n) { this.cut(n.length + 1); this.place(NAMED[n]); }
+  /** Put in a symbol exactly as it is, or a shape. */
+  place(k) { didSym(k); if (k[0] === '~' && k.length > 1) { if (this.w !== true) return; this.clear(); const x = readMaths(k.slice(1), true).n; this.ins(...x); const find = l => { for (const y of l) for (const r of y.rs || []) { if (!r.n.length) return r; const f = find(r.n); if (f) return f; } }, r = find(x); if (r) this.enter(r, 0); } else if (k[0] === '#' && k.length > 1) { const n = k.slice(1); if (isShape(n) && this.w !== true && !(this.w === 'g' ? SHAPES.includes(n) : CHOOSE.test(n + '('))) return; this.make(n); } else { this.clear(); this.ins(...[...k].map(chr)); } }
   /** Put in an empty shape, or put it around what is selected. */
   make(k) {
+    if (isShape(k) && !SHAPES.includes(k)) { const h = this.clear() || [], S = SHP[k] || { from: [] }, at = S.at ?? 0, slot = k === 'lim' ? 2 : k === 'both' || k === 'limits' ? 0 : at, rs = Array.from({ length: arity(k) }, (_, i) => row(i === slot && h.length ? h : readMaths(S.from?.[i] || '', true).n)), x = box(k, rs); this.ins(x); return this.enter(h.length && rs.length > 1 ? rs.find(r => !r.n.length) || rs[0] : rs[at]); }
     const h = this.clear() || [], into = { frac: () => [row(h), row()], sup: () => [row()], sub: () => [row()], sqrt: () => [row(h)], cbrt: () => [row([chr('3')]), row(h)], root: () => [row(), row(h)], abs: () => [row(h)], int: () => [row(h), row([chr('x')]), row(), row()], sum: () => [row(h), row([chr('n')]), row([chr('1')]), row()], prod: () => [row(h), row([chr('n')]), row([chr('1')]), row()], deriv: () => [row(h), row([chr('x')]), row()], nCr: () => [row(h), row()], nPr: () => [row(h), row()] }[k](); if (k === 'sup' && h.length) this.ins(chr('('), ...h, chr(')'));
     const x = box(k === 'cbrt' ? 'root' : k, into); this.ins(x); this.enter(k === 'cbrt' ? x.rs[1] : k === 'frac' && h.length ? x.rs[1] : x.rs[0]);
   }
   /** A key on the board: a shape, or text typed letter by letter. */
   press(k) {
     this.focus(); if (this.o.ans && !this.root.n.length && (k === '^2' || k === '#sup')) this.ins(...[...'Ans'].map(chr));
-    if (k === 'left' || k === 'right') this.step(k === 'left' ? -1 : 1); else if (k === 'del') this.back(); else if (k === 'done') return this.o.enter?.();
-    else if (k[0] === '#') this.make(k.slice(1)); else if (k === '^2') { if (this.p || this.r.up) { this.type('^'); this.type('2'); this.out(); } } else if (k === 'e^') { this.type('e'); this.make('sup'); } else if (k === 'log_') { for (const c of 'log') this.type(c); this.make('sub'); } else if (k === 'd/dx') { this.make('frac'); this.ins(chr('d'), chr('y')); this.enter(this.r.up.rs[1]); this.ins(chr('d'), chr('x')); this.out(); } else if (k === 'ddx') { this.make('frac'); this.ins(chr('d')); this.enter(this.r.up.rs[1]); this.ins(chr('d'), chr('x')); this.out(); this.type('('); } else if (k === 'or' || k === 'and') this.ins(...[...k].map(chr)); else for (const c of k) this.type(c); this.changed();
+    if (k === '∂/∂') { this.make('frac'); this.ins(chr('∂')); this.enter(this.r.up.rs[1]); this.ins(chr('∂'), chr('x')); this.enter(this.r.up.rs[0]); } else if (k === 'left' || k === 'right') this.step(k === 'left' ? -1 : 1); else if (k === 'del') this.back(); else if (k === 'done') return this.o.enter?.();
+    else if (k[0] === '#') this.make(k.slice(1)); else if (k[0] === '=' && k.length > 1) this.place(k.slice(1)); else if (k === '^2') { if (this.p || this.r.up) { this.type('^'); this.type('2'); this.out(); } } else if (k === 'e^') { this.type('e'); this.make('sup'); } else if (k === 'log_') { for (const c of 'log') this.type(c); this.make('sub'); } else if (k === 'd/dx') { this.make('frac'); this.ins(chr('d'), chr('y')); this.enter(this.r.up.rs[1]); this.ins(chr('d'), chr('x')); this.out(); } else if (k === 'ddx') { this.make('frac'); this.ins(chr('d')); this.enter(this.r.up.rs[1]); this.ins(chr('d'), chr('x')); this.out(); this.type('('); } else if (k === 'or' || k === 'and') this.ins(...[...k].map(chr)); else for (const c of k) this.type(c); this.changed();
   }
   /** A pair of brackets round what is selected, or with the cursor inside them. */
   pair() { const h = this.from != null; this.type('('); if (!h) { this.ins(chr(')')); this.p--; } }
   back() {
     if (this.from != null) return void this.clear(); if (this.p) { const x = this.r.n[this.p - 1]; if (x.k && x.rs.some(r => r.n.length)) return this.enter(BIG[x.k] ? x.rs[0] : x.rs.at(-1)); return this.cut(1); }
-    const u = this.r.up; if (!u) return this.root.n.length ? 0 : this.o.back?.(); const i = u.in.n.indexOf(u), before = u.rs.slice(0, u.rs.indexOf(this.r)).reduce((a, r) => a + r.n.length, 0), all = BIG[u.k] ? u.rs[0].n : u.rs.flatMap(r => r.n); u.in.n.splice(i, 1); this.enter(u.in, i); put2(this.r, i, all); this.p = i + Math.min(before, all.length);
+    const u = this.r.up; if (!u) return this.root.n.length ? 0 : this.o.back?.(); const i = u.in.n.indexOf(u), before = u.rs.slice(0, u.rs.indexOf(this.r)).reduce((a, r) => a + r.n.length, 0), all = BIG[u.k] ? u.rs[0].n : SHP[u.k]?.body !== undefined ? u.rs[SHP[u.k].body].n : u.rs.flatMap(r => r.n); u.in.n.splice(i, 1); this.enter(u.in, i); put2(this.r, i, all); this.p = i + Math.min(before, all.length);
   }
   slot(d) { const u = this.r.up, i = u.rs.indexOf(this.r) + d; if (i < 0) return this.enter(u.in, u.in.n.indexOf(u)); if (i >= u.rs.length) return this.out(); this.enter(u.rs[i], d > 0 && !BIG[u.k] ? 0 : u.rs[i].n.length); }
   step(d) { const x = this.r.n[d < 0 ? this.p - 1 : this.p]; if (x?.k) { const rs = x.rs; return this.enter(d < 0 ? rs.at(-1) : rs[0], d < 0 ? undefined : 0); } if (x) return void (this.p += d); if (this.r.up) this.slot(d); }
   input(e) {
     if (e.inputType === 'insertCompositionText') return; e.preventDefault(); const t = e.inputType;
-    if (t === 'insertText') for (const c of e.data || '') this.type(c); else if (t === 'insertFromPaste' || t === 'insertFromDrop') { this.clear(); this.ins(...readMaths((e.data || e.dataTransfer?.getData('text') || '').replace(/\s+/g, ' ').trim(), this.w).n); } else if (t.startsWith('deleteContentBackward') || t === 'deleteByCut' || t === 'deleteWordBackward') this.back(); else if (t.startsWith('deleteContentForward')) { if (this.from != null) this.clear(); else if (this.r.n[this.p]) { this.p++; this.back(); } } else if (t === 'historyUndo') return this.undo(); this.changed();
+    if (t === 'insertText') for (const c of e.data || '') this.type(c); else if (t === 'insertFromPaste' || t === 'insertFromDrop') { this.clear(); const x = (e.data || e.dataTransfer?.getData('text') || '').replace(/\s+/g, ' ').trim(); this.ins(...readMaths(/\\[A-Za-z]/.test(x) ? fromTex(x.replace(/^\$+|\$+$|^\\[[(]|\\[\])]$/g, '')) : x, this.w).n); } else if (t.startsWith('deleteContentBackward') || t === 'deleteByCut' || t === 'deleteWordBackward') this.back(); else if (t.startsWith('deleteContentForward')) { if (this.from != null) this.clear(); else if (this.r.n[this.p]) { this.p++; this.back(); } } else if (t === 'historyUndo') return this.undo(); this.changed();
   }
   undo() { if (!this.past.length) return this.o.undo?.(); const t = this.past.pop(); this.set(t); this.o.change?.(t); }
   key(e) {
@@ -209,15 +236,44 @@ const KEYS = {
 const plain = c => [c, /^[a-z]$/.test(c) ? mk(`<mi>${c}</mi>`) : c.length > 1 ? c : mk(/\d/.test(c) ? `<mn>${c}</mn>` : `<mo>${esc(c === '-' ? '−' : c)}</mo>`), ''];
 const K = a => a.split(' ').map(k => KEYS[k] || plain(k));
 const FIRST = { Ineq: 'x < ≤ > ≥ or and', Set: ', ±', Pt: '( , )', Vec: 'i j ( , )', Eqn: 'x y =', Num: '±', Mat: '- i', Cx: 'i , ±', wk: 'int dydx = ⇒ ≤ ≥' };
+/** A key for a symbol, by its name, and one for a shape, drawn with its boxes empty. */
+const symKey = s => { const [c, n] = s.split(' '); return ['=' + c, mk(GLYPH.test(c) ? `<mi>${c}</mi>` : `<mo stretchy="false">${esc(c)}</mo>`), `${n[0].toUpperCase() + n.slice(1)} (type \\${n})`]; };
+const shapeKey = k => KEYS[k] || ['#' + k, mk(drawMaths(row([box(k, Array.from({ length: arity(k) }, (_, i) => readMaths(SHP[k]?.from?.[i] || '', true)))]), null, true)), SHP[k]?.says || k.replace(GRID, (m, g, a, b) => `${GRIDS[g][2]}, ${a} by ${b} (type ${k} and a bracket)`)];
+/** A key for a whole piece of maths. */
+const pieceKey = ([t, says]) => ['=~' + t, mk(drawMaths(readMaths(t, true), null, true)), says];
+const S2 = (...l) => l.map(shapeKey), G2 = k => SYMBOLS[k].map(symKey);
+const T2 = g => TEMPLATES[g].map(pieceKey), F2 = (...l) => l.map(k => ['#' + k, pieceKey([`${k}(A)`])[1], SHP[k].says]);
+/** The last symbols used, newest first. */
+const recent = [];
+/** The tabs where words and maths are written together: notes, working and written answers. */
+const everything = () => everything.o ||= [
+  ['Calculus', [...S2('int', 'lim', 'limits', 'evalat', 'intover', 'iint', 'iiint', 'oint', 'oiint', 'deriv', 'nderiv'), ...K('dydx ddx'), ...S2('pderiv', 'pderivn', 'pmixed', 'dot', 'ddot', 'dddot', 'limsup', 'liminf', 'maxover', 'minover', 'supover', 'infover', 'argmax', 'argmin'), ...G2('Calculus')]],
+  ['Sums', S2('sum', 'sumover', 'prod', 'prodover', 'union', 'inter', 'coprod', 'bigoplus', 'bigotimes', 'bigodot', 'bigwedge', 'bigvee', 'bigsqcup', 'biguplus')],
+  ['Vectors', [...S2('vec', 'bold', 'uline', 'uvec', 'hat', 'harpoon', 'lvec', 'lrvec', 'segment', 'abs', 'norm', 'ijvec', 'ijkvec', 'mat2x1', 'mat3x1', 'mat4x1', 'mat1x2', 'mat1x3', 'dotp', 'crossp', 'triplep', 'projon', 'inner', 'vline', 'bra', 'ket', 'braket', 'commu'), ...T2('Vectors')]],
+  ['Counting', [...S2('nCr', 'nPr', 'binom'), ...K('!'), ...S2('multichoose', 'nHr', 'subfactorial', 'fallbar', 'risebar', 'stira', 'stirb', 'eulern', 'qbinom', 'cyclep'), ...T2('Counting')]],
+  ['Probability', [...S2('prob', 'pgiven', 'expect', 'egiven', 'variance', 'covar', 'normald', 'binomd', 'poissond', 'geomd', 'negbind', 'uniformd', 'expond'), ...T2('Probability')]],
+  ['Functions', K(`sin cos tan sec cosec cot arcsin arccos arctan sinh cosh tanh ${ED.fm ? 'arsinh arcosh artanh sech cosech coth ' : ''}log logb ln ex exp root max min sup inf arg Re Im sgn det tr rank dim ker gcd hcf lcm mod erf`)],
+  ['Greek', G2('Greek')], ['Relations', G2('Relations')], ['Operators', G2('Operators')], ['Sets and logic', [...S2('curly', 'setof', 'icc', 'ioo', 'ico', 'ioc', 'union', 'inter'), ...G2('Sets and logic')]], ['Arrows', [...S2('xto', 'xfrom', 'ximp', 'xiff', 'xeq', 'xmap', 'xrev'), ...G2('Arrows')]], ['Geometry', [...S2('segment', 'vec', 'lrvec', 'arcover', 'widehat'), ...G2('Geometry')]],
+  ['Matrices', S2('mat2x1', 'mat3x1', 'mat2x2', 'mat3x3', 'mat2x3', 'mat3x2', 'mat3x4', 'mat4x4', 'det2x2', 'det3x3', 'aug2x3', 'aug3x4', 'sqm2x2', 'sqm3x3', 'nrm2x2', 'brc2x2', 'cases2x2', 'cases3x2', 'rcase2x1', 'stk2x1', 'stk3x1', 'stk2x2', 'grid2x2', 'grid3x3', 'grid2x5')],
+  ['Brackets', S2('abs', 'norm', 'floor', 'ceil', 'nint', 'sq', 'curly', 'ang', 'dbl', 'lbrc', 'rbrc', 'setof', 'icc', 'ioo', 'ico', 'ioc')],
+  ['Accents', S2('bar', 'hat', 'tilde', 'vec', 'dot', 'ddot', 'dddot', 'caron', 'breve', 'acute', 'grave', 'ringed', 'widehat', 'widetilde', 'arcover', 'uline', 'uuline', 'both', 'pre', 'corners', 'overset', 'underset', 'brace', 'overbrace', 'strike', 'cancelto', 'boxed', 'circled')],
+  ['Numbers', [...S2('congmod', 'modn', 'legendre', 'mixedn', 'bevel', 'repeating', 'basen', 'longdiv'), ...G2('Numbers and signs')]], ['Alphabets', F2('bb', 'cal', 'frak', 'bold', 'sans', 'mono', 'upright')], ['Formulas', T2('Formulas')], ['Letters', K('a b c d e f g h i j k l m n o p q r s t u v w x y z A B C D E F G H I J K L M N O P Q R S T U V W X Y Z')]];
 const keys = document.createElement('div'); keys.className = 'kb'; let kbTab = 0, kbFull = COARSE.matches, kbFor = null;
+const found = q => FINDER.filter(x => q.split(' ').every(w => x.low.some(y => y.startsWith(w)))).slice(0, 60).map(x => x.k[0] === '~' && x.k.length > 1 ? pieceKey([x.k.slice(1), x.w]) : x.k[0] === '#' && x.k.length > 1 ? shapeKey(x.k.slice(1)) : symKey(x.k + ' ' + x.w.split(' ')[0]));
+let keyHTML = null;
 function drawKeys(f) {
-  kbFor = f; const kind = f.w ? 'wk' : f.o.kind || 'Num', vs = f.w ? 'x y' : (f.o.vars || []).join(' '), T = [['Maths', K(`frac sq2 pow sqrt abs br π ${kind === 'Expr' && vs ? vs + ' ' : ''}ex ln ${FIRST[kind] || ''}`.trim())], ['Functions', K(`sin cos tan sec cosec cot arcsin arccos arctan ${ED.fm ? 'sinh cosh tanh arsinh arcosh artanh ' : ''}log logb ln ex root θ !`)], ['Letters', K('a b c d e f g h i j k l m n o p q r s t u v w x y z')]];
+  kbFor = f; const kind = f.w ? 'wk' : f.o.kind || 'Num', vs = f.w ? 'x y' : (f.o.vars || []).join(' '), T = [['Maths', K(`frac sq2 pow sqrt abs br π ${kind === 'Expr' && vs ? vs + ' ' : ''}ex ln ${FIRST[kind] || ''}`.trim())], ['Functions', K(`sin cos tan sec cosec cot arcsin arccos arctan ${ED.fm ? 'sinh cosh tanh arsinh arcosh artanh ' : ''}log logb ln ex root θ ! nCr nPr`)], ['Letters', K('a b c d e f g h i j k l m n o p q r s t u v w x y z')]];
   if (f.o.calc) T.splice(0, 3, ['Maths', K(`${f.o.small ? '' : 'x = '}- frac sq2 pow sqrt abs br π ex ln ! ∞`)], ['Functions', K('sin cos tan arcsin arccos arctan sinh cosh tanh log logb root nCr nPr int deriv sum prod')], ...(f.o.small ? [] : [T[2]]));
-  else if (f.o.graph) T.splice(0, 2, ['Maths', K("x y = < ≤ > ≥ frac sq2 pow sqrt abs br , { } : [ ] π θ ex ln sub1 '")], ['Functions', K('sin cos tan sec cosec cot arcsin arccos arctan sinh cosh tanh log logb ln ex root floor( ceil( round( sign( min( max( mod( ddx int sum prod !')], ['Statistics', K('mean( median( total( length( stdev( stdevp( min( max( sort( ~ normalpdf( normalcdf( binompdf( binomcdf( nCr( nPr( polygon( distance( midpoint(')]); kbTab = Math.min(kbTab, T.length - 1);
-  const b = ([k, h, t]) => `<button type="button" tabindex="-1" data-k="${esc(k)}"${t ? ` title="${t}"` : ''}>${h}</button>`;
-  keys.innerHTML = `<div class="kb-t">${T.map((t, i) => `<button type="button" tabindex="-1" data-tab="${i}" aria-pressed="${i === kbTab}">${t[0]}</button>`).join('')}<span class="sp"></span><button type="button" tabindex="-1" data-full aria-pressed="${kbFull}">Number pad</button></div><div class="kb-b"><div class="kb-k">${T[kbTab][1].map(b).join('')}</div>${kbFull ? `<div class="kb-n">${K('7 8 9 + 4 5 6 - 1 2 3 × 0 . = /').map(b).join('')}<button type="button" tabindex="-1" data-k="left" aria-label="Left">${ic('back')}</button><button type="button" tabindex="-1" data-k="right" aria-label="Right">${ic('fwd')}</button><button type="button" tabindex="-1" data-k="del" aria-label="Delete">${ic('del')}</button><button type="button" tabindex="-1" data-k="done" class="go" aria-label="Done">${ic('ok')}</button></div>` : ''}</div>`;
+  else if (f.o.graph) T.splice(0, 2, ['Maths', K("x y = < ≤ > ≥ frac sq2 pow sqrt abs br , { } : [ ] π θ ex ln sub1 '")], ['Functions', K('sin cos tan sec cosec cot arcsin arccos arctan sinh cosh tanh log logb ln ex root floor( ceil( round( sign( min( max( mod( ddx int sum prod !')], ['Statistics', K('mean( median( total( length( stdev( stdevp( min( max( sort( ~ normalpdf( normalcdf( binompdf( binomcdf( nCr( nPr( polygon( distance( midpoint(')], ['Greek', G2('Greek')]);
+  else if (f.w === true) { T[0][1].push(...S2('lim', 'sum', 'vec', 'mat2x2'), ...['→ to', '∞ infinity', '∴ therefore', '∈ in', '≈ approx', '≡ equiv', '⇔ iff', '° degree'].map(symKey)); T.splice(1, 2, ...everything()); if (recent.length) T.unshift(['Recent', recent]); } else T.splice(2, 0, ['Greek', G2('Greek')]); kbTab = Math.min(kbTab, T.length - 1);
+  const b = keyHTML = ([k, h, t]) => `<button type="button" tabindex="-1" data-k="${esc(k)}"${t ? ` title="${t}"` : ''}>${h}</button>`;
+  keys.innerHTML = `<div class="kb-t${f.w === true ? ' many' : ''}">${T.map((t, i) => `<button type="button" tabindex="-1" data-tab="${i}" aria-pressed="${i === kbTab}">${t[0]}</button>`).join('')}<span class="sp"></span>${f.w === true ? '<input class="kb-s" type="search" placeholder="Find a symbol" aria-label="Find a symbol" autocomplete="off" spellcheck="false">' : ''}<button type="button" tabindex="-1" data-full aria-pressed="${kbFull}">Number pad</button></div><div class="kb-b"><div class="kb-k">${T[kbTab][1].map(b).join('')}</div>${kbFull ? `<div class="kb-n">${K('7 8 9 + 4 5 6 - 1 2 3 × 0 . = /').map(b).join('')}<button type="button" tabindex="-1" data-k="left" aria-label="Left">${ic('back')}</button><button type="button" tabindex="-1" data-k="right" aria-label="Right">${ic('fwd')}</button><button type="button" tabindex="-1" data-k="del" aria-label="Delete">${ic('del')}</button><button type="button" tabindex="-1" data-k="done" class="go" aria-label="Done">${ic('ok')}</button></div>` : ''}</div>`;
 }
-keys.addEventListener('pointerdown', e => { e.preventDefault(); const b = e.target.closest('button'); if (!b || !kbFor) return; const d = b.dataset; if (d.tab) { kbTab = +d.tab; drawKeys(kbFor); } else if ('full' in d) { kbFull = !kbFull; drawKeys(kbFor); } else { if (d.k === '()') { kbFor.focus(); kbFor.pair(); kbFor.changed(); } else kbFor.press(d.k); sfx('key'); } });
+keys.addEventListener('input', e => { if (!e.target.matches('.kb-s')) return; e.stopPropagation(); const q = e.target.value.trim().toLowerCase(), l = q ? found(q) : null; keys.querySelector('.kb-k').innerHTML = l ? l.map(keyHTML).join('') || '<span class="soft">Nothing by that name.</span>' : ''; if (!l) { drawKeys(kbFor); keys.querySelector('.kb-s').focus(); } });
+keys.addEventListener('keydown', e => { if (!e.target.matches('.kb-s')) return; e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); const b = keys.querySelector('.kb-k button'); if (b) { kbFor.press(b.dataset.k); sfx('key'); used(b); drawKeys(kbFor); } } else if (e.key === 'Escape') { drawKeys(kbFor); kbFor.focus(); } });
+keys.addEventListener('pointerdown', e => { if (e.target.matches('.kb-s')) return; e.preventDefault(); const b = e.target.closest('button'); if (!b || !kbFor) return; const d = b.dataset; if (d.tab) { kbTab = +d.tab; drawKeys(kbFor); } else if ('full' in d) { kbFull = !kbFull; drawKeys(kbFor); } else { if (d.k === '()') { kbFor.focus(); kbFor.pair(); kbFor.changed(); } else kbFor.press(d.k); sfx('key'); used(b); } });
+/** Remember a symbol that was picked. */
+function used(b) { const k = b.dataset.k; if (kbFor.w !== true || !/^[=#]./.test(k)) return; const i = recent.findIndex(x => x[0] === k); if (i >= 0) recent.splice(i, 1); else if (!recent.length) kbTab++; recent.unshift([k, b.innerHTML, b.title]); recent.length = Math.min(recent.length, 24); }
 /** Show the keys under a line. `after`: the element they go below. */
 function keysAt(f, after) { if (kbFor !== f || !keys.isConnected) drawKeys(f); if (after.nextElementSibling !== keys) after.after(keys); }
 
@@ -269,7 +325,7 @@ class Writer {
     else if (/^delete(Content|Word)(Back|For)ward$/.test(t)) { const c = this.beside(t.includes('Back') ? -1 : 1); if (c) stop(() => { this.after(c); c.remove(); this.store(); }); }
   }
   put(s) {
-    const r = this.mine(); if (!r) return; r.deleteContents(); const d = document.createElement('template'); d.innerHTML = pieces(s, esc, m => `\u200b<span class="chip" contenteditable="false" data-m="${esc(m)}">${chipMath(m)}</span>\u200b`); const last = d.content.lastChild; if (!last) return this.store(); r.insertNode(d.content); r.setStartAfter(last); r.collapse(true);
+    s = s.replace(PIECE, (m, x) => x && /\\[A-Za-z]/.test(x) ? `$${fromTex(x)}$` : m); const r = this.mine(); if (!r) return; r.deleteContents(); const d = document.createElement('template'); d.innerHTML = pieces(s, esc, m => `\u200b<span class="chip" contenteditable="false" data-m="${esc(m)}">${chipMath(m)}</span>\u200b`); const last = d.content.lastChild; if (!last) return this.store(); r.insertNode(d.content); r.setStartAfter(last); r.collapse(true);
     const q = document.createRange(); q.selectNodeContents(this.e); q.setStart(r.startContainer, r.startOffset); if (s.endsWith('\n') && !q.toString().replace(ZW, '') && !q.cloneContents().querySelector('.chip')) { const t = document.createTextNode('\n'); r.insertNode(t); r.setStart(t, 0); } /* a line with nothing on it yet still has to show */ r.collapse(true); this.to(r); this.store(); this.see(r);
   }
   see(r) { const b = r.getClientRects()[0] || r.startContainer.parentElement?.getBoundingClientRect(), v = this.e.getBoundingClientRect(); if (b && b.bottom > v.bottom - 6) this.e.scrollTop += b.bottom - v.bottom + 12; }

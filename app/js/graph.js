@@ -45,7 +45,7 @@ class Grapher {
   at(id) { return this.items.findIndex(i => i.id === id); }
   /** Something changed: save it, and remember how it was. Quick typing counts as one change. */
   touch(step) { this.untouched = false; this.pins = this.pins.filter(p => p.id === this.sel); const now = this.snap(); if (now === this.last) return; if (step || !this.burst) { this.past.push(this.last); if (this.past.length > 80) this.past.shift(); this.next = []; } this.last = now; clearTimeout(this.burst); this.burst = setTimeout(() => { this.burst = 0; }, 700); if (step) { clearTimeout(this.burst); this.burst = 0; } this.bars(); this.keep(); }
-  keep() { later('graph', () => api('graphKeep', { st: this.pack() }).catch(() => { }), 900); }
+  keep() { later('graph', () => { const p = this.items.map(i => i.s || '').join('|'); if (p !== this.drawn && /\w/.test(p)) did('plot'); this.drawn = p; api('graphKeep', { st: this.pack() }).catch(() => { }); }, 900); }
   back(d) { const a = d < 0 ? this.past : this.next, b = d < 0 ? this.next : this.past; if (!a.length) return; b.push(this.last); const s = JSON.parse(this.last = a.pop()); this.stopAll(); this.items = s.items; this.o = s.o; this.nid = Math.max(this.nid, ...this.items.map(i => i.id + 1)); for (const [id, w] of this.views) { const i = this.get(id); if (!i || w.kind !== (i.k || 'e')) { w.el.remove(); this.views.delete(id); } else this.refill(i, w); } this.list(); this.bars(); this.keep(); this.ask(); }
   bars() { this.el.querySelector('[data-g=undo]').disabled = !this.past.length; this.el.querySelector('[data-g=redo]').disabled = !this.next.length; this.el.querySelector('.gname').lastElementChild.textContent = this.cur?.name || 'Graphs'; }
 

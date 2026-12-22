@@ -64,7 +64,7 @@ class Calculator {
   send(s) { return api('sci', { s, ans: this.ans[0], ansi: this.ans[1], deg: this.deg }); }
   /** The answer so far, while it is being typed. A calculation that is not finished yet says nothing. */
   async peek() { const s = this.f.text; if (!s.trim()) { this.out.innerHTML = ''; return; } const r = await this.send(s); if (this.f.text !== s || !this.out.isConnected) return; this.out.innerHTML = r.err ? '' : this.val(r) + (r.polar ? `<div class="cpolar">${r.polar}</div>` : ''); this.out.className = 'cout'; }
-  async equals() { this.f.tidy(); const s = this.f.text; if (!s.trim()) return; const r = await this.send(s); if (r.err) { this.out.innerHTML = `<span class="soft">${esc(r.err)}</span>`; return; } this.hist.push({ s, r, plain: r.vi ? `(${r.v}${r.vi < 0 ? '' : '+'}${r.vi}i)` : r.v < 0 || /e/.test(r.v) ? `(${r.v})` : String(r.v) }); if (this.hist.length > 40) this.hist.shift(); this.ans = [r.v, r.vi || 0]; this.f.set(''); this.out.innerHTML = ''; this.history(); this.degs(); this.f.focus(); }
+  async equals() { this.f.tidy(); const s = this.f.text; if (!s.trim()) return; const r = await this.send(s); if (r.err) { this.out.innerHTML = `<span class="soft">${esc(r.err)}</span>`; return; } did('calc'); this.hist.push({ s, r, plain: r.vi ? `(${r.v}${r.vi < 0 ? '' : '+'}${r.vi}i)` : r.v < 0 || /e/.test(r.v) ? `(${r.v})` : String(r.v) }); if (this.hist.length > 40) this.hist.shift(); this.ans = [r.v, r.vi || 0]; this.f.set(''); this.out.innerHTML = ''; this.history(); this.degs(); this.f.focus(); }
 
   // ---- tables
   uiTable() {

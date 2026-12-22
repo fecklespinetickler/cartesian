@@ -1,6 +1,6 @@
 # Asymptote and Cartesian
 
-Two trainers for Pearson Edexcel, for Windows 11 and the web. **Asymptote** covers A-level (9MA0) and AS (8MA0) Mathematics. **Cartesian** covers A-level (9FM0) and AS (8FM0) Further Mathematics. This is version 1.5.2, Hypatia. Run `dist\Asymptote.exe` or `dist\Cartesian.exe`, or make the setup wizards with `release.ps1`.
+Two trainers for Pearson Edexcel, for Windows 11 and the web. **Asymptote** covers A-level (9MA0) and AS (8MA0) Mathematics. **Cartesian** covers A-level (9FM0) and AS (8FM0) Further Mathematics. This is version 1.6.0, FINALE. Run `dist\Asymptote.exe` or `dist\Cartesian.exe`, or make the installers with `release.ps1`.
 
 **This folder is Cartesian's source and builds only Cartesian.** The two apps share most of their code; the parts only Asymptote uses are in its own folder, so skip the steps below that are for Asymptote. The build scripts make Cartesian here without `-Cartesian`.
 
@@ -41,11 +41,10 @@ Each save has a number and a checksum. If the newest one is damaged, the app ope
 
 ## Marking with Gemini
 
-Explanations and proofs can be marked by Gemini against the app's own mark scheme. Gemini only says which lines were earned; the app adds up the marks, and the student can change them. Each person pastes their own key in the setup wizard or in **Settings > Marking with Gemini**. Do not build one in: anybody with a copy of the app could take it out and use it.
+Explanations and proofs can be marked by Gemini against the app's own mark scheme. Gemini only says which lines were earned; the app adds up the marks, and the student can change them. Each person pastes their own key in setup or in **Settings > Marking with Gemini**. Do not build one in: anybody with a copy of the app could take it out and use it.
 
 - Signed in, the key is kept in the account, in `saves/{uid}/private/keys`, and on no device. Only that account can read it through the app. Whoever runs the Firebase project can read everything stored there, so it should be someone the users trust.
 - A guest on Windows has it in `secrets.dat`, encrypted for their Windows account. It moves to the account at the first sign-in.
-- The setup wizard passes a key to the app in `first.ini`. The app locks it away and wipes it from that file the first time it opens.
 
 ## Friends
 
@@ -88,15 +87,17 @@ Once accounts are on, the web version asks everyone to sign in. The Windows app 
 
 `.\source.ps1 -To <folder>` copies Asymptote's source code on its own, or Cartesian's with `-Cartesian`: no music, saves or finished programs, and with the Google client secret taken out.
 
-`.\release.ps1` packs an app into `release\`, or the folder given with `-To`, with the setup wizard that `msi.ps1` makes. Add `-Cartesian` for the other app. A Mac app cannot be built on Windows; on a Mac, use the web version.
+`.\release.ps1` packs an app into `release\`, or the folder given with `-To`, with an installer. Add `-Cartesian` for the other app. A Mac app cannot be built on Windows; on a Mac, use the web version.
 
 | Where | What |
 | --- | --- |
 | `rust\src\edition.rs` | Which of the two apps is being built |
 | `rust\src\course.rs`, `course\` | Books, chapters, sections, key facts, unlocks, rewards, Edexcel papers, specification references, grade boundaries (June 2026) |
-| `rust\src\bank\` | 684 question types with mark schemes: 415 for Asymptote, and 269 for Cartesian in the files that start with `fm_` |
-| `rust\src\lessons.rs` | The walkthroughs |
-| `rust\src\arcade.rs` | The minigames |
+| `rust\src\bank\` | 776 question types with mark schemes: 461 for Asymptote, and 315 for Cartesian in the files that start with `fm_`. The `death` and `hades` files are for those two exam difficulties |
+| `rust\src\lessons.rs`, `rust\lessons\` | The walkthroughs, and a guide to every kind of question (`kinds*.txt`, `fkinds*.txt`) |
+| `rust\src\arcade.rs`, `deals.rs` | The minigames |
+| `rust\src\past.rs`, `rust\lessons\bounds.txt` | Past papers: which there are, where Pearson keeps them, and each year's grade boundaries. The papers themselves are Pearson's, so they are not included |
+| `rust\src\setup.rs` | The installer. A copy of the app with "setup" in its file name asks for a few settings, writes them to the save, and installs itself. `--uninstall` removes it, `--quiet` shows no window and `--trial <folder>` keeps everything in one folder for testing |
 | `rust\src\expr.rs`, `answer.rs`, `mathml.rs` | Reading typed maths, marking answers, setting maths on screen |
 | `rust\src\quiz.rs`, `exam.rs`, `feedback.rs` | Baseline, practice, challenges and modes; mock papers and grades; exam feedback |
 | `rust\src\game.rs` | Combos, daily quests, ranks, achievements, backgrounds |
@@ -111,12 +112,12 @@ Once accounts are on, the web version asks everyone to sign in. The Windows app 
 | `rust\ui\index.html` | The one list of styles and scripts, in the order they load |
 | `rust\ui\css\` | Styles, one file for each part of the app. `themes.css` has the colours and `small.css` the phone layout |
 | `rust\ui\js\core.js`, `edition.js` | What every screen uses, and the differences between the two apps |
-| `rust\ui\js\start.js`, `learn.js`, `course.js`, `practice.js`, `arcade.js`, `mocks.js`, `progress.js`, `settings.js`, `profile.js`, `log.js` | One file for each screen or pair of screens |
-| `rust\ui\js\questions.js`, `board.js` | Questions and their answer boxes, the maths board, and written answers with maths in them |
-| `rust\ui\js\graph.js`, `calc.js`, `notes.js`, `panels.js` | The grapher, the rest of the calculator, the notepad, and where the last two sit in the window |
+| `rust\ui\js\start.js`, `learn.js`, `course.js`, `practice.js`, `arcade.js`, `games.js`, `mocks.js`, `papers.js`, `progress.js`, `settings.js`, `profile.js`, `log.js` | One file for each screen or pair of screens |
+| `rust\ui\js\questions.js`, `board.js`, `symbols.js` | Questions and their answer boxes, the maths board, every symbol it can type, and written answers with maths in them |
+| `rust\ui\js\graph.js`, `calc.js`, `notes.js`, `shapes.js`, `panels.js` | The grapher, the rest of the calculator, the notepad and its shapes, and where the last two sit in the window |
 | `rust\ui\js\cursor.js` | The mouse pointer |
 | `rust\ui\js\motion.js`, `scene.js` | Movement shared by every screen, and the moving backgrounds |
-| `rust\ui\js\music.js`, `sound.js` | The soundtrack and the sound effects |
+| `rust\ui\js\music.js`, `sound.js`, `night.js` | The soundtrack, the sound effects, and night mode |
 | `rust\ui\js\cloud.js`, `accounts.js` | Everything that uses the internet, and the account settings |
 | `rust\ui\js\friends.js`, `leaders.js` | Friends, parties and chat, and the leaderboard |
 | `rust\ui\js\me.js` | Profile pictures and greetings |
@@ -125,7 +126,6 @@ Once accounts are on, the web version asks everyone to sign in. The Windows app 
 | `src\music\` | Takes the sound out of videos without re-encoding it |
 | `src\native\` | App icon, and Microsoft's WebView2 loader |
 | `src\font\` | The typeface: its shapes, and the program that turns them into a font |
-| `msi.ps1` | The setup wizards. `-Trial` makes one to test beside a real installation |
 | `installer\` | The installer used before 1.3.0 |
 | `version-1\` | The earlier C# version, kept for reference |
 

@@ -8,17 +8,17 @@ use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU32, Ordering::SeqCst};
 use std::sync::{Arc, Mutex, OnceLock};
 
-type P = *mut c_void;
-#[repr(C)] #[derive(Clone, Copy, Default)] struct Rect { l: i32, t: i32, r: i32, b: i32 }
-#[repr(C)] #[derive(Clone, Copy)] struct Guid(u32, u16, u16, [u8; 8]);
-#[repr(C)] struct WndClass { size: u32, style: u32, proc: extern "system" fn(P, u32, usize, isize) -> isize, ce: i32, we: i32, inst: P, icon: P, cursor: P, brush: P, menu: *const u16, name: *const u16, small: P }
-#[repr(C)] struct Msg { hwnd: P, msg: u32, w: usize, l: isize, time: u32, x: i32, y: i32, private: u32 }
+pub(crate) type P = *mut c_void;
+#[repr(C)] #[derive(Clone, Copy, Default)] pub(crate) struct Rect { pub l: i32, pub t: i32, pub r: i32, pub b: i32 }
+#[repr(C)] #[derive(Clone, Copy)] pub(crate) struct Guid(pub u32, pub u16, pub u16, pub [u8; 8]);
+#[repr(C)] pub(crate) struct WndClass { pub size: u32, pub style: u32, pub proc: extern "system" fn(P, u32, usize, isize) -> isize, pub ce: i32, pub we: i32, pub inst: P, pub icon: P, pub cursor: P, pub brush: P, pub menu: *const u16, pub name: *const u16, pub small: P }
+#[repr(C)] pub(crate) struct Msg { hwnd: P, msg: u32, w: usize, l: isize, time: u32, x: i32, y: i32, private: u32 }
 #[repr(C)] #[derive(Clone, Copy)] struct Colour { a: u8, r: u8, g: u8, b: u8 }
 #[link(name = "user32")] extern "system" {
     fn RegisterClassExW(c: *const WndClass) -> u16; fn CreateWindowExW(ex: u32, class: *const u16, name: *const u16, style: u32, x: i32, y: i32, w: i32, h: i32, parent: P, menu: P, inst: P, param: P) -> P; fn DefWindowProcW(h: P, m: u32, w: usize, l: isize) -> isize; fn GetMessageW(m: *mut Msg, h: P, a: u32, b: u32) -> i32; fn TranslateMessage(m: *const Msg) -> i32; fn DispatchMessageW(m: *const Msg) -> isize; fn PostQuitMessage(c: i32); fn PostMessageW(h: P, m: u32, w: usize, l: isize) -> i32; fn DestroyWindow(h: P) -> i32;
     fn ShowWindow(h: P, c: i32) -> i32; fn SetForegroundWindow(h: P) -> i32; fn FindWindowW(c: *const u16, n: *const u16) -> P; fn IsIconic(h: P) -> i32; fn GetClientRect(h: P, r: *mut Rect) -> i32; fn SetWindowPos(h: P, after: P, x: i32, y: i32, w: i32, hh: i32, f: u32) -> i32; fn LoadIconW(i: P, n: *const u16) -> P; fn LoadCursorW(i: P, n: *const u16) -> P; fn SystemParametersInfoW(a: u32, b: u32, p: P, f: u32) -> i32; fn SetProcessDpiAwarenessContext(c: isize) -> i32; fn GetDpiForSystem() -> u32; fn GetDpiForWindow(h: P) -> u32; fn MessageBoxW(h: P, t: *const u16, c: *const u16, f: u32) -> i32; fn FillRect(dc: P, r: *const Rect, b: P) -> i32; fn UpdateWindow(h: P) -> i32; fn InvalidateRect(h: P, r: *const Rect, erase: i32) -> i32; fn SetTimer(h: P, id: usize, ms: u32, f: P) -> usize; fn KillTimer(h: P, id: usize) -> i32; fn LoadImageW(i: P, n: *const u16, kind: u32, w: i32, h: i32, f: u32) -> P; fn DrawIconEx(dc: P, x: i32, y: i32, i: P, w: i32, h: i32, step: u32, b: P, f: u32) -> i32; fn DestroyIcon(i: P) -> i32; fn GetWindowPlacement(h: P, p: *mut u32) -> i32; fn SetWindowPlacement(h: P, p: *const u32) -> i32; fn GetWindowLongPtrW(h: P, i: i32) -> isize; fn SetWindowLongPtrW(h: P, i: i32, v: isize) -> isize; fn MonitorFromWindow(h: P, f: u32) -> P; fn GetMonitorInfoW(m: P, i: *mut i32) -> i32;
 }
-#[link(name = "kernel32")] extern "system" { fn GetModuleHandleW(n: *const u16) -> P; fn LoadLibraryW(n: *const u16) -> P; fn GetProcAddress(h: P, n: *const u8) -> P; fn CreateMutexW(a: P, own: i32, n: *const u16) -> P; fn GetLastError() -> u32; }
+#[link(name = "kernel32")] extern "system" { fn GetModuleHandleW(n: *const u16) -> P; fn LoadLibraryW(n: *const u16) -> P; fn GetProcAddress(h: P, n: *const u8) -> P; fn CreateMutexW(a: P, own: i32, n: *const u16) -> P; fn OpenMutexW(a: u32, i: i32, n: *const u16) -> P; fn CloseHandle(h: P) -> i32; fn GetLastError() -> u32; }
 #[link(name = "gdi32")] extern "system" { fn GetStockObject(i: i32) -> P; fn CreateSolidBrush(c: u32) -> P; fn DeleteObject(o: P) -> i32; }
 #[link(name = "ole32")] extern "system" { fn CoInitializeEx(r: P, f: u32) -> i32; }
 #[link(name = "shell32")] extern "system" { fn ShellExecuteW(h: P, op: *const u16, file: *const u16, p: *const u16, d: *const u16, show: i32) -> P; }
@@ -33,10 +33,10 @@ pub fn seal(b: &[u8], lock: bool) -> Option<Vec<u8>> {
     unsafe { let ok = if lock { CryptProtectData(&i, null(), null_mut(), null_mut(), null_mut(), 1, &mut o) } else { CryptUnprotectData(&i, null_mut(), null_mut(), null_mut(), null_mut(), 1, &mut o) }; if ok == 0 || o.p.is_null() { return None; } let v = std::slice::from_raw_parts(o.p, o.n as usize).to_vec(); LocalFree(o.p as P); Some(v) }
 }
 
-fn wide(s: &str) -> Vec<u16> { s.encode_utf16().chain([0]).collect() }
-fn reg(sub: &str, val: &str) -> Vec<u8> { let mut b = vec![0u8; 256]; let mut n = 256u32; let r = unsafe { RegGetValueW(0x8000_0001u32 as i32 as isize as P, wide(sub).as_ptr(), wide(val).as_ptr(), 0xffff, null_mut(), b.as_mut_ptr() as P, &mut n) }; if r == 0 { b.truncate(n as usize); b } else { vec![] } }
-fn flag(sub: &str, val: &str, or: bool) -> bool { let b = reg(sub, val); if b.is_empty() { or } else { b[0] != 0 } }
-const THEME: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
+pub(crate) fn wide(s: &str) -> Vec<u16> { s.encode_utf16().chain([0]).collect() }
+pub(crate) fn reg(sub: &str, val: &str) -> Vec<u8> { let mut b = vec![0u8; 1024]; let mut n = 1024u32; let r = unsafe { RegGetValueW(0x8000_0001u32 as i32 as isize as P, wide(sub).as_ptr(), wide(val).as_ptr(), 0xffff, null_mut(), b.as_mut_ptr() as P, &mut n) }; if r == 0 { b.truncate(n as usize); b } else { vec![] } }
+pub(crate) fn flag(sub: &str, val: &str, or: bool) -> bool { let b = reg(sub, val); if b.is_empty() { or } else { b[0] != 0 } }
+pub(crate) const THEME: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
 
 static HWND: AtomicPtr<c_void> = AtomicPtr::new(null_mut());
 static VIEW: AtomicPtr<c_void> = AtomicPtr::new(null_mut());
@@ -76,8 +76,8 @@ pub fn ready() { let h = HWND.load(SeqCst); if !h.is_null() { unsafe { PostMessa
 pub fn refresh() { let h = HWND.load(SeqCst); if !h.is_null() { unsafe { PostMessageW(h, LOOK_CHANGED, 0, 0); } } }
 
 /// A function from a Windows library that may be missing on older systems.
-unsafe fn from_dll(dll: &str, name: &str) -> P { let h = LoadLibraryW(wide(dll).as_ptr()); if h.is_null() { null_mut() } else { GetProcAddress(h, format!("{name}\0").as_ptr()) } }
-unsafe fn attribute(h: P, k: u32, v: u32) -> bool { static F: OnceLock<usize> = OnceLock::new(); let f = *F.get_or_init(|| from_dll("dwmapi.dll", "DwmSetWindowAttribute") as usize); if f == 0 { return false; } let f: extern "system" fn(P, u32, *const u32, u32) -> i32 = std::mem::transmute(f); f(h, k, &v, 4) >= 0 }
+pub(crate) unsafe fn from_dll(dll: &str, name: &str) -> P { let h = LoadLibraryW(wide(dll).as_ptr()); if h.is_null() { null_mut() } else { GetProcAddress(h, format!("{name}\0").as_ptr()) } }
+pub(crate) unsafe fn attribute(h: P, k: u32, v: u32) -> bool { static F: OnceLock<usize> = OnceLock::new(); let f = *F.get_or_init(|| from_dll("dwmapi.dll", "DwmSetWindowAttribute") as usize); if f == 0 { return false; } let f: extern "system" fn(P, u32, *const u32, u32) -> i32 = std::mem::transmute(f); f(h, k, &v, 4) >= 0 }
 /// Match the title bar and backdrop to the chosen look.
 unsafe fn dress(h: P) {
     let s = SERVER.get().unwrap().settings(); let dark = match s.0.as_str() { "dark" => true, "light" => false, _ => !flag(THEME, "AppsUseLightTheme", true) }; attribute(h, 20, dark as u32);
@@ -87,8 +87,9 @@ unsafe fn dress(h: P) {
 
 // ---------------------------------------------------------------- WebView2
 // Each object is a pointer to a table of functions. Positions come from Microsoft's WebView2.h.
-unsafe fn slot(o: P, i: usize) -> P { *(*(o as *const *const P)).add(i) }
+pub(crate) unsafe fn slot(o: P, i: usize) -> P { *(*(o as *const *const P)).add(i) }
 macro_rules! com { ($o:expr, $i:expr, ($($t:ty),*), $($a:expr),*) => { { let f: extern "system" fn(P, $($t),*) -> i32 = std::mem::transmute(slot($o, $i)); f($o, $($a),*) } } }
+pub(crate) use com;
 #[repr(C)] struct Table { query: unsafe extern "system" fn(P, *const Guid, *mut P) -> i32, add: extern "system" fn(P) -> u32, release: extern "system" fn(P) -> u32, invoke: extern "system" fn(P, i32, P) -> i32 }
 /// A callback object. It lives as long as the program, so it needs no reference counting.
 #[repr(C)] struct Callback { table: &'static Table }
@@ -140,10 +141,13 @@ extern "system" fn wndproc(h: P, m: u32, w: usize, l: isize) -> isize {
         } DefWindowProcW(h, m, w, l)
     }
 }
+fn class(key: &str) -> Vec<u16> { wide(&format!("{NAME}.{key}")) }
+/// Is a window already open on this save folder?
+pub fn is_open(key: &str) -> bool { unsafe { let m = OpenMutexW(0x0010_0000, 0, class(key).as_ptr()); if m.is_null() { false } else { CloseHandle(m); true } } }
 /// Show the window and stay until it is closed. Only one copy runs per save folder.
 pub fn run(make: impl FnOnce() -> std::io::Result<Arc<Server>>, key: &str) {
     unsafe {
-        let class = wide(&format!("{NAME}.{key}")); CreateMutexW(null_mut(), 1, class.as_ptr()); if GetLastError() == 183 { let h = FindWindowW(class.as_ptr(), null()); if !h.is_null() { if IsIconic(h) != 0 { ShowWindow(h, 9); } SetForegroundWindow(h); } return; }
+        let class = class(key); CreateMutexW(null_mut(), 1, class.as_ptr()); if GetLastError() == 183 { let h = FindWindowW(class.as_ptr(), null()); if !h.is_null() { if IsIconic(h) != 0 { ShowWindow(h, 9); } SetForegroundWindow(h); } return; }
         let s = match make() { Ok(s) => s, Err(e) => { MessageBoxW(null_mut(), wide(&format!("{NAME} could not start.\n\n{e}")).as_ptr(), wide(NAME).as_ptr(), 0x10); return; } }; let _ = SERVER.set(s.clone());
         SetProcessDpiAwarenessContext(-4); CoInitializeEx(null_mut(), 2); let inst = GetModuleHandleW(null()); let icon = LoadIconW(inst, 1 as *const u16);
         RegisterClassExW(&WndClass { size: std::mem::size_of::<WndClass>() as u32, style: 0, proc: wndproc, ce: 0, we: 0, inst, icon, cursor: LoadCursorW(null_mut(), 32512 as *const u16), brush: GetStockObject(4), menu: null(), name: class.as_ptr(), small: icon });

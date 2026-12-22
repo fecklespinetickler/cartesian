@@ -32,7 +32,7 @@ pub fn call(app: &mut App, name: &str, a: &J) -> Result<J, String> {
     Ok(match name {
         "boot" | "saved" => ok(), "full" => { crate::win::full(a.get("on").b()); ok() }
         "export" => { let text = app.packed(); obj! { "text" => text, "rev" => app.rev } } "import" => { let x = crate::store::unpack(a.get("text").s())?; app.replace(x); ok() }
-        "pfps" => app.pfps_view(),
+        "pfps" => app.pfps_view(), "did" => { app.did(a.get("k").s(), a.get("v").s()); ok() }
         // ---- friends
         "ranks" => app.ranks_view(), "card" => app.card(), "gift" => { let new = app.gift(id, a.get("name").s(), if a.get("k").s() == "boost" { "boost" } else { "cheer" }, n("n"), a.get("at").n()); obj! { "new" => new } }
         "team" => app.team(id, a.get("others").arr(), a.get("party").b()), "soc" => { app.soc_set(a.get("k").s(), a.get("v"))?; ok() } "kind" => { app.count("kind", 1.0); ok() } "cheers" => J::Arr(crate::social::CHEERS.iter().map(|x| J::from(*x)).collect()),
@@ -41,14 +41,14 @@ pub fn call(app: &mut App, name: &str, a: &J) -> Result<J, String> {
         "ready" => { crate::win::ready(); ok() } "winset" => { crate::win::open_settings(); ok() }
         "set" => {
             let v = a.get("v"); match a.get("k").s() {
-                "course" if ["AS", "A2"].contains(&v.s()) => app.s.set("course", v.s()), "look" if ["system", "light", "dark"].contains(&v.s()) => app.s.set("look", v.s()), "material" if ["acrylic", "mica", "solid"].contains(&v.s()) => app.s.set("material", v.s()), "extra" => app.s.set("extra", v.b()), "sound" => app.s.set("sound", v.b()), "vol" | "mvol" | "bgk" if v.num().is_some() => app.s.set(a.get("k").s(), v.n().clamp(0.0, 100.0)), "music" | "board" | "ai" | "discord" => app.s.set(a.get("k").s(), v.b()), "name" => app.s.set("name", v.s().trim().chars().filter(|c| !c.is_control()).take(24).collect::<String>()), "pfp" => app.set_pfp(v)?, "move" if ["full", "calm", "off"].contains(&v.s()) => app.s.set("move", v.s()),
-                "bg" => { if !app.bg_open(v.s()) { return Err("That background is still locked.".into()); } app.s.set("bg", v.s()); }
+                "course" if ["AS", "A2"].contains(&v.s()) => app.s.set("course", v.s()), "look" if ["system", "light", "dark"].contains(&v.s()) => app.s.set("look", v.s()), "material" if ["acrylic", "mica", "solid"].contains(&v.s()) => app.s.set("material", v.s()), "extra" => app.s.set("extra", v.b()), "sound" => app.s.set("sound", v.b()), "vol" | "mvol" | "bgk" | "cvol" if v.num().is_some() => app.s.set(a.get("k").s(), v.n().clamp(0.0, 100.0)), "music" | "board" | "ai" | "discord" | "crick" | "clack" | "ndeg" => app.s.set(a.get("k").s(), v.b()), "night" if ["off", "auto", "on"].contains(&v.s()) => { app.s.set("night", v.s()); if v.s() != "off" { app.count("night", 1.0); } } "name" => app.s.set("name", v.s().trim().chars().filter(|c| !c.is_control()).take(24).collect::<String>()), "pfp" => app.set_pfp(v)?, "move" if ["full", "calm", "off"].contains(&v.s()) => app.s.set("move", v.s()),
+                "bg" => { if !app.bg_open(v.s()) { return Err("That background is still locked.".into()); } app.s.set("bg", v.s()); app.tally("bgs", v.s()); }
                 "bgf" => { let w = wave(v.s()); if !w.get("err").is_null() { return Err(w.get("err").s().to_string()); } app.s.set("bgf", v.s()); app.s.set("bg", "custom"); app.count("curve", 1.0); }
                 // where the calculator and the notepad sit: a spot, and the sizes last used
                 "panels" => { let mut o = J::Obj(vec![]); for id in ["calc", "notes"] { let p = v.get(id); let mut q = J::Obj(vec![]); if ["tl", "top", "tr", "left", "free", "right", "bl", "bottom", "br"].contains(&p.get("at").s()) { q.set("at", p.get("at").s()); } if p.get("ph").s() == "top" { q.set("ph", "top"); } for k in ["x", "y", "w", "h", "s", "v", "k", "o"] { if let Some(n) = p.get(k).num().filter(|n| n.is_finite()) { q.set(k, crate::maths::round(n.clamp(0.0, 9999.0), 3.0)); } } o.set(id, q); } app.s.set("panels", o); }
-                "cursor" => { let c = crate::game::pointer(v)?; app.s.set("cursor", c); }
+                "cursor" => { let c = crate::game::pointer(v)?; app.tally("pointers", c.get("k").s()); app.s.set("cursor", c); }
                 "mods" => { let m: Vec<String> = v.arr().iter().map(|x| x.s().to_string()).collect(); if m.len() != 2 || !pair_ok(&m[0], &m[1]) { return Err("Choose two first modules, or both modules of one kind.".into()); } let order = |x: &String| BOOKS.iter().position(|b| b.id == x); let mut m = m; m.sort_by_key(order); app.s.set("mods", m); app.quiz = None; }
-                "theme" => { if v.s() != THEMES[0].0 && !app.owned("theme").contains(&v.s()) { return Err("That theme is still locked.".into()); } app.s.set("theme", v.s()); }
+                "theme" => { if !app.theme_open(v.s()) { return Err("That theme is still locked.".into()); } app.s.set("theme", v.s()); app.tally("themes", v.s()); }
                 "title" => { if !v.s().is_empty() && !app.owned("title").contains(&v.s()) { return Err("That title is still locked.".into()); } app.s.set("title", v.s()); }
                 _ => return Err("Unknown setting".into()),
             } app.save(); ok()
@@ -67,11 +67,11 @@ pub fn call(app: &mut App, name: &str, a: &J) -> Result<J, String> {
         "course" => course(app),
         "chapter" => chapter_view(app, chapter(id).ok_or("No such chapter")?),
         "example" => {
-            let c = chapter(id).ok_or("No such chapter")?; let mut r = Rng::new(new_seed()); let ts = types_for(c, n("sec").min(c.secs.len())); let t = pick_w(&ts, &mut r, |t| if t.0 == a.get("not").s() && ts.len() > 1 { 0.0 } else if info(t.0).auto { 3.0 } else { 1.0 }); let seed = new_seed() as f64; let q = view::get(t.0, seed); let (k, name) = section_of(c, t.0);
+            let c = chapter(id).ok_or("No such chapter")?; let mut r = Rng::new(new_seed()); let ts = types_for(c, n("sec").min(c.secs.len())); let want = a.get("tpl").s(); let t = pick_w(&ts, &mut r, |t| if ts.iter().any(|u| u.0 == want) { if t.0 == want { 1.0 } else { 0.0 } } else if t.0 == a.get("not").s() && ts.len() > 1 { 0.0 } else if info(t.0).auto { 3.0 } else { 1.0 }); let seed = new_seed() as f64; let q = view::get(t.0, seed); let (k, name) = section_of(c, t.0);
             obj! { "tpl" => t.0, "sec" => format!("{}.{k} {name}", c.n()), "stem" => rich(&q.q), "parts" => q.parts.iter().enumerate().filter(|(_, p)| q.parts.len() > 1 || !p.q.is_empty()).map(|(i, p)| obj! { "let" => if q.parts.len() > 1 { view::LET[i] } else { "" }, "q" => rich(&p.q), "m" => p.m }).collect::<Vec<_>>(), "steps" => view::steps(&q) }
         }
         "learn" => app.learn_view(), "lesson" => app.lesson(chapter(id).ok_or("No such chapter")?, n("sec")),
-        "learnQ" => { let c = chapter(id).ok_or("No such chapter")?; app.learn_question(c.id, n("sec"), a.get("not").s()); app.quiz_view() } "learnDone" => app.learn_done(chapter(id).ok_or("No such chapter")?, n("sec")),
+        "learnQ" => { let c = chapter(id).ok_or("No such chapter")?; app.learn_question(c.id, n("sec"), a.get("tpl").s()); app.quiz_view() } "learnDone" => app.learn_done(chapter(id).ok_or("No such chapter")?, n("sec")),
         // ---- practice
         "practice" => { let c = chapter(id).ok_or("No such chapter")?; app.practice(c.id, n("sec").min(c.secs.len())); app.quiz_view() }
         "mode" => { app.mode(a.get("k").s())?; app.quiz_view() }
@@ -81,12 +81,13 @@ pub fn call(app: &mut App, name: &str, a: &J) -> Result<J, String> {
         "tickQ" => { let g = app.quiz_tick(n("p"), n("n"), a.get("on").b()); obj! { "got" => g } }
         "quizNext" => { app.quiz_next(); app.quiz_view() }
         "quizEnd" => app.quiz_end(a.get("focus").b()),
-        "play" => obj! { "modes" => MODES.iter().map(|m| { let own = app.owned("mode").contains(&m.0); let c = CHAPTERS.iter().find(|c| c.reward == ("mode", m.0)).unwrap(); obj! { "id" => m.0, "name" => m.1, "about" => m.2, "own" => own, "ch" => c.id, "chName" => format!("{} ({})", c.name, c.label()), "note" => if m.0 == "clinic" { format!("{} waiting", plural(app.waiting().len() as f64, "question type")) } else { format!("Best: {}", app.s.get("best").get(m.0).n()) } } }).collect::<Vec<_>>() },
+        "play" => obj! { "modes" => MODES.iter().map(|m| { let c = CHAPTERS.iter().find(|c| c.reward == ("mode", m.0)); let own = c.map_or(true, |_| app.owned("mode").contains(&m.0)); obj! { "id" => m.0, "name" => m.1, "about" => m.2, "own" => own, "ch" => c.map_or("", |c| c.id), "chName" => c.map_or(String::new(), |c| format!("{} ({})", c.name, c.label())), "note" => if m.0 == "clinic" { format!("{} waiting", plural(app.waiting().len() as f64, "question type")) } else { format!("Best: {}", app.s.get("best").get(m.0).n()) } } }).collect::<Vec<_>>() },
         "challenge" => { let c = chapter(id).ok_or("No such chapter")?; app.challenge(c.id); ok() }
         "arc" => app.arc_view(), "arcGo" => app.arc_go(a.get("k").s())?, "arcEnd" => app.arc_end(a.get("k").s(), a.get("score").n())?,
         "challengeEnd" => if app.chal.is_null() { J::Null } else { app.challenge_finish() },
         // ---- mocks
         "mocks" => app.mocks_view(),
+        "past" => app.past_view(), "pastSit" => app.past_sit(a.get("k").s())?, "pastTick" => app.past_tick(a.get("left").n(), a.get("on").b()), "pastDrop" => app.past_drop(), "pastMark" => app.past_mark(a.get("k").s(), a.get("got").n())?,
         "create" => { let ids = app.create(a)?; obj! { "ids" => ids } }
         "drop" => { app.s.entry("exams").arr_mut().retain(|x| x.get("id").s() != id); app.save(); ok() }
         "cover" => app.cover_view(id),
@@ -159,7 +160,7 @@ fn progress(app: &App) -> J {
         "days" => (0..28).rev().map(|d| app.s.get("days").get(&day_key(t - d)).n()).collect::<Vec<_>>(), "xp" => app.s.get("xp").n() }
 }
 fn rewards(app: &App) -> J {
-    let sc = app.scope(); let kind = |k: &str| sc.iter().filter(|c| c.reward.0 == k).map(|c| obj! { "id" => c.reward.1, "name" => reward_text(c.reward).1, "own" => app.stars(c.id) > 0.0, "ch" => c.id, "from" => format!("{} ({})", c.name, c.label()) }).collect::<Vec<_>>(); let mut th = vec![obj! { "id" => THEMES[0].0, "name" => THEMES[0].1, "own" => true, "ch" => "", "from" => "" }]; th.extend(kind("theme"));
+    let sc = app.scope(); let kind = |k: &str| sc.iter().filter(|c| c.reward.0 == k).map(|c| obj! { "id" => c.reward.1, "name" => reward_text(c.reward).1, "own" => app.stars(c.id) > 0.0, "ch" => c.id, "from" => format!("{} ({})", c.name, c.label()) }).collect::<Vec<_>>(); let mut th = vec![obj! { "id" => THEMES[0].0, "name" => THEMES[0].1, "own" => true, "ch" => "", "from" => "" }]; th.extend(kind("theme")); th.extend(crate::game::MORE_THEMES.iter().map(|t| obj! { "id" => t.0, "name" => t.1, "own" => app.theme_open(t.0), "ch" => "", "from" => crate::game::ACHS.iter().find(|x| x.id == t.2).map_or("", |x| x.about) }));
     obj! { "themes" => th, "titles" => kind("title"), "curves" => kind("curve"), "modes" => kind("mode") }
 }
 /// Run a command and wrap its answer with any messages and the frame's details.

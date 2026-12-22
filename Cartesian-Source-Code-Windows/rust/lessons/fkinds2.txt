@@ -1,0 +1,218 @@
+# fm1-1
+= A force acting for a time changes momentum. The same change over a longer time needs a smaller force. ~ Is the direction of the impulse sensible?
+= In a collision each body pushes the other equally, so what one gains the other loses. ~ Total momentum before and after.
+= Momentum and impulse have direction, so each part is treated on its own. ~ Check the $\mathbf{i}$ and $\mathbf{j}$ parts separately.
+mi-imp ~ Impulse on a rebound ~ Choose a positive direction ;; $I=mv-mu$ with signs ;; Average force $=\frac{I}{t}$ ~ Coming back, one velocity is negative, so the change adds up.
+mi-con ~ Collision, joining together ~ Momentum before = momentum after ;; Joined: one mass $m_1+m_2$ ;; Energy lost: before − after ~ Give the direction of the velocity as well as its size.
+mi-vec ~ Impulse as a vector ~ $\mathbf{I}=m\mathbf{v}-m\mathbf{u}$ ;; Divide $\mathbf{I}$ by $m$ and add to $\mathbf{u}$ ;; Size by Pythagoras ~ Divide both parts by the mass.
+# fm1-2
+= Work is force times distance along the force. A force at right angles does none. ~ The normal reaction never does work here.
+= Kinetic energy is the work needed to reach that speed; potential energy is the work needed to lift it. ~ Use the vertical height, not the distance along the slope.
+= Energy is never lost, only changed. Friction takes some out, so what is left at the end is less. ~ The final speed with friction must be smaller.
+= Power is work each second: force × speed. At top speed the forces balance. ~ Convert kW to W.
+we-wrk ~ Work done, with friction ~ $T\cos\alpha\times d$ ;; $R=mg-T\sin\alpha$ ;; Friction $\mu R$ ;; Net work = gain in kinetic energy ~ The rope lifts a little, so $R$ is less than $mg$.
+we-con ~ Energy on a slope ~ Loss of potential energy $mgd\sin\theta$ ;; Minus work against friction ;; Equals gain in $\frac{1}{2}mv^2$ ~ Include the starting kinetic energy.
+we-pow ~ Power of an engine ~ Driving force $=\frac{P}{v}$ ;; $F$ − resistance (− $mg\sin\theta$) $=ma$ ;; Greatest speed: $a=0$ ~ The driving force changes with speed, so constant acceleration formulas do not apply.
+# fm1-3
+= Tension grows in proportion to the stretch: $T=\frac{\lambda x}{l}$. ~ $x$ is the extra length, not the whole.
+= Released, the tension is an unbalanced force, so $F=ma$ at that instant. ~ The acceleration changes as it moves.
+= Stretching stores energy: the average force × distance is $\frac{\lambda x^2}{2l}$. ~ Never negative.
+= Elastic, potential, kinetic, and work against friction all go into one equation. ~ A string stores nothing when slack.
+el-eq ~ Hanging in equilibrium ~ $\frac{\lambda x}{l}=mg$ ;; Solve for $x$ ;; Two springs: tensions balance and lengths add ~ Add the natural length for the total.
+el-dyn ~ Acceleration on release ~ Tension or thrust ;; Other forces along the line ;; $F=ma$ ~ A spring can push when squashed; a string cannot.
+el-en ~ Speed or distance by energy ~ Elastic energy at the start ;; Minus work against friction ;; = kinetic + elastic left ;; Check whether the string goes slack ~ If it does, the elastic energy is 0 and it slides on.
+# fm1-4
+= $e$ compares how fast they separate with how fast they came together. ~ $0\le e\le 1$.
+= A fixed plane does not move, so only the ball’s speed changes: $v=eu$. ~ Each bounce is $e^2$ as high.
+= Momentum is kept but some kinetic energy goes into heat and sound, unless $e=1$. ~ The energy lost is not negative.
+= After each collision, ask whether they can meet again. ~ Compare velocities with signs.
+co-dir ~ Two spheres collide ~ Diagram with before and after ;; Momentum ;; $v_B-v_A=e(u_A-u_B)$ ;; Solve together ;; Energy lost ~ Same positive direction for all four velocities.
+co-wal ~ Bouncing ball ~ Speed at the floor: $\sqrt{2gh}$ ;; Multiply by $e$ ;; New height $e^2h$ ;; Total distance: geometric series ~ After the first drop, each height is travelled twice.
+co-suc ~ Several collisions ~ First collision ;; $B$ hits the wall: reverse and × $e$ ;; Compare with $A$ ;; They meet again if $A$ is not faster away ~ Sketch each stage again.
+# fm1-5
+= A smooth wall pushes only straight out, so the speed along the wall is unchanged and the speed into it is × $e$. ~ The ball leaves closer to the wall.
+= Each wall treats its own direction. ~ After two walls at right angles both parts are × $e$.
+= The push is along the line of centres. Use collision rules in that direction only. ~ The other parts do not change.
+ob-wal ~ Ball on a wall ~ Split the velocity along and into the wall ;; Along: same. Into: × $e$ ;; Speed and angle ~ The angle is given with the wall, so “along” uses $\cos$.
+ob-sph ~ Oblique spheres ~ $\mathbf{j}$ parts unchanged ;; Momentum along $\mathbf{i}$ ;; Restitution along $\mathbf{i}$ ;; Put together ~ Find which direction the line of centres is first.
+# fm2-1
+= Angular speed says how fast the angle changes; $v=r\omega$ turns that into metres. ~ One revolution is $2\pi$.
+= Turning needs a force towards the centre, giving acceleration $r\omega^2=\frac{v^2}{r}$. ~ Always towards the centre.
+= In a horizontal circle the vertical forces balance and the horizontal ones give the acceleration. ~ The centre is at the same level as the particle, not the top of the string.
+= In a vertical circle speed changes with height, so use energy together with $F=\frac{mv^2}{r}$. ~ Faster at the bottom.
+= On the outside of a sphere or on a string, contact can be lost: that is when $R=0$ or $T=0$. ~ A rod can push, so it is different.
+ci-ang ~ Angular speed ~ rpm × $\frac{2\pi}{60}$ ;; $r\omega^2$ ;; Friction must supply $mr\omega^2$ ~ Compare with $\mu R$ for slipping.
+ci-con ~ Conical pendulum and banked tracks ~ Up: $T\cos\theta=mg$ ;; Inwards: $T\sin\theta=mr\omega^2$ ;; $r=l\sin\theta$ ~ The $\sin\theta$ cancels. Say it is not 0.
+ci-ver ~ Vertical circles ~ Energy from the start to angle $\theta$ ;; Towards the centre: forces = $\frac{mv^2}{r}$ ;; Leaves when $R=0$ ;; After that it is a projectile ~ Take the part of the weight towards the centre: $mg\cos\theta$.
+# fm2-2
+= The centre of mass is the average position, weighted by mass. ~ It lies between the particles.
+= Do it for $x$ and for $y$. ~ Nearer to the heavier one.
+= By symmetry, a rectangle’s is at its centre; a triangle’s is a third of the way up each median. ~ On every line of symmetry.
+= Build a shape from simple ones; a hole has negative mass. ~ Is it moved away from the hole?
+= A rod’s mass is at its middle, and is in proportion to its length. ~ It may not be on the framework itself.
+= Hanging freely, the centre of mass is straight below the point it hangs from. ~ Draw that line and mark the angle.
+= If the parts have different densities, use mass and not area or length. ~ Check the total mass.
+cm-par ~ Particles ~ $\bar{x}=\frac{\sum mx}{\sum m}$ ;; Same for $\bar{y}$ ;; For an unknown mass, make an equation ~ Keep the signs of the coordinates.
+cm-lam ~ Composite lamina ~ Table: area, $x$, $y$ ;; Whole minus the part cut off ;; Divide ~ Measure every distance from the same corner.
+cm-fra ~ Framework of rods ~ Lengths as masses ;; Mid-points ;; Divide by the total ;; Different weights: use their masses ~ The sloping rod’s mid-point is half of each side.
+cm-til ~ Hanging lamina ~ Find the centre of mass ;; Join it to the hanging point: that is vertical ;; $\tan$ of the two distances ~ Measure both distances from the hanging point.
+# fm2-3
+= Cut into thin strips, find each one’s moment, and add them with an integral. ~ Inside the region?
+= A solid of revolution is balanced on its axis, so only one coordinate is needed. ~ Nearer the wide end.
+= If density varies, put it inside the integral. ~ More towards the denser end.
+= The total weight acts at the centre of mass, so equilibrium is an ordinary moments question. ~ Vertical line through the support.
+= It topples when the centre of mass is over the edge, and slides when the slope beats friction. ~ Whichever angle is smaller happens first.
+fc-int ~ Lamina by integration ~ Area ;; $\bar{x}=\frac{\int xy\,dx}{\int y\,dx}$ ;; $\bar{y}=\frac{\int\frac{1}{2}y^2\,dx}{\int y\,dx}$ ~ Do not forget the half.
+fc-sol ~ Solid of revolution ~ $\bar{x}=\frac{\int\pi xy^2\,dx}{\int\pi y^2\,dx}$ ;; $\pi$ cancels ;; With density, include it in both ~ A cone’s is three quarters of the way from its point.
+fc-top ~ Topple or slide ~ Topples: $\tan\theta=\frac{\text{half base}}{\text{height of centre}}$ ;; Slides: $\tan\theta=\mu$ ;; Compare ~ Use half the height for a uniform block.
+# fm2-4
+= When $a$ depends on $t$, integrate with respect to $t$. ~ Starting value.
+= $a=v\frac{dv}{dx}$ links speed with position when time is not wanted. ~ $\frac{1}{2}v^2$ is what you get.
+= With $a$ depending on $v$, use $\frac{dv}{dt}$ for time or $v\frac{dv}{dx}$ for distance. ~ Which one does the question ask about?
+ki-t ~ $a$ as a function of $t$ ~ Integrate, $+c$ ;; Starting velocity ;; Large $t$: what vanishes? ;; Integrate again for distance ~ $e^{-4t}$ integrates to $-\frac{1}{4}e^{-4t}$, which is not 0 at $t=0$.
+ki-x ~ $a$ as a function of $x$ ~ $v\frac{dv}{dx}=4x+7$ ;; $\frac{1}{2}v^2=\ldots+c$ ;; Use the condition ;; Double ~ Decide the sign of $v$ when you take the root.
+ki-v ~ $a$ as a function of $v$ ~ Time: $\frac{dv}{dt}=-0.5v$, separate ;; Distance: $v\frac{dv}{dx}=-0.5v$ ;; Limits ~ Deceleration needs the minus sign.
+# fm2-5
+= $F=ma$ still holds when $F$ varies; then it is a differential equation. ~ Top speed: resultant 0.
+= Gravity weakens with the square of the distance. At the surface it is $mg$, which gives the constant. ~ $k=mgR^2$.
+= A pull back in proportion to distance gives simple harmonic motion. ~ $v=0$ at the ends.
+= A spring on a table does this about its natural length or equilibrium point. ~ Show $\ddot{x}=-\omega^2x$ to prove it.
+= Hanging, the centre is the equilibrium position, not the natural length. ~ Measure $x$ from there.
+dy-var ~ Force depending on speed ~ $14-v=5\frac{dv}{dt}$ ;; Greatest speed when $a=0$ ;; Separate, giving a log ~ $\int\frac{1}{14-v}\,dv=-\ln(14-v)$.
+dy-gra ~ Newton’s law of gravitation ~ $k=mgR^2$ ;; $mv\frac{dv}{dx}=-\frac{k}{x^2}$ ;; Integrate from the surface ;; Escape: $v\to 0$ as $x\to\infty$ ~ $x$ is from the centre, not the surface.
+dy-shm ~ Simple harmonic motion ~ $\omega=\frac{2\pi}{T}$ ;; Greatest speed $a\omega$ ;; Greatest acceleration $a\omega^2$ ;; $x=a\cos\omega t$ from an end, $a\sin\omega t$ from the centre ~ Radians.
+dy-osc ~ Vertical oscillation ~ Equilibrium extension $e$ ;; At $x$ below: $mg-\frac{\lambda(e+x)}{l}=m\ddot{x}$ ;; The constants cancel ;; $\omega$ and period ~ If the amplitude is more than $e$, the string goes slack part of the way.
+# d1-1
+= An algorithm is a list of steps that needs no judgement, so a table of each step’s values follows it exactly. ~ Does it stop?
+= A flow chart is the same with boxes: diamonds ask questions. ~ One row for each time round.
+= Bubble sort compares neighbours, so after each pass the largest left is in place. ~ A pass with no swaps means it is finished.
+= Quick sort picks a pivot and puts the rest on either side, keeping their order. ~ Pivots are then fixed for good.
+= Packing well is hard, so quick rules give good answers. The lower bound tells you how good. ~ Number of bins is at least total ÷ size, rounded up.
+= The order says how the time grows. ~ Doubling the size multiplies a cubic by 8.
+al-flo ~ Follow an algorithm ~ Table with a column for each letter ;; One line each time round ;; Say what is printed and what it finds ~ Show every row. Marks are for the table.
+al-bub ~ Bubble sort ~ Compare first with second, and so on ;; Swap if in the wrong order ;; Count ;; Most comparisons: $\frac{n(n-1)}{2}$ ~ Write the list at the end of each pass.
+al-qui ~ Quick sort ~ Middle item as pivot, right of middle for an even number ;; Smaller before, larger after, in the same order ;; New pivots in each part ~ Do not sort the small lists by eye.
+al-bin ~ Bin packing ~ Lower bound: total ÷ size, round up ;; First-fit: the first bin with room ;; Decreasing: order first ;; Full-bin: look for exact totals ~ Always go back to the first bin for each item.
+al-ord ~ Order of an algorithm ~ Take the highest power ;; Time × $\left(\frac{\text{new}}{\text{old}}\right)^n$ ~ Ignore the numbers in front for the order.
+# d1-2
+= A graph shows only what is joined to what. Places can be moved without changing it. ~ Same joins, same graph.
+= Every edge has two ends, so the degrees add to twice the number of edges. ~ An even number of odd vertices.
+= Eulerian: every degree even, so you can come and go. Hamiltonian: a cycle through every vertex once. ~ Do not mix the two up.
+= A matrix stores a network for a computer. ~ Symmetrical if there are no one-way arcs.
+= A graph is planar if it can be drawn without crossings. ~ Try the inside, then the outside of the cycle.
+gr-deg ~ Edges and degrees ~ Sum of degrees ÷ 2 ;; $K_n$: $\frac{n(n-1)}{2}$ ;; Tree: $n-1$ ~ Say “handshaking lemma” if asked why.
+gr-typ ~ Special graphs ~ Count odd vertices: 0 Eulerian, 2 semi-Eulerian ;; $K_{m,n}$: $mn$ edges ;; Planarity: draw the cycle, list the other edges, inside or outside ~ Name the cycle you use.
+gr-mat ~ Read a matrix ~ Degree: count the entries in a row ;; Weight: each arc appears twice ~ Halve the total.
+# d1-3
+= Kruskal takes the shortest arc left that does not close a loop. ~ $n-1$ arcs.
+= Prim grows one connected tree by the shortest arc out of it. ~ The total is the same as Kruskal’s.
+= On a table: cross out the row, look down the labelled columns. ~ Label the order.
+= Dijkstra makes certain the nearest vertex each time, so its label can never improve. ~ Working values go down.
+= Floyd finds every shortest distance by trying each vertex as a stop on the way. ~ Entries never go up.
+ne-mst ~ Minimum spanning tree ~ List arcs in order ;; Take or reject, with a reason ;; Stop at $n-1$ ;; Total ~ For Prim, give the arcs in the order added.
+ne-pri ~ Prim on a table ~ Start column ;; Smallest entry in labelled columns, not crossed out ;; Label, cross out its row ;; Repeat ~ Circle the entries you take.
+ne-dij ~ Shortest route ~ Boxes: order, final, working ;; Update neighbours only if smaller ;; Smallest working value becomes final ;; Trace back where the difference equals the arc ~ Write working values in the order you find them.
+ne-flo ~ Floyd’s algorithm ~ Highlight row and column of the current vertex ;; Compare each entry with the sum ;; Replace if smaller, and copy the route table ~ Do one complete iteration at a time.
+# d1-4
+= To return without repeating, every vertex must be even. ~ Count the odd ones.
+= Odd vertices must be joined in pairs by repeating routes; choose the cheapest pairing. ~ All arcs + the repeats.
+= With more odd vertices there are more pairings: 4 gives 3, 6 gives 15. ~ If start and finish may differ, two can stay odd.
+ri-all ~ Start and finish at the same place ~ Odd vertices ;; All pairings with shortest distances ;; Add the least to the total ~ Show all three pairings, even the poor ones.
+ri-two ~ Start and finish anywhere ~ Repeat only the cheapest single pair ;; The other two are the start and the finish ~ Total + the least one.
+# d1-5
+= Classical: each vertex once. Practical: at least once. A table of shortest distances makes them the same. ~ Check for a shorter indirect route.
+= Going round a spanning tree and back visits everyone, so twice its weight is an upper bound. ~ Shortcuts lower it.
+= Remove a vertex: a tour has two arcs there, and the rest is at least a spanning tree. ~ Take the largest lower bound.
+= Always go to the nearest you have not visited, then return. ~ Take the smallest upper bound.
+ts-ub ~ Upper bound from a tree ~ Minimum spanning tree ;; Double it ;; Use shortcuts ~ It must end where it began.
+ts-lb ~ Lower bound ~ Delete a vertex ;; Spanning tree of the rest ;; Add the two shortest deleted arcs ~ It may not be a tour. If it is, it is the best.
+ts-nn ~ Nearest neighbour ~ Start ;; Nearest unvisited ;; Return to the start ;; Try each start ~ Do not forget the arc home.
+# d1-6
+= Turn the words into variables, an objective and inequalities. ~ Units must agree.
+= Every allowed point is in the region; the best is at a corner, because the objective is a sliding straight line. ~ Test the corners.
+= Moving a ruler with the objective’s gradient shows the last corner touched. ~ Exact coordinates from equations.
+= Whole-number answers may not be at the corner. ~ Test points nearby in every constraint.
+lp-for ~ Write the constraints ~ Define $x$ and $y$ as numbers of things ;; One inequality for each limit ;; “At least twice”: write it in words first ;; Non-negative ~ Integer coefficients, simplified.
+lp-ver ~ Best corner ~ Solve pairs of lines for corners ;; Work out $P$ at each ;; Or an objective line ~ Show the working for the corner. Reading the graph is not enough.
+lp-int ~ Whole numbers ~ Points round the best corner ;; Check every constraint ;; Compare $P$ ~ Rounding may leave the region.
+# d1-7
+= Slack variables take up what is not used, turning inequalities into equations. ~ They are never negative.
+= Each pivot moves to a neighbouring corner with a better value. ~ $P$ never goes down.
+= The first answer may not be whole. ~ Test nearby points.
+= If the origin is not allowed, first find a corner that is, by making the artificial total 0. ~ If it cannot be 0, there is no solution.
+= Big-M does it in one go with a huge penalty. ~ Artificial variables should leave.
+si-sla ~ Set up ~ $\le$: add a slack ;; $\ge$: take a surplus, add an artificial ;; Objective row: $P-5x-7y=0$ ~ Signs in the bottom row change.
+si-piv ~ Do an iteration ~ Most negative in the bottom row ;; Least positive ratio ;; Divide the pivot row ;; Make zeros elsewhere ;; State the row operations ~ Ignore negative or zero entries for ratios.
+si-rea ~ Read a tableau ~ Basic variables: their values. Others: 0 ;; Optimal if no negatives in the bottom row ;; Write the equation for $P$ to explain ~ $P=49-z-2s-3t$, so raising any lowers it.
+# d1-8
+= Arcs are activities and circles are moments. An activity starts when all those before it have finished. ~ One start, one finish.
+= A dummy takes no time. It keeps dependence right, or keeps two activities from sharing both ends. ~ Say which reason.
+= Forwards take the largest; backwards take the smallest. ~ Both are the same at the end.
+= Critical activities cannot slip at all. ~ They join start to finish.
+= Float is how much an activity can move without delaying the project. ~ 0 for critical ones.
+= A Gantt chart shows when each can happen. ~ Critical ones along the top.
+= A histogram shows how many workers are needed at each time. ~ Smooth it by using floats.
+= Scheduling fits activities to workers. ~ Lower bound: total ÷ time, rounded up.
+cr-dum ~ Dummies ~ $D$ needs both, another needs only one: dummy ;; Or same start and end ~ Explain with the letters in the question.
+cr-tim ~ Event times ~ Forward pass: largest ;; Backward pass: smallest ;; Critical: late end − early start = length ;; Length of the project ~ Every arrow into a vertex counts, including dummies.
+cr-flo ~ Float and Gantt charts ~ Late end − length − early start ;; Draw solid then dashed ;; Which must be happening at a time? ~ Activities that must be happening are critical, or have passed their latest start.
+cr-wor ~ Workers ~ Lower bound ;; Critical ones first to one worker ;; Fit the rest by earliest late finish ~ Check the order rules as well as the times.
+# d2-1
+= Fill from the top left, using up a supply or a demand each time. It ignores cost. ~ $m+n-1$ cells.
+= If supply is more than demand, a dummy takes the extra at cost 0. Too few filled cells is degenerate: put in a 0. ~ Totals match.
+= Shadow costs price the used routes; an unused route cheaper than its price is an improvement. ~ Negative means better.
+= Move goods round a closed loop, as much as possible. Repeat until nothing is negative. ~ Rows and columns still add up.
+= Every rule becomes an equation in $x_{ij}$. ~ Count the constraints.
+tp-nw ~ North-west corner ~ Top left: the smaller of supply and demand ;; Move right or down ;; Cost ;; Dummy if unbalanced ~ Count the cells: is it degenerate?
+tp-sha ~ Improve a solution ~ $R_1=0$, $R_i+K_j=C_{ij}$ on used cells ;; Improvement $C_{ij}-R_i-K_j$ ;; Most negative enters ;; Loop with $+\theta$, $-\theta$ ;; Say what enters and leaves ~ $\theta$ is the least of the $-\theta$ cells.
+tp-lp ~ As a linear program ~ Define $x_{ij}$ ;; Minimise the cost ;; Supply $\le$, demand $\ge$, or equals if balanced ;; $x_{ij}\ge 0$ ~ Write the units.
+# d2-2
+= Taking the same from a whole row changes every plan equally, so the best one stays best. ~ Zeros show free choices.
+= A dummy row or column with zeros makes it square. ~ Someone gets nothing.
+= To maximise, subtract everything from the largest and then minimise. ~ Use the original numbers for the total.
+= Give an impossible pair a very large cost. ~ It should not be chosen.
+= $x_{ij}$ is 1 if chosen, else 0. ~ Each row and column adds to 1.
+as-hun ~ Hungarian algorithm ~ Take off row minima, then column minima ;; Cover zeros with fewest lines ;; If fewer than $n$: take the smallest uncovered off, add where lines cross ;; Choose zeros ~ Show the lines each time.
+as-max ~ Maximise ~ Subtract from the largest ;; Hungarian ;; Total from the first table ~ Do not add up the reduced table.
+# d2-3
+= What flows in must flow out, except at the source and sink. ~ Out of $S$ = into $T$.
+= A cut separates $S$ from $T$. All flow must cross it. ~ Count arcs from the $S$ side to the $T$ side only.
+= Start with any flow that obeys the rules. ~ No arc over capacity.
+= Send more along a route with spare room, going backwards along arcs with flow. ~ The least spare amount on it.
+= If a flow equals a cut, neither can be improved. ~ That proves it.
+fl-val ~ Missing flows ~ In = out at each vertex ;; Value: total from $S$ ;; Saturated: flow = capacity ~ Start where only one is unknown.
+fl-cut ~ Capacity of a cut ~ Mark the source side ;; Add arcs going out of it ;; Ignore arcs coming back ~ Those coming back count as 0.
+fl-max ~ Maximum flow ~ Augment until no route is left ;; Find a cut equal to it ;; State the theorem ~ Every route needs its size: “$SACT$, 3”.
+# d2-4
+= A lower capacity must be used, so arcs coming back over a cut take that much away. ~ Flow is at least the lower limit.
+= Many sources: join them to one supersource. ~ Its arcs carry all that can leave.
+= A limit on a vertex becomes an arc: split it into in and out. ~ All arrows in go to one half.
+fl-low ~ Cuts with lower capacities ~ Upper capacities going out ;; Minus lower capacities coming back ~ This is the one difference from before.
+fl-sup ~ Supersource, supersink ~ Arc capacity = total out of that source ;; Same for sinks ;; Vertex limit: a new arc ~ Total them all.
+# d2-5
+= Work from the end: the best way on from each state never depends on how you got there. ~ Every state has one best value.
+= Minimax: make the worst step as small as possible. ~ Compare, do not add.
+= The same in a table: stage, state, action, value. ~ Star the best of each state.
+dp-pat ~ Shortest or longest path ~ Last stage first ;; Arc + best from there ;; Keep the best for each state ;; Read the route forwards ~ Show all the choices, not only the best.
+dp-max ~ Minimax and maximin ~ Value: the larger of the arc and what follows ;; Keep the smallest of those ~ For maximin swap larger and smaller.
+dp-tab ~ Allocation in stages ~ State: workers left ;; Action: how many to this project ;; Value: profit + best of the rest ;; Trace ~ Begin with the last project.
+# d2-6
+= Play safe: look at the worst that could happen for each choice, and take the best of those. ~ Stable when both agree.
+= Never play a row that is worse in every column. ~ Then remove it.
+= With no stable solution, mix the choices so that the other player cannot take advantage. ~ $0\le p\le 1$.
+= With three choices, a linear program finds the best mix. ~ All pay-offs made positive.
+gt-saf ~ Play-safe and dominance ~ Row minima, take the largest ;; Column maxima, take the smallest ;; Equal: stable, and that is the value ;; Cross out dominated ones ~ For columns, smaller is better.
+gt-mix ~ Mixed strategy ~ Expected pay-off against each column in terms of $p$ ;; Put equal, or draw and take the highest point of the lowest lines ;; Value ~ The value to the column player has the opposite sign.
+gt-lp ~ As a linear program ~ Add a number to make all entries positive ;; Maximise $V$ ;; $V\le$ each column’s expectation ;; $p_1+p_2+p_3=1$ ~ Take the number away at the end.
+# d2-7
+= One step of the story gives the relation. ~ Work out two terms.
+= Complementary function plus a particular solution of the same type as the extra term. ~ Substitute the particular one.
+= The auxiliary equation gives the powers. ~ Check $u_2$.
+rr-mod ~ Form and use ~ 5% interest: × 1.05 ;; Then + 600 ;; Solve ;; When does it reach a target? Use logs ~ Read the order of interest and payment.
+rr-one ~ First order with a function of $n$ ~ $A\times 3^n$ ;; Try $pn+q$ ;; Compare coefficients ;; Use $u_0$ ~ Replace $n$ by $n+1$ on the left.
+rr-two ~ Second order with a constant ~ Auxiliary equation ;; Particular: try a constant ;; Two conditions ~ If 1 is a root of the auxiliary equation, try $kn$ instead.
+# d2-8
+= Work back from the ends: average over chance, choose the best at a decision. ~ Compare the branches.
+= Money is not worth the same to everyone. Utility measures what it is worth to this person. ~ A careful person’s curve bends down.
+da-tre ~ Decision tree ~ Expected value at each circle ;; Largest at each square ;; Cross out the others ;; State the decision ~ Losses are negative.
+da-uti ~ Utility ~ Expected money ;; Expected utility: average of $\sqrt{x}$ ;; Compare with the certain one ;; Decide ~ Use the utility of each outcome, not of the average.

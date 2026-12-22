@@ -48,7 +48,7 @@ foreach ($f in Get-ChildItem $app -Recurse -File | Sort-Object FullName) { $b = 
 $mark = (-join ($sha.ComputeHash($all.ToArray()) | ForEach-Object { $_.ToString('x2') })).Substring(0, 10)
 
 # The policy lets the page run the code beside it and nothing else: it can contact only Google's sign-in, save and Gemini addresses.
-$policy = "default-src 'none'; script-src 'self' file: 'wasm-unsafe-eval'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; font-src data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://generativelanguage.googleapis.com; media-src 'self' file:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
+$policy = "default-src 'none'; script-src 'self' file: 'wasm-unsafe-eval'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; frame-src blob:; font-src data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://generativelanguage.googleapis.com; media-src 'self' file:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
 function Set-Part($from, $to) { if (-not $script:page.Contains($from)) { throw "index.html no longer contains: $from" }; $script:page = $script:page.Replace($from, $to) }
 $tracks = @(Get-ChildItem (Join-Path $root 'dist\music') -Filter '*.webm' -ErrorAction SilentlyContinue).Count
 Set-Part '<html lang="en-GB" data-ed="asymptote">' "<html lang=`"en-GB`" class=`"web`" data-ed=`"$id`" data-theme=`"$theme`" data-ost=`"$tracks`" data-packed=`"app/engine.js?$mark`">"

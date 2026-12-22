@@ -10,7 +10,9 @@ use std::collections::HashSet;
 
 pub struct Cur { pub tpl: &'static str, pub seed: f64, pub ans: Vec<String>, pub wk: String, pub ink: String, pub res: Vec<Mark>, pub auto: Vec<f64>, pub aw: Vec<f64>, pub ticks: Vec<Vec<usize>>, /** what Gemini said about each written part */ pub ai: Vec<J>, /** marks the student set themselves */ pub own: Vec<Option<f64>>, pub hint: bool, pub warned: bool }
 pub struct Quiz { pub kind: String, pub ch: &'static str, pub sec: usize, pub name: String, pub total: usize, pub end_at: f64, pub lives: Option<i32>, pub score: f64, pub list: Vec<&'static T>, pub pool: Vec<&'static T>, pub i: usize, pub cur: Option<Cur>, pub log: Vec<(f64, f64)>, pub earned: f64 }
-impl Quiz { fn scored(&self) -> bool { self.kind == "sprint" || self.kind == "gauntlet" } fn home(&self, tpl: &str) -> &'static Ch { if self.ch.is_empty() { chapter_of(tpl) } else { ch(self.ch) } } }
+/// What the two hardest kinds of question multiply XP by.
+fn risk(tpl: &str) -> f64 { match bank::find(tpl).map_or(0, |t| t.1) { 4 => 2.0, 5 => 3.0, _ => 1.0 } }
+impl Quiz { fn scored(&self) -> bool { ["sprint", "gauntlet"].contains(&self.kind.as_str()) } fn home(&self, tpl: &str) -> &'static Ch { if self.ch.is_empty() { chapter_of(tpl) } else { ch(self.ch) } } }
 
 pub fn pick_w<'a, T>(a: &'a [T], r: &mut Rng, w: impl Fn(&T) -> f64) -> &'a T { let mut s = a.iter().map(&w).sum::<f64>() * r.next(); for x in a { s -= w(x); if s <= 0.0 { return x; } } &a[a.len() - 1] }
 
@@ -64,9 +66,9 @@ impl App {
         let mut l: Vec<&T> = (0..5).map(|i| ts[i % ts.len()].1).collect(); l.sort_by_key(|t| (t.1, t.2 == 'e'));
         let name = if sec > 0 { format!("{}.{sec} {}", c.n(), c.secs[sec - 1].0) } else { c.title() }; self.start(Quiz { ch: c.id, sec, name, total: l.len(), list: l, ..blank("practice") });
     }
-    /// One gentle question on a section, to end its walkthrough.
-    pub fn learn_question(&mut self, id: &str, sec: usize, not: &str) {
-        let c = ch(id); let sec = sec.clamp(1, c.secs.len()); let ts = types_for(c, sec); let mut r = Rng::new(new_seed()); let t: &'static T = *pick_w(&ts, &mut r, |t: &&'static T| (if t.0 == not && ts.len() > 1 { 0.0 } else { 1.0 }) * (if info(t.0).auto { 1.0 } else { 0.02 }) * (if t.2 == 'c' { 3.0 } else { 1.0 }) / t.1 as f64);
+    /// One question on a section, to end its walkthrough: of the kind asked for, or a gentle one.
+    pub fn learn_question(&mut self, id: &str, sec: usize, want: &str) {
+        let c = ch(id); let sec = sec.clamp(1, c.secs.len()); let ts = types_for(c, sec); let mut r = Rng::new(new_seed()); let t: &'static T = *pick_w(&ts, &mut r, |t: &&'static T| if ts.iter().any(|u| u.0 == want) { if t.0 == want { 1.0 } else { 0.0 } } else { (if info(t.0).auto { 1.0 } else { 0.02 }) * (if t.2 == 'c' { 3.0 } else { 1.0 }) / t.1 as f64 });
         self.start(Quiz { ch: c.id, sec, name: c.secs[sec - 1].0.to_string(), total: 1, list: vec![t], ..blank("learn") });
     }
     /// Question types got wrong that are still part of the course being taken.
@@ -75,7 +77,7 @@ impl App {
         if !self.owned("mode").contains(&k) { return Err("That mode is still locked.".into()); } let name = MODES.iter().find(|m| m.0 == k).unwrap().1.to_string(); let mut r = Rng::new(new_seed());
         if k == "clinic" { let mut e = r.shuffle(self.waiting()); e.truncate(5); if e.is_empty() { return Err("No errors waiting. Come back after your next practice or mock.".into()); } self.start(Quiz { name, total: e.len(), list: e, ..blank(k) }); return Ok(()); }
         let mut open: HashSet<&str> = self.scope().iter().filter(|c| self.status(c) != "locked").map(|c| c.id).collect(); if open.is_empty() { open.insert(CHAPTERS[0].id); }
-        let pool: Vec<&'static T> = bank::all().filter(|t| open.contains(chapter_of(t.0).id) && info(t.0).auto && (k == "gauntlet" || (info(t.0).n == 1 && info(t.0).m <= 4.0))).collect();
+        let pool: Vec<&'static T> = bank::all().filter(|t| t.1 <= 3 && open.contains(chapter_of(t.0).id) && info(t.0).auto && (k == "gauntlet" || (info(t.0).n == 1 && info(t.0).m <= 4.0))).collect();
         self.start(Quiz { name, total: usize::MAX, pool, end_at: if k == "sprint" { now_ms() + 180000.0 } else { 0.0 }, lives: if k == "gauntlet" { Some(3) } else { None }, ..blank(k) }); Ok(())
     }
     fn start(&mut self, q: Quiz) { self.quiz = Some(q); self.deal(); }
@@ -93,7 +95,7 @@ impl App {
     pub fn quiz_view(&self) -> J {
         let Some(z) = &self.quiz else { return J::Null }; let Some(c) = &z.cur else { return J::Null }; let q = view::get(c.tpl, c.seed); let done = !c.res.is_empty();
         let mut o = obj! { "kind" => z.kind.as_str(), "ch" => z.ch, "name" => z.name.as_str(), "i" => z.i, "total" => if z.total == usize::MAX { 0 } else { z.total }, "score" => z.score, "lives" => z.lives.map(|l| l as f64), "left" => if z.end_at > 0.0 { Some(((z.end_at - now_ms()) / 1000.0).max(0.0)) } else { None }, "q" => view::question(z.home(c.tpl), c.tpl, c.seed, &c.ans), "wk" => c.wk.as_str(), "ink" => c.ink.as_str(), "hint" => if c.hint && !done { rich(view::strip_code(&q.parts[0].ms[0])) } else { String::new() }, "last" => z.i + 1 >= z.total || z.lives == Some(0) };
-        if done { o.set("sol", q.parts.iter().enumerate().map(|(i, p)| { let mut s = view::solution(p, &c.res[i], c.aw[i]); s.set("ai", c.ai[i].clone()); s.set("own", c.own[i]); s.set("claim", !z.scored() && c.auto[i] < p.m); s.set("ticks", c.ticks[i].clone()); s }).collect::<Vec<_>>()); o.set("wkh", view::working(&c.wk)); let got = c.aw.iter().sum::<f64>(); let after = self.combo_after(got >= q.marks(), c.hint); o.set("got", got); o.set("xp", rnd(worth(got, c.hint, after) * if self.boosted() > 0.0 { crate::social::BOOST } else { 1.0 })); o.set("boost", self.boosted()); o.set("combo", after); o.set("mult", boost(after)); } else { o.set("combo", self.stat("combo")); }
+        if done { o.set("sol", q.parts.iter().enumerate().map(|(i, p)| { let mut s = view::solution(p, &c.res[i], c.aw[i]); s.set("ai", c.ai[i].clone()); s.set("own", c.own[i]); s.set("claim", !z.scored() && c.auto[i] < p.m); s.set("ticks", c.ticks[i].clone()); s }).collect::<Vec<_>>()); o.set("wkh", view::working(&c.wk)); let got = c.aw.iter().sum::<f64>(); let after = self.combo_after(got >= q.marks(), c.hint); o.set("got", got); o.set("xp", rnd(worth(got, c.hint, after) * risk(c.tpl) * if self.boosted() > 0.0 { crate::social::BOOST } else { 1.0 })); o.set("boost", self.boosted()); o.set("combo", after); o.set("mult", boost(after)); } else { o.set("combo", self.stat("combo")); }
         o
     }
     pub fn quiz_hint(&mut self) { if let Some(c) = self.quiz.as_mut().and_then(|z| z.cur.as_mut()) { c.hint = true; } }
@@ -114,7 +116,7 @@ impl App {
     pub fn quiz_next(&mut self) { self.bank_question(); let z = self.quiz.as_mut().unwrap(); z.i += 1; if z.i >= z.total || z.lives == Some(0) || (z.end_at > 0.0 && now_ms() >= z.end_at) { z.cur = None; } else { self.deal(); } }
     pub(crate) fn bank_question(&mut self) {
         let Some(z) = self.quiz.as_mut() else { return }; let Some(c) = z.cur.take() else { return }; if c.res.is_empty() { return; } let q = view::get(c.tpl, c.seed); let got: f64 = c.aw.iter().sum(); let home = z.home(c.tpl).id; z.log.push((got, q.marks()));
-        let combo = self.combo_after(got >= q.marks(), c.hint); self.s.entry("stat").set("combo", combo); self.peak("bestCombo", combo); if worked(&c.wk, &c.ink) { self.count("wk", 1.0); } let xp = rnd(worth(got, c.hint, combo) * self.use_boost()); if let Some(z) = self.quiz.as_mut() { z.earned += xp; }
+        let combo = self.combo_after(got >= q.marks(), c.hint); self.s.entry("stat").set("combo", combo); self.peak("bestCombo", combo); if worked(&c.wk, &c.ink) { self.count("wk", 1.0); } let xp = rnd(worth(got, c.hint, combo) * risk(c.tpl) * self.use_boost()); if let Some(z) = self.quiz.as_mut() { z.earned += xp; }
         self.record(home, c.tpl, &q, q.marks(), &c.res, &c.aw, 0.3); self.add_xp(xp);
     }
     /// Finish, whether or not every question was answered. Null if nothing was.

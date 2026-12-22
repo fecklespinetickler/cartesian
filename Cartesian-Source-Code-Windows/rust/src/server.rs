@@ -18,7 +18,7 @@ struct Last { at: f64, trouble: bool }
 pub struct Server { pub app: Mutex<App>, pub token: String, pub port: u16, pub data: PathBuf, /** screens from disk instead of from inside the program */ pub web: Option<PathBuf>, /** where each track is in this program */ ost: Vec<(u64, u64)>, saving: Mutex<()>, last: Mutex<Last>, /** the save folder in use: the guest's is `data` itself, and each account has one inside it */ home: Mutex<PathBuf>, /** a Google sign-in waiting for its answer: the state it must carry, then the code */ oauth: Mutex<(String, String)> }
 /// The screens, built into the program: each style sheet and script in ui/css and ui/js by its name.
 macro_rules! files { (css $($c:literal)* ; js $($j:literal)*) => { &[$((concat!("/css/", $c, ".css"), "text/css", include_bytes!(concat!("../ui/css/", $c, ".css")) as &[u8]),)* $((concat!("/js/", $j, ".js"), "text/javascript", include_bytes!(concat!("../ui/js/", $j, ".js")) as &[u8]),)* ("/", "text/html", include_bytes!("../ui/index.html")), ("/math.ttf", "font/ttf", include_bytes!("../ui/math.ttf")), ("/icon.svg", "image/svg+xml", ICON.as_bytes())] } }
-pub const FILES: &[(&str, &str, &[u8])] = files!(css "font" "themes" "base" "frame" "questions" "rewards" "calculator" "notepad" "motion" "map" "profile" "friends" "learn" "arcade" "small" ; js "edition" "sound" "music" "scene" "motion" "board" "graph" "notes" "me" "accounts" "cloud" "core" "panels" "calc" "cursor" "questions" "start" "learn" "course" "practice" "arcade" "mocks" "progress" "settings" "profile" "log" "friends" "leaders" "open");
+pub const FILES: &[(&str, &str, &[u8])] = files!(css "font" "themes" "base" "frame" "questions" "rewards" "calculator" "notepad" "motion" "map" "profile" "friends" "learn" "arcade" "night" "finale" "small" ; js "edition" "sound" "music" "night" "scene" "motion" "symbols" "board" "graph" "notes" "shapes" "me" "accounts" "cloud" "core" "panels" "calc" "cursor" "questions" "start" "learn" "course" "practice" "arcade" "games" "mocks" "papers" "progress" "settings" "profile" "log" "friends" "leaders" "open");
 /// The only things kept in secrets.dat, which Windows locks to this user: who is signed in, and the Gemini key.
 const SECRETS: [&str; 2] = ["session", "gemini"];
 const BACK: &str = "<!DOCTYPE html><meta charset=\"utf-8\"><title>NAME</title><body style=\"font:20px/1.6 system-ui;display:grid;place-items:center;height:90vh;margin:0;background:#111723;color:#eef2fa\"><p>You can close this tab and go back to NAME.</p>";
@@ -42,23 +42,24 @@ pub fn load(dir: &Path) -> (Save, String) {
 fn enter(dir: &Path) -> std::io::Result<(App, f64)> {
     fs::create_dir_all(dir.join("backups"))?; let (x, mut note) = load(dir); let mut kind = "bad"; let (mut s, mut rev) = (x.s, x.rev);
     if let Some(new) = store::begin(&s) { write(&dir.join("backups").join("before-gauss.json"), &store::pack(&s, rev, if x.at > 0.0 { x.at } else { crate::maths::now_ms() }))?; s = new; rev += 1.0; note = store::BEGUN.into(); kind = ""; }
-    let mut app = App::new(s); app.rev = rev; if let Some(f) = std::env::current_exe().ok().and_then(|e| Some(e.parent()?.join("first.ini"))) { choices(&mut app, &f, x.at); } if !note.is_empty() { app.toast(note, kind); app.dirty = true; } Ok((app, x.at))
-}
-/// The wizard's file as text. Windows writes accents in its own alphabet, whose numbers for them are the same as Unicode's.
-fn plain(b: Vec<u8>) -> String { String::from_utf8(b).unwrap_or_else(|e| e.into_bytes().iter().map(|b| *b as char).collect()) }
-/// What was picked in the setup wizard. Used only when there is no save yet: an update writes the wizard's
-/// defaults again, and must not change what the student set since.
-pub fn choices(app: &mut App, ini: &Path, saved: f64) {
-    if saved > 0.0 { return; } let Ok(b) = fs::read(ini) else { return };
-    for l in plain(b).lines() { let Some((k, v)) = l.split_once('=') else { continue }; match (k.trim(), v.trim()) { ("look", v @ ("system" | "light" | "dark")) => app.s.set("look", v), ("course", v @ ("AS" | "A2")) => app.s.set("course", v), ("music", v) => app.s.set("music", v == "1"), ("name", v) if !v.is_empty() && !v.contains('?') && app.s.get("name").s().is_empty() => app.s.set("name", v.chars().filter(|c| !c.is_control()).take(24).collect::<String>()), _ => continue } app.dirty = true; app.rev += 1.0; }
+    let mut app = App::new(s); app.rev = rev; if !note.is_empty() { app.toast(note, kind); app.dirty = true; } Ok((app, x.at))
 }
 fn secrets(data: &Path) -> J { fs::read(data.join("secrets.dat")).ok().and_then(|b| crate::win::seal(&b, false)).and_then(|b| J::parse(&String::from_utf8_lossy(&b)).ok()).filter(|j| matches!(j, J::Obj(_))).unwrap_or(J::Obj(vec![])) }
 /// Put one secret away, or take it out with null.
 fn keep_secret(data: &Path, k: &str, v: &J) -> bool { let mut j = secrets(data); if v.is_null() { j.remove(k); } else { j.set(k, v.clone()); } let tmp = data.join("secrets.tmp"); crate::win::seal(j.text().as_bytes(), true).map_or(false, |b| fs::write(&tmp, b).and_then(|_| fs::rename(&tmp, data.join("secrets.dat"))).is_ok()) }
-/// A Gemini key pasted into the setup wizard is locked away at the first start, and wiped from the file that carried it.
-pub fn take_key(data: &Path, ini: &Path) -> bool {
-    let Ok(b) = fs::read(ini) else { return false }; let t = plain(b); let mut key = String::new(); let rest: Vec<&str> = t.lines().filter(|l| match l.split_once('=') { Some((k, v)) if k.trim() == "gemini" => { key = v.trim().into(); false } _ => true }).collect();
-    if key.is_empty() { return false; } let good = (20..=200).contains(&key.len()) && key.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)); let kept = good && keep_secret(data, "gemini", &key.as_str().into()); if kept || !good { let when = fs::metadata(ini).and_then(|m| m.modified()).ok(); let _ = fs::write(ini, rest.join("\r\n")); if let (Some(w), Ok(f)) = (when, fs::OpenOptions::new().write(true).open(ini)) { let _ = f.set_modified(w); } } kept
+/// What setup asks about. `account` is true when someone is signed in, and their Gemini key is kept online.
+#[derive(Clone, PartialEq, Debug)] pub struct Choices { pub name: String, pub course: String, pub look: String, pub music: bool, pub account: bool }
+/// Is this shaped like a Gemini key?
+pub fn good_key(k: &str) -> bool { (20..=200).contains(&k.len()) && k.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)) }
+fn home(data: &Path) -> (PathBuf, bool) { let j = secrets(data); let uid = j.get("session").get("uid").s().to_string(); (account(data, &uid).unwrap_or(data.into()), !uid.is_empty()) }
+/// What is chosen at the moment: the save's own settings, or the usual ones when there is no save.
+pub fn chosen(data: &Path) -> Choices { let (home, account) = home(data); let a = App::new(load(&home).0.s); let s = |k: &str| a.s.get(k).s().to_string(); Choices { name: s("name"), course: s("course"), look: s("look"), music: a.s.get("music").b(), account } }
+/// Put what was picked in setup into the save. The app must be closed. A save that needs mending is left for the app.
+pub fn choose(data: &Path, want: &Choices, key: &str) -> std::io::Result<()> {
+    if good_key(key) { fs::create_dir_all(data)?; if !keep_secret(data, "gemini", &key.into()) { return Err(std::io::Error::new(std::io::ErrorKind::Other, "the key could not be locked away")); } }
+    if chosen(data) == *want { return Ok(()); } let home = home(data).0; fs::create_dir_all(home.join("backups"))?; let (x, note) = load(&home); if !note.is_empty() || store::begin(&x.s).is_some() { return Ok(()); }
+    let mut a = App::new(x.s); a.s.set("name", want.name.chars().filter(|c| !c.is_control()).take(24).collect::<String>().trim()); if ["AS", "A2"].contains(&want.course.as_str()) { a.s.set("course", want.course.as_str()); } if ["system", "light", "dark"].contains(&want.look.as_str()) { a.s.set("look", want.look.as_str()); } a.s.set("music", want.music);
+    write(&home.join("save.json"), &store::pack(&a.s, x.rev + 1.0, crate::maths::now_ms()))
 }
 fn account(data: &Path, uid: &str) -> Option<PathBuf> { if uid.is_empty() { Some(data.into()) } else if uid.len() <= 128 && uid.bytes().all(|b| b.is_ascii_alphanumeric()) { Some(data.join("accounts").join(uid)) } else { None } }
 /// Write a file so that it is either complete or not there at all, and check it by reading it back.
@@ -75,7 +76,7 @@ fn soundtrack() -> std::io::Result<Vec<(u64, u64)>> {
 fn track(at: (u64, u64)) -> std::io::Result<Vec<u8>> { let mut f = fs::File::open(std::env::current_exe()?)?; f.seek(SeekFrom::Start(at.0))?; let mut b = vec![0; at.1 as usize]; f.read_exact(&mut b)?; Ok(b) }
 impl Server {
     pub fn start(port: u16, token: String, data: PathBuf, web: Option<PathBuf>) -> std::io::Result<Arc<Server>> {
-        fs::create_dir_all(&data)?; if let Some(f) = std::env::current_exe().ok().and_then(|e| Some(e.parent()?.join("first.ini"))) { take_key(&data, &f); } let l = TcpListener::bind(("127.0.0.1", port))?; let home = account(&data, secrets(&data).get("session").get("uid").s()).unwrap_or(data.clone()); let (app, at) = enter(&home)?;
+        fs::create_dir_all(&data)?; let l = TcpListener::bind(("127.0.0.1", port))?; let home = account(&data, secrets(&data).get("session").get("uid").s()).unwrap_or(data.clone()); let (app, at) = enter(&home)?;
         let s = Arc::new(Server { app: Mutex::new(app), token, port: l.local_addr()?.port(), data, web, ost: soundtrack().unwrap_or_default(), saving: Mutex::new(()), last: Mutex::new(Last { at, trouble: false }), home: Mutex::new(home), oauth: Mutex::new(Default::default()) });
         let a = s.clone(); std::thread::spawn(move || for c in l.incoming().flatten() { let s = a.clone(); std::thread::spawn(move || { let _ = s.serve(c); }); });
         let a = s.clone(); std::thread::spawn(move || loop { std::thread::sleep(Duration::from_millis(400)); a.save(); }); Ok(s)
@@ -141,6 +142,8 @@ impl Server {
             }
             // sign in with Google in the student's own browser
             "oauthOpen" => { let (u, s) = (a.get("url").s(), a.get("state").s()); if !u.starts_with("https://accounts.google.com/") || s.len() < 20 { return Some(obj! { "error" => "That sign-in address is not Google’s." }); } *self.oauth.lock().unwrap_or_else(|e| e.into_inner()) = (s.into(), String::new()); crate::win::open(u); wrap(J::Bool(true)) }
+            // the site where the past papers are kept, in the student's own browser
+            "pearson" => { let u = a.get("url").s(); if !u.starts_with("https://qualifications.pearson.com/") { return Some(obj! { "error" => "That is not a Pearson page." }); } crate::win::open(u); wrap(J::Bool(true)) }
             "oauthCode" => { let mut w = self.oauth.lock().unwrap_or_else(|e| e.into_inner()); if a.get("stop").b() { *w = Default::default(); return wrap(J::Null); } if w.1.is_empty() { return wrap(J::Null); } let c = std::mem::take(&mut *w).1; wrap(c.into()) }
             "ost" => wrap(J::Arr((0..self.ost.len()).map(|i| obj! { "src" => format!("/ost/{i}?t={}", self.token) }).collect())),
 
@@ -159,6 +162,6 @@ impl Server {
     }
     fn reply(&self, o: &mut TcpStream, code: u16, kind: &str, body: &[u8]) -> std::io::Result<()> {
         let word = match code { 200 => "OK", 403 => "Forbidden", 404 => "Not Found", _ => "Error" };
-        let mut b = format!("HTTP/1.1 {code} {word}\r\nContent-Type: {kind}{}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://oauth2.googleapis.com https://generativelanguage.googleapis.com; frame-ancestors 'none'; form-action 'none'; base-uri 'none'\r\n\r\n", if kind.starts_with("audio") || kind.starts_with("font") { "" } else { "; charset=utf-8" }, body.len()).into_bytes(); b.extend_from_slice(body); o.write_all(&b)
+        let mut b = format!("HTTP/1.1 {code} {word}\r\nContent-Type: {kind}{}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; frame-src blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://oauth2.googleapis.com https://generativelanguage.googleapis.com; frame-ancestors 'none'; form-action 'none'; base-uri 'none'\r\n\r\n", if kind.starts_with("audio") || kind.starts_with("font") { "" } else { "; charset=utf-8" }, body.len()).into_bytes(); b.extend_from_slice(body); o.write_all(&b)
     }
 }

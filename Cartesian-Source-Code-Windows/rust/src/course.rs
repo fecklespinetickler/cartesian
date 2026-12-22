@@ -43,6 +43,7 @@ fn index() -> &'static Index {
         let (mut ch, mut tpl, mut by) = (HashMap::new(), HashMap::new(), vec![]);
         for (i, c) in CHAPTERS.iter().enumerate() { ch.insert(c.id, i); for (_, ts) in c.secs { for t in *ts { tpl.entry(*t).or_insert(i); } } }
         for (i, c) in CHAPTERS.iter().enumerate() { let mut v: Vec<&'static bank::T> = vec![]; for (_, ts) in c.secs { for t in *ts { if tpl[t] == i && !v.iter().any(|x| x.0 == *t) { v.push(bank::find(t).unwrap_or_else(|| panic!("no question type {t}"))); } } } by.push(v); }
+        for (t, c) in bank::deep() { tpl.insert(*t, ch[c]); }
         Index { ch, tpl, by }
     })
 }
@@ -53,7 +54,7 @@ pub fn chapter_of(tpl: &str) -> &'static Ch { &CHAPTERS[index().tpl.get(tpl).cop
 /// The question types whose home is this chapter.
 pub fn types_in(id: &str) -> &'static [&'static bank::T] { index().ch.get(id).map_or(&[], |&i| &index().by[i]) }
 /// Number (from 1) and name of the section that practises a question type within a chapter.
-pub fn section_of(c: &Ch, tpl: &str) -> (usize, &'static str) { c.secs.iter().position(|s| s.1.contains(&tpl)).map_or((0, ""), |i| (i + 1, c.secs[i].0)) }
+pub fn section_of(c: &Ch, tpl: &str) -> (usize, &'static str) { c.secs.iter().position(|s| s.1.contains(&tpl)).map_or_else(|| (0, match bank::find(tpl).map_or(0, |t| t.1) { 4 => "Death mode", 5 => "Hades", _ => "" }), |i| (i + 1, c.secs[i].0)) }
 /// Does chapter a depend, at any depth, on chapter b?
 pub fn needs(a: &str, b: &str) -> bool { ch(a).pre.iter().any(|p| *p == b || needs(p, b)) }
 
@@ -84,10 +85,10 @@ pub fn papers(mods: &[String]) -> Vec<Sitting> {
 
 /// Edexcel papers. Times and marks are from the published specifications.
 pub struct Paper { pub id: &'static str, pub lv: &'static str, pub code: &'static str, pub name: &'static str, pub mins: f64, pub marks: f64, pub parts: &'static [(&'static str, f64)] }
-/// Difficulty changes only which questions are likely: weights for questions rated 1, 2 and 3.
-pub const LEVELS: [(&str, &str, &str, [f64; 3]); 3] = [("easy", "Easier", "More short, direct questions.", [4.0, 1.0, 0.1]), ("std", "Exam standard", "The usual mix.", [1.0, 1.0, 1.0]), ("hard", "Harder", "More long, multi-step problems.", [0.1, 1.0, 5.0])];
+/// Difficulty changes only which questions are likely: weights for questions rated 1 to 5. A weight of 0 leaves them out.
+pub const LEVELS: [(&str, &str, &str, [f64; 5]); 6] = [("baby", "Baby mode", "For those not bothered to do much today.", [6.0, 0.05, 0.0, 0.0, 0.0]), ("easy", "Easier", "More short, direct questions.", [4.0, 1.0, 0.1, 0.0, 0.0]), ("std", "Exam standard", "The usual mix.", [1.0, 1.0, 1.0, 0.0, 0.0]), ("hard", "Harder", "More long, multi-step problems.", [0.1, 1.0, 5.0, 0.0, 0.0]), ("death", "Death mode", "The hardest questions an exam could ask. Double XP.", [0.002, 0.03, 0.6, 30.0, 0.0]), ("hades", "Hades Mode", "Nothing here is on any paper you will ever sit, and all of it can be done. Triple XP.", [0.0005, 0.008, 0.15, 8.0, 40.0])];
 pub const SIZES: [(&str, f64, f64, &str); 3] = if crate::edition::FM { [("full", 75.0, 90.0, "Full length"), ("half", 40.0, 48.0, "Half length"), ("short", 20.0, 24.0, "Short")] } else { [("full", 100.0, 120.0, "Full length"), ("half", 50.0, 60.0, "Half length"), ("short", 25.0, 30.0, "Short")] };
-pub fn level(id: &str) -> &'static (&'static str, &'static str, &'static str, [f64; 3]) { LEVELS.iter().find(|l| l.0 == id).unwrap_or(&LEVELS[1]) }
+pub fn level(id: &str) -> &'static (&'static str, &'static str, &'static str, [f64; 5]) { LEVELS.iter().find(|l| l.0 == id).unwrap_or(&LEVELS[2]) }
 
 pub fn grade_for(pct: f64, lv: &str, mods: &[String]) -> &'static str { let (max, b) = grades(lv, mods); b.iter().find(|g| pct * max / 100.0 >= g.1 - 1e-9).map_or("U", |g| g.0) }
 /// The next grade up and how many more marks it needed.

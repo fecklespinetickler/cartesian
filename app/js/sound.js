@@ -1,38 +1,80 @@
 'use strict';
-/** name: [notes as [pitch in Hz, start, length, loudness]], the brightness of the tone] */
+/** name: { t: knocks as [body in Hz, start, loudness], n: struck bars as [pitch, start, length, loudness], w: how much treble is let through } */
 const SOUNDS = {
-  right: [[[659.3, 0, .28, .5], [987.8, .085, .42, .55]], 1],
-  part: [[[587.3, 0, .26, .45], [659.3, .1, .34, .4]], .7],
-  wrong: [[[220, 0, .22, .5], [174.6, .11, .36, .5]], .25],
-  unlock: [[[523.3, 0, .4, .42], [659.3, .09, .4, .42], [784, .18, .45, .44], [1046.5, .27, .9, .5], [1568, .4, .8, .16]], 1],
-  level: [[[392, 0, .3, .42], [523.3, .1, .3, .42], [784, .2, .7, .5], [1046.5, .2, .7, .22]], .9],
-  ach: [[[587.3, 0, .3, .38], [880, .08, .3, .4], [1174.7, .16, .34, .42], [1760, .26, 1.1, .34], [1479.98, .26, 1.1, .2]], 1],
-  quest: [[[698.5, 0, .22, .4], [880, .09, .22, .4], [1046.5, .18, .5, .45]], .9],
-  full: [[[392, 0, .5, .36], [523.3, .12, .5, .36], [659.3, .24, .5, .38], [784, .36, .6, .4], [1046.5, .5, 1.4, .5], [1318.5, .5, 1.4, .26], [2093, .66, 1.2, .12]], 1],
-  gift: [[[783.99, 0, .2, .36], [1174.7, .1, .24, .38], [987.8, .2, .24, .34], [1568, .3, .7, .34]], .9],
-  finish: [[[261.6, 0, 1.3, .36], [392, .12, 1.3, .34], [659.3, .24, 1.4, .36]], .6],
-  time: [[[880, 0, .7, .42], [880, .32, .9, .42]], .8],
-  start: [[[220, 0, 1.6, .3], [329.6, .07, 1.6, .28], [493.9, .14, 1.7, .28], [740, .21, 1.9, .26]], .5],
-  tap: [[[523.3, 0, .07, .16]], .3], key: [[[784, 0, .045, .12]], .2],
+  right: { t: [[172, 0, .5], [214, .085, .42]], n: [[392, 0, .42, .34], [587.3, .085, .62, .4]], w: 2600 },
+  part: { t: [[160, 0, .42], [176, .1, .3]], n: [[349.2, 0, .4, .3], [392, .1, .5, .26]], w: 2100 },
+  wrong: { t: [[118, 0, .7], [92, .12, .6]], n: [[174.6, 0, .26, .22], [146.8, .12, .42, .24]], w: 1100 },
+  unlock: { t: [[150, 0, .5], [180, .1, .44], [214, .2, .44], [260, .31, .5]], n: [[261.6, 0, .6, .3], [329.6, .1, .6, .3], [392, .2, .7, .32], [523.3, .31, 1.3, .4]], w: 2700 },
+  level: { t: [[140, 0, .5], [168, .11, .46], [210, .22, .5]], n: [[293.7, 0, .5, .3], [440, .11, .5, .3], [587.3, .22, 1.1, .4], [293.7, .22, 1.2, .18]], w: 2600 },
+  ach: { t: [[196, 0, .4], [220, .08, .36], [247, .16, .36], [294, .26, .44]], n: [[440, 0, .4, .26], [523.3, .08, .4, .26], [659.3, .16, .5, .28], [880, .26, 1.4, .3], [440, .26, 1.4, .16]], w: 3000 },
+  quest: { t: [[180, 0, .44], [230, .1, .4]], n: [[523.3, 0, .36, .28], [698.5, .1, .8, .34]], w: 2700 },
+  full: { t: [[130, 0, .5], [155, .13, .44], [185, .26, .44], [220, .39, .44], [262, .54, .55]], n: [[261.6, 0, .7, .28], [329.6, .13, .7, .28], [392, .26, .8, .3], [493.9, .39, .8, .3], [523.3, .54, 1.8, .38], [784, .54, 1.8, .2], [1046.5, .7, 1.6, .1]], w: 3000 },
+  gift: { t: [[210, 0, .36], [240, .11, .32]], n: [[587.3, 0, .34, .26], [784, .11, .4, .26], [659.3, .22, .9, .28]], w: 2800 },
+  finish: { t: [[110, 0, .55], [138, .16, .4]], n: [[196, 0, 1.4, .3], [293.7, .16, 1.4, .28], [493.9, .32, 1.6, .28]], w: 2200 },
+  time: { t: [[150, 0, .6], [150, .3, .6], [150, .6, .6]], n: [[440, 0, .5, .26], [440, .3, .5, .26], [440, .6, .9, .3]], w: 2000 },
+  start: { t: [[96, 0, .5]], n: [[146.8, 0, 1.8, .26], [220, .1, 1.8, .24], [329.6, .2, 1.9, .24], [440, .3, 2, .2]], w: 1800 },
+  tap: { t: [[186, 0, .46]], n: [], w: 1900 }, key: { t: [[232, 0, .3]], n: [], w: 1700 }, space: { t: [[150, 0, .38]], n: [], w: 1300 }, back: { t: [[200, 0, .26]], n: [], w: 1200 }, snap: { t: [[310, 0, .24]], n: [], w: 2600 },
+  doom: { t: [[62, 0, 1], [54, .34, .9]], n: [[73.4, 0, 2.2, .3], [77.8, .02, 2.4, .26], [110, .34, 2, .16]], w: 700 },
 };
+const QUIET = new Set(['tap', 'key', 'space', 'back', 'snap']);
+let hush = null;
+/** A second of noise, kept for the click at the front of every knock. */
+function noise(c) { if (hush?.sampleRate === c.sampleRate) return hush; const b = hush = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
 /** Put one sound into an audio context, starting at `at`. `up` raises it by that many semitones. Returns when it ends. */
 function makeSound(c, out, name, at, up = 0) {
-  const [notes, bright] = SOUNDS[name]; let end = at;
-  for (const [hz, t, len, loud] of notes) for (const [times, share, short] of [[1, 1, 1], [2, .22 * bright, .6], [3.98, .12 * bright, .22]]) {
-    const o = c.createOscillator(), g = c.createGain(), s = at + t, e = s + len * short; o.frequency.value = hz * times * 2 ** (up / 12);
-    g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(loud * share, s + .006); g.gain.exponentialRampToValueAtTime(.0004, e); g.gain.linearRampToValueAtTime(0, e + .01); o.connect(g).connect(out); o.start(s); o.stop(e + .02); end = Math.max(end, e);
+  const s = SOUNDS[name], k = 2 ** (up / 12), warm = c.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = s.w; warm.Q.value = .3; warm.connect(out); let end = at;
+  const env = (peak, a, t, len) => { const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0003, t + len); g.gain.linearRampToValueAtTime(0, t + len + .01); g.connect(warm); end = Math.max(end, t + len); return g; };
+  const play = (type, hz, t, len, g, drop) => { const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(hz * (drop || 1), t); if (drop) o.frequency.exponentialRampToValueAtTime(hz, t + .026); o.connect(g); o.start(t); o.stop(t + len + .02); };
+  for (const [hz, t0, loud] of s.t) { // a body that drops in pitch, a hollow knock above it, and a breath of a click
+    const j = QUIET.has(name) ? 1 + (Math.random() - .5) * .13 : 1, h = hz * j * (QUIET.has(name) ? 1 : k ** .5), t = at + t0; play('sine', h, t, .13, env(loud * 1.15, .0015, t, .13), 1.75); play('triangle', h * 2.63, t, .045, env(loud * .3, .001, t, .045), 1.2);
+    const n = c.createBufferSource(), f = c.createBiquadFilter(); n.buffer = noise(c); f.type = 'bandpass'; f.frequency.value = Math.min(2400, h * 6.4); f.Q.value = .9; n.connect(f).connect(env(loud * .5, .0008, t, .02)); n.start(t, Math.random() * .9, .04);
   }
+  for (const [hz, t0, len, loud] of s.n) { const t = at + t0, h = hz * k; play('sine', h, t, len, env(loud, .004, t, len)); play('sine', h * 2, t, len * .4, env(loud * .1, .003, t, len * .4)); play('sine', h * 3.93, t, .09, env(loud * .16, .002, t, .09)); }
   return end;
 }
-const sfxGain = vol => (vol / 100) ** 1.3 * 1.7;
+const sfxGain = vol => (vol / 100) ** 1.3 * 1.9;
 /** Everything goes through one limiter, so loud settings stay clean. */
 function limiter(c) { const l = c.createDynamicsCompressor(); l.threshold.value = -5; l.knee.value = 4; l.ratio.value = 16; l.attack.value = .002; l.release.value = .12; l.connect(c.destination); return l; }
-let audio = null, loud = null, limit = null, freeAt = 0;
+let audio = null, loud = null, limit = null, freeAt = 0, tapped = 0;
 /** Runs as the app opens, and again on every click, tap and key press, because most browsers hold sound back until the first one. */
-function wakeSound() { try { if (!audio) { audio = new AudioContext(); limit = limiter(audio); loud = audio.createGain(); loud.connect(limit); } if (audio.state === 'suspended') audio.resume(); music.tune(); } catch (e) { console.warn(e); audio = null; } }
+function wakeSound() { try { if (!audio) { audio = new AudioContext(); limit = limiter(audio); loud = audio.createGain(); loud.connect(limit); } if (audio.state === 'suspended') audio.resume(); music.tune(); Air.tune(); } catch (e) { console.warn(e); audio = null; } }
 for (const k of ['pointerup', 'keydown']) addEventListener(k, wakeSound, true);
 /** Play a sound. Prizes wait for the sound before them, so they do not clash. */
 function sfx(name, up = 0) {
-  if (!shell.sound) return; wakeSound(); if (!audio) return; const quiet = name === 'tap' || name === 'key'; if (quiet && document.body.classList.contains('exam')) return;
-  loud.gain.value = sfxGain(shell.vol); const now = audio.currentTime + .01, at = ['level', 'ach', 'quest', 'full', 'gift'].includes(name) ? Math.max(now, freeAt - .15) : now, end = makeSound(audio, loud, name, at, up); if (!quiet) { freeAt = end; music.duck(at, end); }
+  if (!shell.sound) return; wakeSound(); if (!audio) return; const quiet = QUIET.has(name); if (quiet && document.body.classList.contains('exam')) return; if (name === 'tap') { if (performance.now() - tapped < 170) return; tapped = performance.now(); }
+  loud.gain.value = sfxGain(shell.vol); const now = audio.currentTime + (quiet ? .001 : .01), at = ['level', 'ach', 'quest', 'full', 'gift'].includes(name) ? Math.max(now, freeAt - .15) : now, end = makeSound(audio, loud, name, at, up); if (!quiet) { freeAt = end; music.duck(at, end); }
 }
+/** Every button knocks as it goes down, and every key does as you type, if typing sounds are on. */
+addEventListener('pointerdown', e => { const b = e.target.closest?.('button,.sw,.seg label,.pick label,.plist label,.chips label,.ch-r,select'); if (b && !b.disabled && !b.closest('.kb') && !e.button) sfx('tap'); }, { capture: true, passive: true });
+addEventListener('keydown', e => { if (!shell.clack || e.ctrlKey || e.metaKey || e.altKey || !e.target.matches?.('input:not([type=radio],[type=checkbox],[type=range]),textarea,[contenteditable=true]')) return; const k = e.key; if (k === 'Backspace' || k === 'Delete') sfx('back'); else if (k === ' ' || k === 'Enter') sfx('space'); else if (k.length === 1) sfx('key'); }, true);
+
+const Air = {
+  now: '', src: null, g: null, made: {},
+  want() { const b = document.body.classList; if (b.contains('exam') && !Dark.hades) return ''; if (Dark.hades) return shell.sound ? 'hades' : ''; return Dark.on && shell.crick && !b.contains('focus') ? 'night' : ''; },
+  level(k) { return k === 'hades' ? sfxGain(shell.vol) * .42 : ((shell.cvol ?? 50) / 100) ** 1.5 * .8; },
+  tune() {
+    if (!audio) return; const w = this.want(); if (w === this.now) { if (this.g && w) this.g.gain.setTargetAtTime(this.level(w), audio.currentTime, .2); return; } this.now = w; const old = this.src, og = this.g; this.src = this.g = null; clearTimeout(this.owl);
+    if (old) { og.gain.setTargetAtTime(0, audio.currentTime, .5); setTimeout(() => { old.stop(); og.disconnect(); }, 3000); } if (!w) return;
+    const s = this.src = audio.createBufferSource(), g = this.g = audio.createGain(); s.buffer = this.made[w] ??= this[w](audio); s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(this.level(w), audio.currentTime + .1, w === 'night' ? 1.4 : .9); s.connect(g).connect(limit); s.start(); if (w === 'night') this.hoot();
+  },
+  /** Write into a loop, going round the end so that there is no seam. */
+  loop(c, secs, fill) { const n = Math.floor(c.sampleRate * secs), b = c.createBuffer(2, n, c.sampleRate), L = b.getChannelData(0), R = b.getChannelData(1); fill((i, v, pan) => { i = ((i % n) + n) % n; L[i] += v * Math.cos((pan + 1) * Math.PI / 4); R[i] += v * Math.sin((pan + 1) * Math.PI / 4); }, n, c.sampleRate); return b; },
+  /** Seven field crickets, each with its own pitch, pace and place, over a very quiet breeze. */
+  night(c) {
+    return this.loop(c, 18, (put, n, r) => {
+      for (const [f, gap, pulses, amp, pan, off] of [[4380, .72, 3, .1, -.6, 0], [4610, .81, 3, .075, .7, .3], [4180, 1.02, 4, .055, .15, .5], [4840, .643, 3, .035, -.9, .1], [4490, 1.2, 4, .04, .95, .7], [3960, .9, 2, .03, -.25, .4], [4725, 1.5, 5, .022, .4, .9]]) { const turns = Math.round(18 / gap), step = n / turns; for (let k = 0; k < turns; k++) { if ((k * 7 + pulses) % 11 === 0) continue; const a = k * step + off * r + (Math.random() - .5) * .05 * r, v = amp * (.75 + Math.random() * .4); for (let p = 0; p < pulses; p++) { const s = Math.floor(a + p * .034 * r), len = Math.floor(.021 * r); for (let i = 0; i < len; i++) { const e = Math.sin(Math.PI * i / len) ** 2; put(s + i, v * e * (Math.sin(TAU2 * f * i / r) + .12 * Math.sin(TAU2 * 2 * f * i / r)), pan); } } } }
+      for (const pan of [-.8, .8]) { let y = 0; for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * .018; if (pass) put(i, y * .06 * (1 + .6 * Math.sin(TAU2 * 2 * i / n + pan)), pan); } }
+    });
+  },
+  /** Now and then, an owl a long way off. */
+  hoot() { this.owl = setTimeout(() => { if (this.now !== 'night' || !audio) return; const t = audio.currentTime + .05, f = audio.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; f.connect(this.g); for (const [at, hz, len, v] of [[0, 392, .28, .05], [.46, 370, .16, .04], [.68, 370, .16, .04], [1, 349, .62, .055]]) { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.setValueAtTime(hz * .96, t + at); o.frequency.linearRampToValueAtTime(hz, t + at + .08); o.frequency.linearRampToValueAtTime(hz * .95, t + at + len); g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(v, t + at + .07); g.gain.linearRampToValueAtTime(0, t + at + len); o.connect(g).connect(f); o.start(t + at); o.stop(t + at + len + .02); } this.hoot(); }, 38000 + Math.random() * 70000); },
+  /** A slow heartbeat under two low notes that almost agree, and wind with nowhere to go. */
+  hades(c) {
+    return this.loop(c, 16, (put, n, r) => {
+      for (const [hz, a, pan] of [[41, .2, 0], [43.5, .16, -.4], [61.5, .09, .5], [86.75, .035, -.7], [92, .03, .7]]) for (let i = 0; i < n; i++) put(i, a * Math.sin(TAU2 * Math.round(hz * 16) / 16 * i / r) * (.75 + .25 * Math.sin(TAU2 * i / n * 2 + hz)), pan);
+      for (const pan of [-.9, .9]) { let y = 0, z = 0; for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * .03; z += (y - z) * .05; if (pass) put(i, (y - z) * .24 * (.45 + .55 * Math.sin(Math.PI * (i / n * 3 + (pan > 0 ? .35 : 0))) ** 2), pan); } }
+      for (let k = 0; k < 12; k++) for (const [d, v] of [[0, .5], [.27, .34]]) { const s = Math.floor((k * 16 / 12 + d) * r), len = Math.floor(.26 * r); let ph = 0; for (let i = 0; i < len; i++) { ph += TAU2 * (46 + 40 * Math.exp(-i / r * 45)) / r; put(s + i, v * Math.exp(-i / r * 17) * Math.min(1, i / 60) * Math.sin(ph), 0); } }
+    });
+  },
+};
+const TAU2 = Math.PI * 2;

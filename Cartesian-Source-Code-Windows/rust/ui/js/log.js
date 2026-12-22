@@ -2,7 +2,16 @@
 'use strict';
 // ---------------------------------------------------------------- update log
 const HYPATIA = 'Hypatia of Alexandria taught mathematics, astronomy and philosophy, and wrote commentaries so that her students could follow the hard books.';
+const FINALE = 'The end of the course: every topic explained, every symbol typeable, and two difficulties nobody asked for.';
 const LOG = ED.fm ? [
+  { v: '1.6.0', name: 'FINALE.', who: FINALE, when: 'December 2026', list: [
+    ['Learning', ['Every walkthrough has been rewritten: why it works, how to check, every kind of question on the topic with its own method, and where the marks are lost.', 'Choose any kind of question for the worked example, and for your turn.']],
+    ['Exams', ['Three new difficulties. Baby mode is short and gentle, Death mode sets the hardest questions an exam could ask, and Hades Mode goes beyond any exam.', '46 new question types for the last two.', 'Past papers: every Further Maths paper Edexcel has set on this course, with links to Pearson, a clock, and grades from that year’s boundaries.']],
+    ['Typing maths', ['The keypad now has more than 600 symbols and shapes: limits, integrals, vectors, matrices, combinatorics, sets, logic and more. Search for any of them by name.']],
+    ['Notepad', ['A shape drawer with more than 30 shapes. It snaps to corners, midpoints, centres and right angles, and names each corner for you.', 'Sums can use degrees or radians.']],
+    ['Play', ['14 new minigames, which makes 21.', 'More than 120 new achievements.']],
+    ['Looks and sounds', ['Every sound effect is new: softer, lower and more like a good keyboard.', 'Night mode darkens any theme, with crickets.', '17 new themes, and many more pictures and mouse pointers.']],
+    ['Everywhere', ['Setup is now one small .exe. It asks for your name, course, colours, music, Gemini key and folder, or installs straight away.']]] },
   { v: '1.5.2', name: 'Hypatia', who: 'A small update to the Hypatia release.', when: 'December 2026', list: [
     ['Fixed', ['The baseline test starts again. Before, it always stopped with an error.', 'Proof by induction is no longer part of the baseline, because written proofs cannot be marked automatically. It opens once you have passed the levels before it.']]] },
   { v: '1.5.1', name: 'Hypatia', who: 'A small update to the Hypatia release.', when: 'December 2026', list: [
@@ -10,6 +19,14 @@ const LOG = ED.fm ? [
   { v: '1.5.0', name: 'Hypatia', who: HYPATIA, when: 'December 2026', list: [
     ['The first Cartesian', ['Edexcel AS and A-level Further Maths, from the makers of Asymptote: Core Pure 1 and 2, and all eight option modules.', 'You choose the two option modules you study. Your course, baseline and mock exams follow.', 'A walkthrough for every section, with the idea, the method, a worked example and a first question to try.', '269 question types, with boxes for matrices, and complex numbers and hyperbolic functions typed as you write them.', 'Everything else works as it does in Asymptote: stars, mocks, minigames, the calculator, friends and the leaderboard.']]] },
 ] : [
+  { v: '1.6.0', name: 'FINALE.', who: FINALE, when: 'December 2026', list: [
+    ['Learning', ['Every walkthrough has been rewritten: why it works, how to check, every kind of question on the topic with its own method, and where the marks are lost.', 'Choose any kind of question for the worked example, and for your turn.']],
+    ['Exams', ['Three new difficulties. Baby mode is short and gentle, Death mode sets the hardest questions an exam could ask, and Hades Mode goes beyond any exam.', '46 new question types for the last two.', 'Past papers: every Maths paper Edexcel has set on this course, with links to Pearson, a clock, and grades from that year’s boundaries.']],
+    ['Typing maths', ['The keypad now has more than 600 symbols and shapes: limits, integrals, vectors, matrices, combinatorics, sets, logic and more. Search for any of them by name.']],
+    ['Notepad', ['A shape drawer with more than 30 shapes. It snaps to corners, midpoints, centres and right angles, and names each corner for you.', 'Sums can use degrees or radians.']],
+    ['Play', ['14 new minigames, which makes 21.', 'More than 120 new achievements.']],
+    ['Looks and sounds', ['Every sound effect is new: softer, lower and more like a good keyboard.', 'Night mode darkens any theme, with crickets.', '17 new themes, and many more pictures and mouse pointers.']],
+    ['Everywhere', ['Setup is now one small .exe. It asks for your name, course, colours, music, Gemini key and folder, or installs straight away.']]] },
   { v: '1.5.2', name: 'Hypatia', who: 'A small update to the Hypatia release.', when: 'December 2026', list: [
     ['Fixed', ['The baseline test in Cartesian works again. Nothing has changed in Asymptote.']]] },
   { v: '1.5.1', name: 'Hypatia', who: 'A small update to the Hypatia release.', when: 'December 2026', list: [

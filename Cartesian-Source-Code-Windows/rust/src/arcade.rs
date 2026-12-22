@@ -8,14 +8,28 @@ use crate::state::*;
 use std::f64::consts::PI;
 
 /// id, name, what you do, levels to beat before it opens
-pub const GAMES: [(&str, &str, &str, usize); 7] = [
+pub const GAMES: [(&str, &str, &str, usize); 21] = [
     ("pairs", "Pairs", "Turn over two cards at a time and match each piece of maths with its partner.", 0),
     ("order", "Number line", "Tap five values from smallest to largest. No calculator.", 0),
     ("tf", "True or false", "Sixty seconds of statements. Some are always true, and some only look it.", 1),
     ("curve", "Curve match", "See a curve, choose its equation.", 2),
     ("slip", "Spot the slip", "One line of working is wrong. Find it.", 3),
     ("target", "Make the target", "Four numbers, four operations, one target.", 5),
-    ("aim", "Tangent by eye", "Turn the line until it just touches the curve.", 7),
+    ("rapid", "Quick fire", "Sixty seconds of sums. Type each answer as fast as you can.", 0),
+    ("rain", "Prime rain", "Numbers are falling. Catch the primes, and leave everything else alone.", 0),
+    ("bigger", "Which is bigger?", "Two numbers, no calculator, one minute.", 0),
+    ("snake", "Sequence snake", "Steer the snake to the next term, and the next, and the next.", 1),
+    ("merge", "Powers of two", "Slide the tiles. Two equal powers join, and the index goes up by one.", 1),
+    ("dial", "Unit circle", "Point to the angle, with nothing but the axes to help.", 2),
+    ("guess", "Hidden equation", "Eight signs, six guesses. Every guess has to be a true sum.", 2),
+    ("ball", "Ballpark", "Estimate it. Being close is all that counts.", 3),
+    ("golf", "Vector golf", "Get to the hole in as few vectors as you can.", 3),
+    ("aim", "Tangent by eye", "Turn the line until it just touches the curve.", 4),
+    ("level", "Level the hill", "Set the flat line so that it has the same area under it as the curve.", 4),
+    ("cloud", "An eye for r", "Look at the scatter diagram. How strong is the correlation?", 5),
+    ("lights", "Lights out", "Each press flips a light and its neighbours. Turn them all off.", 6),
+    ("hanoi", "Towers of Hanoi", "Move the tower. There is a formula for the fewest moves.", 6),
+    ("digits", "Know your digits", "How far can you go without a mistake?", 7),
 ];
 /// The most XP one game can give, and all of them together in a day.
 const MOST: f64 = 40.0;
@@ -133,7 +147,7 @@ fn aim(r: &mut Rng) -> J {
 }
 
 /// A fresh round of one game.
-pub fn deal(k: &str, r: &mut Rng) -> Option<J> { Some(match k { "pairs" => pairs(r), "order" => order(r), "tf" => facts(r), "curve" => curves(r), "slip" => slip(r), "target" => target(r), "aim" => aim(r), _ => return None }) }
+pub fn deal(k: &str, r: &mut Rng) -> Option<J> { Some(match k { "pairs" => pairs(r), "order" => order(r), "tf" => facts(r), "curve" => curves(r), "slip" => slip(r), "target" => target(r), "aim" => aim(r), _ => return crate::deals::deal(k, r) }) }
 impl App {
     fn beaten(&self) -> usize { self.scope().iter().filter(|c| self.stars(c.id) > 0.0).count() }
     pub fn arc_open(&self, k: &str) -> bool { GAMES.iter().any(|g| g.0 == k && self.beaten() >= g.3) }
@@ -150,10 +164,12 @@ impl App {
 }
 /// Games with a score worth keeping.
 pub fn played(a: &App) -> f64 { GAMES.iter().filter(|g| a.arc_best(g.0) > 0.0).count() as f64 }
+pub fn sharps(a: &App) -> f64 { GAMES.iter().filter(|g| a.arc_best(g.0) >= 900.0).count() as f64 }
+pub fn total(a: &App) -> f64 { GAMES.iter().map(|g| a.arc_best(g.0)).sum() }
 pub fn sharp(a: &App) -> f64 { GAMES.iter().map(|g| a.arc_best(g.0)).fold(0.0, f64::max) }
 
 #[cfg(test)]
 pub fn check() {
-    for seed in 0..300 { let mut r = Rng::new(seed); for g in GAMES { let j = deal(g.0, &mut r).unwrap(); let t = j.text(); assert!(!t.contains("texerr"), "{} {seed}: {}", g.0, &t[t.find("texerr").unwrap()..][..200.min(t.len() - t.find("texerr").unwrap())]); if g.0 == "pairs" { assert_eq!(j.get("cards").arr().len(), 16); } if g.0 == "curve" { for x in j.arr() { assert!(!x.get("pts").arr().is_empty()); assert_eq!(x.get("opts").arr().len(), 4); } } if g.0 == "slip" { for x in j.arr() { assert!((x.get("bad").n() as usize) < x.get("lines").arr().len()); } } } }
+    crate::deals::check(); for seed in 0..300 { let mut r = Rng::new(seed); for g in GAMES { let j = deal(g.0, &mut r).unwrap(); let t = j.text(); assert!(!t.contains("texerr"), "{} {seed}: {}", g.0, &t[t.find("texerr").unwrap()..][..200.min(t.len() - t.find("texerr").unwrap())]); if g.0 == "pairs" { assert_eq!(j.get("cards").arr().len(), 16); } if g.0 == "curve" { for x in j.arr() { assert!(!x.get("pts").arr().is_empty()); assert_eq!(x.get("opts").arr().len(), 4); } } if g.0 == "slip" { for x in j.arr() { assert!((x.get("bad").n() as usize) < x.get("lines").arr().len()); } } } }
     for d in DECKS { assert!(d.1.len() >= 8, "{}", d.0); let mut v: Vec<&str> = d.1.iter().flat_map(|p| [p.0, p.1]).collect(); let n = v.len(); v.sort(); v.dedup(); assert_eq!(v.len(), n, "{} repeats a card", d.0); } for f in CURVES { assert!(f.len() >= 4); }
 }

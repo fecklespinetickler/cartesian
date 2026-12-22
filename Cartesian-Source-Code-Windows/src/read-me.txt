@@ -1,8 +1,8 @@
-ASYMPTOTE 1.5.2, HYPATIA
+ASYMPTOTE 1.6.0, FINALE.
 Edexcel AS and A-level Maths
 
 WINDOWS
-Open Windows\Asymptote-Setup.msi and choose Install, or Options to set a few things first.
+Open Windows\Asymptote-Setup.exe. Choose Set up to pick your settings first, or Just install.
 It needs no administrator password, and it updates an older version without touching your progress.
 Windows may warn that the publisher is unknown, because the app is not signed. Choose More info, then Run anyway.
 To use it without installing, open Windows\Asymptote.exe instead.
@@ -33,7 +33,7 @@ Your own past weeks are always there. The board of friends uses the friends you 
 everyone is only for people who choose to join. It shows a nickname you type, never your name, email or photo.
 
 MARKING WITH GEMINI
-Options in the setup wizard, or Settings > Marking with Gemini, has a box for your own key. With an account, the key is kept
+Setup, and Settings > Marking with Gemini, have a box for your own key. With an account, the key is kept
 there and works wherever you sign in. Never put a key in a file that you give to others.
 
 SOUND

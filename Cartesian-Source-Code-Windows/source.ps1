@@ -6,14 +6,14 @@ $ErrorActionPreference = 'Stop'; $root = $PSScriptRoot
 if (Test-Path -LiteralPath $To) { if (@(Get-ChildItem -LiteralPath $To -Force).Count -and -not (Test-Path -LiteralPath (Join-Path $To 'rust\src\main.rs'))) { throw "$To already holds something else" } }
 New-Item -ItemType Directory -Force $To | Out-Null
 # what only the other app uses
-$other = if ($Cartesian) { '^rust\\(src\\bank\\(?!fm_|mod\.rs)|src\\course\\maths\.rs|src\\tests\\(engine|gauss|turing)\.rs|lessons\\maths\.txt|ui\\icon\.svg)|^src\\native\\app\.ico$' } else { '^rust\\(src\\bank\\fm_|src\\course\\further\.rs|src\\tests\\further\.rs|lessons\\further|ui\\icon-fm\.svg)|^src\\native\\app-fm\.ico$' }
+$other = if ($Cartesian) { '^rust\\(src\\bank\\(?!fm_|mod\.rs)|lessons\\kinds\d\.txt|src\\course\\maths\.rs|src\\tests\\(engine|gauss|turing)\.rs|lessons\\maths\.txt|ui\\icon\.svg)|^src\\native\\app\.ico$' } else { '^rust\\(src\\bank\\fm_|src\\course\\further\.rs|src\\tests\\further\.rs|lessons\\(further|fkinds)|ui\\icon-fm\.svg)|^src\\native\\app-fm\.ico$' }
 $skip = '\\(target[\w-]*|obj|bin)\\|\.(exe|dll|msi|wasm|webm|log)$'; $n = 0
 foreach ($d in 'rust', 'src') { foreach ($f in Get-ChildItem (Join-Path $root $d) -Force | Where-Object { $_.Name -notlike 'target*' } | ForEach-Object { if ($_.PSIsContainer) { Get-ChildItem $_.FullName -Recurse -File -Force } else { $_ } }) { $rel = $f.FullName.Substring($root.Length + 1); if ($rel -match $other -or (('\' + $rel) -match $skip -and $f.Name -ne 'WebView2Loader.dll')) { continue }; $out = Join-Path $To $rel; New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null; Copy-Item -LiteralPath $f.FullName $out -Force; $n++ } }
 foreach ($f in Get-ChildItem $root -File | Where-Object { $_.Extension -in '.ps1', '.md', '.rules' }) { Copy-Item -LiteralPath $f.FullName $To -Force; $n++ }
 $u = New-Object Text.UTF8Encoding $false
 function Edit-Text($f, $from, $with) { $p = Join-Path $To $f; $t = [IO.File]::ReadAllText($p); if (-not $t.Contains($from)) { throw "$f no longer has: $from" }; [IO.File]::WriteAllText($p, $t.Replace($from, $with), $u) }
 if ($Cartesian) { # its own folder builds Cartesian without being told to
-    foreach ($f in 'build.ps1', 'build-web.ps1', 'msi.ps1', 'release.ps1', 'source.ps1') { Edit-Text $f '[switch]$Cartesian = $true' '[switch]$Cartesian = $true = $true' }
+    foreach ($f in 'build.ps1', 'build-web.ps1', 'release.ps1', 'source.ps1') { Edit-Text $f '[switch]$Cartesian = $true' '[switch]$Cartesian = $true = $true' }
     foreach ($f in 'rust\Cargo.toml', 'rust\web\Cargo.toml') { Edit-Text $f 'fm = []' "default = [""fm""]`nfm = []" }
 }
 $name, $not = if ($Cartesian) { 'Cartesian', 'Asymptote' } else { 'Asymptote', 'Cartesian' }

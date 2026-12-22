@@ -14,9 +14,11 @@ pub use std::f64::consts::{FRAC_PI_2, PI};
 /// The modules for one edition, and every question type in them.
 macro_rules! banks { ($($m:ident),*) => { $(mod $m;)* pub fn all() -> impl Iterator<Item = &'static T> { [$($m::LIST),*].into_iter().flatten() } } }
 #[cfg(not(feature = "fm"))]
-banks!(pure1, pure2, extra, applied, y1pure, y1app, y2pure, y2app, more1, more2, more3);
+banks!(pure1, pure2, extra, applied, y1pure, y1app, y2pure, y2app, more1, more2, more3, death, hades);
 #[cfg(feature = "fm")]
-banks!(fm_core1, fm_core2, fm_pure, fm_stats, fm_mech, fm_dec);
+banks!(fm_core1, fm_core2, fm_pure, fm_stats, fm_mech, fm_dec, fm_death, fm_hades);
+/// The questions kept for Death and Hades, rated 4 and 5, with the chapter each one ends in. They are in no section.
+pub fn deep() -> impl Iterator<Item = &'static (&'static str, &'static str)> { #[cfg(not(feature = "fm"))] let v = [death::HOME, hades::HOME]; #[cfg(feature = "fm")] let v = [fm_death::HOME, fm_hades::HOME]; v.into_iter().flatten() }
 
 /// Gravity, as the exam paper tells you to take it.
 pub const G: f64 = 9.8;
@@ -38,7 +40,7 @@ pub struct Part { pub q: String, pub a: Ans, pub ms: Vec<String>, pub m: f64, pu
 #[derive(Clone, Debug)]
 pub struct Q { pub q: String, pub parts: Vec<Part>, /** independent check that the answer is right */ pub v: bool }
 impl Q { pub fn retry() -> Q { Q { q: String::new(), parts: vec![], v: true } } pub fn marks(&self) -> f64 { self.parts.iter().map(|p| p.m).sum() } }
-/// id, difficulty 1 to 3, 'c' core skill or 'e' exam question, generator
+/// id, difficulty 1 to 3 (4 for Death mode, 5 for Hades), 'c' core skill or 'e' exam question, generator
 pub struct T(pub &'static str, pub u8, pub char, pub fn(&mut Rng) -> Q);
 
 /// Marks on one mark-scheme line.
